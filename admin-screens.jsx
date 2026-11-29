@@ -393,7 +393,7 @@ function PupilProgressModal({ child, place, classId, onClose }) {
               {data.now ? <div className="pp-now">
                 <b>{data.now.title}</b> <span className="pp-code">{data.now.code} · Level {data.now.level || "—"}</span>
                 <div>Stopped at: <b>{data.now.where}</b>{data.now.last ? ` · last opened ${ppDate(data.now.last)}` : ""}</div>
-                <div>Reading check: {P.checkText(data.now.check)}</div>
+                <div>Reading check: <PpCheck k={data.now.check} /></div>
               </div> : <p className="pp-empty">{data.books.length ? "No book in progress. Every book opened has been finished." : `${first} hasn’t opened a book in the library yet. Reading shows here once ${first} signs in with their own login.`}</p>}
             </div>
 
@@ -407,7 +407,7 @@ function PupilProgressModal({ child, place, classId, onClose }) {
                     <td>L{b.level || "—"}</td>
                     <td>{b.done ? <span className="adash-pill ok">Finished</span> : b.where}</td>
                     <td>{b.times || (b.done ? 1 : 0)}</td>
-                    <td className={b.check ? (b.check.passed ? "pp-pass" : "pp-notyet") : "pp-none"}>{P.checkText(b.check)}</td>
+                    <td><PpCheck k={b.check} cls={b.check ? (b.check.passed ? "pp-pass" : "pp-notyet") : "pp-none"} /></td>
                     <td>{ppDate(b.last)}</td>
                   </tr>
                 ))}</tbody>
@@ -437,6 +437,24 @@ function PupilProgressModal({ child, place, classId, onClose }) {
       </div>
     </div>
   );
+}
+
+/* A book's reading check, with the newest check's answers underneath. */
+function PpCheck({ k, cls }) {
+  const P = window.HaarayaPupilProgress;
+  const d = P.checkDetail(k);
+  if (!d) return <span className={cls}>{P.checkText(k)}</span>;
+  return <details className="pp-check">
+    <summary className={cls}>{P.checkText(k)}</summary>
+    <ol className="pp-answers">{d.questions.map((x, i) => <li key={i}>
+      <div className="pp-q">{x.q}</div>
+      {x.firstRight ? <div className="pp-ok">✓ Right first time: {x.answer}</div>
+        : <div className="pp-miss">✗ First chose {x.wrong.map(w => "“" + w + "”").join(", then ")}, then {x.answer} ✓</div>}
+    </li>)}</ol>
+    {d.write && <div className="pp-write"><b>Writing:</b> {d.write.prompt}<br />
+      {d.write.typed ? <>Wrote “{d.write.typed}” · {d.write.correct === true ? <span className="pp-ok">spelled correctly</span> : d.write.correct === false ? <span className="pp-miss">not yet: “{d.write.answer}”</span> : null}</> : <span className="pp-none">Left blank (optional)</span>}
+    </div>}
+  </details>;
 }
 
 /* School admin: every pupil in the school, click for their reading. */

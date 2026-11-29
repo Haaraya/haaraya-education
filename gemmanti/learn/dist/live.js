@@ -379,7 +379,9 @@ function LibReading({
     className: "lib-now"
   }, "Reading now: ", /*#__PURE__*/React.createElement("b", null, d.now.title), " \xB7 Level ", d.now.level || "—", " \xB7 stopped at ", /*#__PURE__*/React.createElement("b", null, d.now.where), d.now.last ? ` · ${date(d.now.last)}` : "", /*#__PURE__*/React.createElement("div", {
     className: "lib-none"
-  }, "Reading check: ", P.checkText(d.now.check))), d && d.books.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "Reading check: ", /*#__PURE__*/React.createElement(PpCheck, {
+    k: d.now.check
+  }))), d && d.books.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl lib-tbl"
@@ -391,11 +393,47 @@ function LibReading({
     className: "lib-none"
   }, x.code, " \xB7 Level ", x.level || "—")), /*#__PURE__*/React.createElement("td", null, x.done ? "Finished" : x.where, x.times > 1 ? /*#__PURE__*/React.createElement("div", {
     className: "lib-none"
-  }, "Read ", x.times, " times") : null), /*#__PURE__*/React.createElement("td", {
-    className: x.check ? x.check.passed ? "lib-pass" : "lib-notyet" : "lib-none"
-  }, P.checkText(x.check)), /*#__PURE__*/React.createElement("td", {
+  }, "Read ", x.times, " times") : null), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(PpCheck, {
+    k: x.check,
+    cls: x.check ? x.check.passed ? "lib-pass" : "lib-notyet" : "lib-none"
+  })), /*#__PURE__*/React.createElement("td", {
     className: "c"
   }, date(x.last))))))));
+}
+
+/* A book's reading check, with the newest check's answers underneath. */
+function PpCheck({
+  k,
+  cls
+}) {
+  const P = window.HaarayaPupilProgress;
+  const d = P.checkDetail(k);
+  if (!d) return /*#__PURE__*/React.createElement("span", {
+    className: cls
+  }, P.checkText(k));
+  return /*#__PURE__*/React.createElement("details", {
+    className: "pp-check"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: cls
+  }, P.checkText(k)), /*#__PURE__*/React.createElement("ol", {
+    className: "pp-answers"
+  }, d.questions.map((x, i) => /*#__PURE__*/React.createElement("li", {
+    key: i
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pp-q"
+  }, x.q), x.firstRight ? /*#__PURE__*/React.createElement("div", {
+    className: "pp-ok"
+  }, "\u2713 Right first time: ", x.answer) : /*#__PURE__*/React.createElement("div", {
+    className: "pp-miss"
+  }, "\u2717 First chose ", x.wrong.map(w => "“" + w + "”").join(", then "), ", then ", x.answer, " \u2713")))), d.write && /*#__PURE__*/React.createElement("div", {
+    className: "pp-write"
+  }, /*#__PURE__*/React.createElement("b", null, "Writing:"), " ", d.write.prompt, /*#__PURE__*/React.createElement("br", null), d.write.typed ? /*#__PURE__*/React.createElement(React.Fragment, null, "Wrote \u201C", d.write.typed, "\u201D \xB7 ", d.write.correct === true ? /*#__PURE__*/React.createElement("span", {
+    className: "pp-ok"
+  }, "spelled correctly") : d.write.correct === false ? /*#__PURE__*/React.createElement("span", {
+    className: "pp-miss"
+  }, "not yet: \u201C", d.write.answer, "\u201D") : null) : /*#__PURE__*/React.createElement("span", {
+    className: "pp-none"
+  }, "Left blank (optional)")));
 }
 
 /* The pupil's own login, with Reset PIN. */

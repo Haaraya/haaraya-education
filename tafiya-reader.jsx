@@ -526,7 +526,18 @@ async function tfrResolveCheck(pkg, catalog) {
   return { questions: tfrSampleQuestions(pkg, catalog), write: null, retryNote: "", ant: null, source: "sample" };
 }
 
-function TfrQuizDone({ total, write, ant, onContinue }) {
+/* Every answer the child chose, in order, per question: saved with the check
+   so the teacher can see what was missed and what was right first time. */
+function tfrAnswers(questions, log) {
+  const answers = questions.map((q, i) => ({
+    q: q.q, answer: q.options[q.answer],
+    picks: (log[i] || []).map(oi => q.options[oi]),
+    first_right: (log[i] || [])[0] === q.answer
+  }));
+  return { answers, first: answers.filter(a => a.first_right).length };
+}
+
+function TfrQuizDone({ total, write, ant, onContinue, onWrite }) {
   const [typed, setTyped] = useStateTfr("");
   const [antSel, setAntSel] = useStateTfr(-1);
   const hasAnt = !!(ant && ant.question && ant.options && ant.options.length);
@@ -563,16 +574,17 @@ function TfrQuizDone({ total, write, ant, onContinue }) {
           </div>
         )}
         <div className="quiz-actions" style={{ marginTop: "3.6cqh" }}>
-          <button className="quiz-btn" type="button" onClick={onContinue}>Click to collect your stamp →</button>
+          <button className="quiz-btn" type="button" onClick={() => { if (typed.trim() && onWrite) onWrite(typed); onContinue(); }}>Click to collect your stamp →</button>
         </div>
       </div>
     </div>
   );
 }
 
-function TfrQuizCards({ questions, write, retryNote, ant, alreadyPassed, onPass, onContinue, cue }) {
+function TfrQuizCards({ questions, write, retryNote, ant, alreadyPassed, onPass, onContinue, onWrite, cue }) {
   const n = questions.length;
   const [qi, setQi] = useStateTfr(0);  const [sel, setSel] = useStateTfr(-1);
+  const logRef = React.useRef(questions.map(() => []));
   const [st, setSt] = useStateTfr("idle"); // idle | correct | wrong
   const [done, setDone] = useStateTfr(false);
   const [readAloud] = useTfrReadAloud();
@@ -580,11 +592,11 @@ function TfrQuizCards({ questions, write, retryNote, ant, alreadyPassed, onPass,
   // turned Read aloud on (off by default). Best-effort; browsers permit
   // speechSynthesis once the child has interacted with the page.
   useEffectTfr(() => { if (!done && readAloud && questions[qi]) tfrSpeakText(questions[qi].q, cue); }, [qi, done, readAloud]);
-  if (done) return <TfrQuizDone total={n} write={write} ant={ant} onContinue={onContinue} />;
+  if (done) return <TfrQuizDone total={n} write={write} ant={ant} onContinue={onContinue} onWrite={onWrite} />;
   const q = questions[qi];
   const pick = (oi) => { if (st === "correct") return; setSel(oi); setSt("idle"); };
-  const check = () => { if (sel < 0) return; setSt(sel === q.answer ? "correct" : "wrong"); };
-  const advance = () => { if (qi < n - 1) { setQi(qi + 1); setSel(-1); setSt("idle"); } else { setDone(true); onPass && onPass({ score: n, total: n }); } };
+  const check = () => { if (sel < 0) return; logRef.current[qi].push(sel); setSt(sel === q.answer ? "correct" : "wrong"); };
+  const advance = () => { if (qi < n - 1) { setQi(qi + 1); setSel(-1); setSt("idle"); } else { setDone(true); onPass && onPass(Object.assign({ score: n, total: n }, tfrAnswers(questions, logRef.current))); } };
   const stateOf = (oi) => { if (st === "correct") return oi === q.answer ? "correct" : "dim lock"; if (st === "wrong" && oi === sel) return "wrong"; if (oi === sel) return "sel"; return ""; };
   return (
     <div className="surface quiz quiz-cards">
@@ -607,8 +619,9 @@ function TfrQuizCards({ questions, write, retryNote, ant, alreadyPassed, onPass,
   );
 }
 
-function TfrQuizSheet({ questions, write, retryNote, ant, alreadyPassed, onPass, onContinue, cue }) {
+function TfrQuizSheet({ questions, write, retryNote, ant, alreadyPassed, onPass, onContinue, onWrite, cue }) {
   const n = questions.length;
+  const logRef = React.useRef(questions.map(() => []));
   const [ans, setAns] = useStateTfr(() => questions.map(() => -1));
   const [locked, setLocked] = useStateTfr(() => questions.map(() => false));
   const [checked, setChecked] = useStateTfr(false);
@@ -616,13 +629,14 @@ function TfrQuizSheet({ questions, write, retryNote, ant, alreadyPassed, onPass,
   const [readAloud] = useTfrReadAloud();
   // Read the questions aloud once on arrival, only when Read aloud is on.
   useEffectTfr(() => { if (readAloud) { const txt = questions.map((q, i) => "Question " + (i + 1) + ". " + q.q).join(" "); tfrSpeakText(txt, cue); } }, [readAloud]);
-  if (done) return <TfrQuizDone total={n} write={write} ant={ant} onContinue={onContinue} />;
+  if (done) return <TfrQuizDone total={n} write={write} ant={ant} onContinue={onContinue} onWrite={onWrite} />;
   const pick = (qi, oi) => { if (locked[qi]) return; setAns(a => { const c = a.slice(); c[qi] = oi; return c; }); };
   const allAnswered = ans.every(a => a >= 0);
   const check = () => {
+    questions.forEach((q, i) => { if (!locked[i] && ans[i] >= 0) logRef.current[i].push(ans[i]); });
     const nl = questions.map((q, i) => locked[i] || ans[i] === q.answer);
     setLocked(nl); setChecked(true);
-    if (nl.every(Boolean)) { setDone(true); onPass && onPass({ score: nl.filter(Boolean).length, total: n }); }
+    if (nl.every(Boolean)) { setDone(true); onPass && onPass(Object.assign({ score: nl.filter(Boolean).length, total: n }, tfrAnswers(questions, logRef.current))); }
   };
   const stateOf = (qi, oi) => { if (locked[qi]) return oi === questions[qi].answer ? "correct lock" : "dim lock"; if (checked && ans[qi] === oi && oi !== questions[qi].answer) return "wrong"; if (ans[qi] === oi) return "sel"; return ""; };
   const anyWrong = checked && !locked.every(Boolean);
@@ -1109,11 +1123,15 @@ function ReaderScreen({ bookCode, onNavigate, quizLayout }) {
     return (i >= 0 && i < sorted.length - 1) ? sorted[i + 1] : null;
   }, [catalog, code]);
 
+  // The saved check's id, so the writing box can be added to the same row.
+  const checkIdRef = useRefTfr(null);
   const handlePass = (result) => {
     if (window.TafiyaData) window.TafiyaData.recordComplete(code);
     setQuizPassed(true);
-    // Store the check result — the only comprehension evidence we hold, and
-    // what the Reading Scholarship counts. Fire and forget; never block the child.
+    // Store the check result, with every answer the child chose: the
+    // comprehension evidence teachers see, and what the Reading Scholarship
+    // counts. Fire and forget; never block the child.
+    checkIdRef.current = null;
     try {
       const client = window.HaarayaSupabase;
       if (client) {
@@ -1121,16 +1139,34 @@ function ReaderScreen({ bookCode, onNavigate, quizLayout }) {
           ? window.HaarayaSession.activeChildId()
           : window.HaarayaSession.childId())) || null;
         if (childId) {
-          client.rpc("record_reading_check", {
+          const base = {
             p_child_id: childId,
             p_book_code: code,
             p_score: (result && result.score) || null,
             p_total: (result && result.total) || null,
             p_reader_key: (window.ShipmateScribe && window.ShipmateScribe.readerKey && window.ShipmateScribe.readerKey()) || null,
-          }).then(function () {}, function () {});
+          };
+          const w = check && check.write;
+          checkIdRef.current = client.rpc("record_reading_check_v2", Object.assign({}, base, {
+            p_answers: (result && result.answers) || null,
+            p_first_try: result && result.first != null ? result.first : null,
+            p_write_prompt: (w && w.prompt) || null,
+            p_write_answer: (w && w.answer) || null,
+          })).then(function (r) {
+            if (!r.error) return r.data;
+            return client.rpc("record_reading_check", base).then(function () { return null; }, function () { return null; });
+          }, function () { return null; });
         }
       }
     } catch (e) { /* non-fatal */ }
+  };
+  // What the child typed in the optional writing box after the check.
+  const handleWrite = (typed) => {
+    const client = window.HaarayaSupabase, pending = checkIdRef.current;
+    if (!client || !pending) return;
+    Promise.resolve(pending).then(function (id) {
+      if (id) client.rpc("record_reading_check_writing", { p_result: id, p_typed: typed }).then(function () {}, function () {});
+    });
   };
 
   const progressKey = "tafiya-reader:" + code + ":screen";
@@ -1376,6 +1412,7 @@ function ReaderScreen({ bookCode, onNavigate, quizLayout }) {
                 layout={quizLayout === "Worksheet" ? "sheet" : "cards"}
                 alreadyPassed={quizPassed}
                 onPass={handlePass}
+                onWrite={handleWrite}
                 onContinue={() => go(index + 1)}
               />
             )}

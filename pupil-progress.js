@@ -33,7 +33,7 @@
     var c = sb(); if (!c || !childId) return { books: [], now: null, bench: [] };
     var all = await Promise.all([
       c.from("reading_progress").select("status,current_page,started_at,completed_at,times_read,updated_at,book_id,book:books(book_code,title,level,strand)").eq("child_id", childId),
-      c.from("reading_check_results").select("book_code,passed,score,total,created_at").eq("child_id", childId).order("created_at", { ascending: true }),
+      c.from("reading_check_results").select("book_code,passed,score,total,created_at,answers,first_try_correct,write_prompt,write_answer,write_typed,write_correct").eq("child_id", childId).order("created_at", { ascending: true }),
       c.from("benchmark_results").select("*").eq("child_id", childId).order("given_at", { ascending: false })
     ]);
     var rp = all[0].data || [], rc = all[1].data || [], bench = all[2].error ? [] : (all[2].data || []);
@@ -45,12 +45,15 @@
       (bp.data || []).forEach(function (p) { pages[p.book_id] = (pages[p.book_id] || 0) + 1; });
     }
 
+    // One row per completed check. A child keeps answering until every
+    // question is right, so "times" is how often the check was completed;
+    // answers and first-time-right are saved from 29 Nov 2026 onwards.
     var checks = {};
     rc.forEach(function (r) {
-      var k = checks[r.book_code] || (checks[r.book_code] = { tries: 0, best: null, total: r.total, passed: false, passedOnTry: null, last: null });
-      k.tries++; k.last = r.created_at; if (r.total) k.total = r.total;
-      if (k.best == null || (r.score || 0) > k.best) k.best = r.score || 0;
-      if (r.passed && !k.passed) { k.passed = true; k.passedOnTry = k.tries; }
+      var k = checks[r.book_code] || (checks[r.book_code] = { times: 0, total: r.total, passed: false, last: null, latest: null });
+      k.times++; k.last = r.created_at; if (r.total) k.total = r.total;
+      if (r.passed) k.passed = true;
+      k.latest = r;   // oldest first, so this ends on the newest
     });
 
     var seen = {};
@@ -67,7 +70,7 @@
     });
     // Reading checks for books with no progress row (rare): still show them.
     Object.keys(checks).forEach(function (code) {
-      if (!seen[code]) books.push({ code: code, title: code, level: lvl(code.split("-")[1]), done: false, where: "Reading check", times: 0, last: checks[code].last, check: checks[code] });
+      if (!seen[code]) books.push({ code: code, title: code, level: lvl(code.split("-")[1]), done: true, where: "Finished", times: 0, last: checks[code].last, check: checks[code] });
     });
     books.sort(function (a, b) { return (Date.parse(b.last || "") || 0) - (Date.parse(a.last || "") || 0); });
     var now = books.find(function (b) { return !b.done; }) || null;
@@ -76,10 +79,25 @@
 
   function checkText(k) {
     if (!k) return "Not taken yet";
-    var score = k.total ? k.best + "/" + k.total : String(k.best);
-    if (k.passed) return "Passed · best " + score + " · " + (k.passedOnTry === 1 ? "first try" : "passed on try " + k.passedOnTry) + (k.tries > k.passedOnTry ? " (" + k.tries + " tries)" : "");
-    return "Not passed yet · best " + score + " · " + k.tries + (k.tries === 1 ? " try" : " tries");
+    var t = k.passed ? "Passed" : "Not passed yet", L = k.latest || {};
+    if (L.first_try_correct != null && L.total) t += " · " + L.first_try_correct + " of " + L.total + " right first time";
+    if (k.times > 1) t += " · completed " + k.times + " times";
+    return t;
   }
 
-  window.HaarayaPupilProgress = { load: load, checkText: checkText };
+  /* The newest check's answers, for the detail under a book:
+     [{ q, answer, picks, firstRight, wrong: [...] }], plus the writing box. */
+  function checkDetail(k) {
+    var L = k && k.latest; if (!L || !Array.isArray(L.answers)) return null;
+    return {
+      when: L.created_at,
+      questions: L.answers.map(function (a) {
+        var picks = a.picks || [];
+        return { q: a.q, answer: a.answer, firstRight: !!a.first_right, wrong: picks.filter(function (p) { return p !== a.answer; }) };
+      }),
+      write: L.write_prompt ? { prompt: L.write_prompt, answer: L.write_answer, typed: L.write_typed, correct: L.write_correct } : null
+    };
+  }
+
+  window.HaarayaPupilProgress = { load: load, checkText: checkText, checkDetail: checkDetail };
 })();

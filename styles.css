@@ -3451,3 +3451,11 @@ body[data-hero-variant="journey"] .hero-subject .passport-card { display: none; 
 .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; }
 .pp-search { width: 100%; max-width: 320px; margin: 0 0 10px; padding: 8px 12px; border: 1.5px solid var(--sand-dk); border-radius: 10px; font: inherit; }
 @media (max-width: 700px) { .pp-kpis { grid-template-columns: repeat(2, 1fr); } }
+.pp-check summary { cursor: pointer; }
+.pp-check summary::marker { color: var(--ink-soft); }
+.pp-answers { margin: 8px 0 4px; padding-left: 18px; font-size: 13px; line-height: 1.45; min-width: 260px; }
+.pp-answers li { margin-bottom: 6px; }
+.pp-q { font-weight: 700; }
+.pp-ok { color: var(--forest-dark); }
+.pp-miss { color: #B3261E; }
+.pp-write { font-size: 13px; margin-top: 6px; line-height: 1.45; }

@@ -149,14 +149,32 @@ function LibReading({ L }) {
     {!d && <p className="lib-none">Loading…</p>}
     {d && !d.books.length && <p className="ws-hint">No books read in the Haaraya library yet. Reading shows here once {first} signs in with their own login.</p>}
     {d && d.now && <div className="lib-now">Reading now: <b>{d.now.title}</b> · Level {d.now.level || "—"} · stopped at <b>{d.now.where}</b>{d.now.last ? ` · ${date(d.now.last)}` : ""}
-      <div className="lib-none">Reading check: {P.checkText(d.now.check)}</div></div>}
+      <div className="lib-none">Reading check: <PpCheck k={d.now.check} /></div></div>}
     {d && d.books.length > 0 && <div className="tbl-wrap"><table className="tbl lib-tbl"><thead><tr><th>Book</th><th>Where</th><th>Reading check</th><th className="c">Last opened</th></tr></thead>
       <tbody>{d.books.map(x => <tr key={x.code}>
         <td><b>{x.title}</b><div className="lib-none">{x.code} · Level {x.level || "—"}</div></td>
         <td>{x.done ? "Finished" : x.where}{x.times > 1 ? <div className="lib-none">Read {x.times} times</div> : null}</td>
-        <td className={x.check ? (x.check.passed ? "lib-pass" : "lib-notyet") : "lib-none"}>{P.checkText(x.check)}</td>
+        <td><PpCheck k={x.check} cls={x.check ? (x.check.passed ? "lib-pass" : "lib-notyet") : "lib-none"} /></td>
         <td className="c">{date(x.last)}</td></tr>)}</tbody></table></div>}
   </section>;
+}
+
+/* A book's reading check, with the newest check's answers underneath. */
+function PpCheck({ k, cls }) {
+  const P = window.HaarayaPupilProgress;
+  const d = P.checkDetail(k);
+  if (!d) return <span className={cls}>{P.checkText(k)}</span>;
+  return <details className="pp-check">
+    <summary className={cls}>{P.checkText(k)}</summary>
+    <ol className="pp-answers">{d.questions.map((x, i) => <li key={i}>
+      <div className="pp-q">{x.q}</div>
+      {x.firstRight ? <div className="pp-ok">✓ Right first time: {x.answer}</div>
+        : <div className="pp-miss">✗ First chose {x.wrong.map(w => "“" + w + "”").join(", then ")}, then {x.answer} ✓</div>}
+    </li>)}</ol>
+    {d.write && <div className="pp-write"><b>Writing:</b> {d.write.prompt}<br />
+      {d.write.typed ? <>Wrote “{d.write.typed}” · {d.write.correct === true ? <span className="pp-ok">spelled correctly</span> : d.write.correct === false ? <span className="pp-miss">not yet: “{d.write.answer}”</span> : null}</> : <span className="pp-none">Left blank (optional)</span>}
+    </div>}
+  </details>;
 }
 
 /* The pupil's own login, with Reset PIN. */

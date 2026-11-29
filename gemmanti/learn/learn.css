@@ -929,3 +929,8 @@ a.hl-brand{text-decoration:none;color:inherit}
 .lib-notyet{color:var(--warn);font-weight:700;font-size:13px}
 .lib-tbl td{vertical-align:top}
 .lib-tbl td:first-child{min-width:150px}
+.pp-check summary{cursor:pointer}
+.pp-answers{margin:6px 0 4px;padding-left:18px;font-size:13px;line-height:1.45;min-width:220px}
+.pp-answers li{margin-bottom:6px}.pp-q{font-weight:700}
+.pp-ok{color:var(--forest-dk)}.pp-miss{color:var(--warn)}.pp-none{color:var(--ink-soft)}
+.pp-write{font-size:13px;margin-top:6px;line-height:1.45}
