@@ -3422,3 +3422,32 @@ body[data-hero-variant="journey"] .hero-subject .passport-card { display: none; 
   body.pl-printing .pl-lc:nth-child(8n) { break-after: page; page-break-after: always; }
   @page { size: A4; margin: 10mm; }
 }
+
+/* One pupil's reading (teacher and school admin dashboards) */
+.pp-click { cursor: pointer; border-radius: 12px; }
+.pp-click:hover, .pp-click:focus-visible { background: var(--green-light); outline: none; }
+.pp-hint { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink-soft); margin-left: 8px; }
+.pp-modal { width: min(980px, 100%); }
+.pp-body { padding: 18px 24px 24px; overflow: auto; }
+.pp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.pp-kpis > div { background: #fff; border: 1px solid var(--sand); border-radius: 12px; padding: 10px 12px; }
+.pp-kpis b { display: block; font-size: 24px; color: var(--deep-forest); }
+.pp-kpis span { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.pp-sec { margin-top: 16px; }
+.pp-sec h5 { margin: 0 0 8px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+.pp-now { background: #fff; border: 2px solid var(--forest); border-radius: 12px; padding: 12px 14px; line-height: 1.6; }
+.pp-code { font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.pp-empty { color: var(--ink-soft); font-size: 14px; }
+.pp-tbl-wrap { overflow-x: auto; background: #fff; border-radius: 12px; }
+.pp-tbl td, .pp-tbl th { font-size: 13.5px; }
+.pp-pass { color: var(--forest-dark); font-weight: 700; }
+.pp-notyet { color: #B3261E; font-weight: 700; }
+.pp-none { color: var(--ink-soft); }
+.pp-band { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+.pp-band.secure { background: #E3F4E3; color: #1A6E1A; }
+.pp-band.instructional { background: #FFF3D6; color: #8A5A00; }
+.pp-band.too_hard { background: #FDE7E5; color: #B3261E; }
+.pp-bm { margin-top: 10px; display: inline-block; }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; }
+.pp-search { width: 100%; max-width: 320px; margin: 0 0 10px; padding: 8px 12px; border: 1.5px solid var(--sand-dk); border-radius: 10px; font: inherit; }
+@media (max-width: 700px) { .pp-kpis { grid-template-columns: repeat(2, 1fr); } }

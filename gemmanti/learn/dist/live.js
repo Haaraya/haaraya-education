@@ -348,46 +348,54 @@ function LibLine({
   }, /*#__PURE__*/React.createElement("b", null, b.done.length, " finished"), b.now && /*#__PURE__*/React.createElement("span", null, "Reading ", /*#__PURE__*/React.createElement("i", null, b.now.title), b.now.page ? `, page ${b.now.page}` : ""));
 }
 
-/* Reading in the main Haaraya library, for the pupil's record drawer. */
+/* Reading in the main Haaraya library, for the pupil's record drawer:
+   the book they are reading now and where they stopped, and every book they
+   have opened with times read and each reading check (tries, best score,
+   passed or not). Loaded fresh from the database when the drawer opens. */
 function LibReading({
   L
 }) {
-  const b = L.lib || {
-    done: [],
-    now: null,
-    checks: {}
-  };
-  const check = code => {
-    const c = b.checks[code];
-    return c && c.total ? `${c.score}/${c.total}` : "—";
-  };
+  const [d, setD] = React.useState(null);
+  React.useEffect(() => {
+    if (window.HaarayaPupilProgress) HaarayaPupilProgress.load(L.id).then(setD).catch(() => setD({
+      books: [],
+      now: null,
+      bench: []
+    }));
+  }, [L.id]);
+  const P = window.HaarayaPupilProgress;
   const date = t => t ? new Date(t).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short"
   }) : "";
+  const first = L.name.split(" ")[0];
   return /*#__PURE__*/React.createElement("section", {
     className: "lib-rec"
-  }, /*#__PURE__*/React.createElement("h3", null, "Library reading"), !b.done.length && !b.now && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("h3", null, "Library reading"), !d && /*#__PURE__*/React.createElement("p", {
+    className: "lib-none"
+  }, "Loading\u2026"), d && !d.books.length && /*#__PURE__*/React.createElement("p", {
     className: "ws-hint"
-  }, "No books read in the Haaraya library yet. Reading shows here once ", L.name.split(" ")[0], " signs in with their own login."), b.now && /*#__PURE__*/React.createElement("p", {
+  }, "No books read in the Haaraya library yet. Reading shows here once ", first, " signs in with their own login."), d && d.now && /*#__PURE__*/React.createElement("div", {
     className: "lib-now"
-  }, "Reading now: ", /*#__PURE__*/React.createElement("b", null, b.now.title), " \xB7 Level ", b.now.level, b.now.page ? ` · page ${b.now.page}` : ""), b.done.length > 0 && /*#__PURE__*/React.createElement("table", {
-    className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Finished"), /*#__PURE__*/React.createElement("th", {
+  }, "Reading now: ", /*#__PURE__*/React.createElement("b", null, d.now.title), " \xB7 Level ", d.now.level || "—", " \xB7 stopped at ", /*#__PURE__*/React.createElement("b", null, d.now.where), d.now.last ? ` · ${date(d.now.last)}` : "", /*#__PURE__*/React.createElement("div", {
+    className: "lib-none"
+  }, "Reading check: ", P.checkText(d.now.check))), d && d.books.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "tbl-wrap"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl lib-tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Book"), /*#__PURE__*/React.createElement("th", null, "Where"), /*#__PURE__*/React.createElement("th", null, "Reading check"), /*#__PURE__*/React.createElement("th", {
     className: "c"
-  }, "Level"), /*#__PURE__*/React.createElement("th", {
-    className: "c"
-  }, "Reading check"), /*#__PURE__*/React.createElement("th", {
-    className: "c"
-  }, "Date"))), /*#__PURE__*/React.createElement("tbody", null, b.done.map(x => /*#__PURE__*/React.createElement("tr", {
+  }, "Last opened"))), /*#__PURE__*/React.createElement("tbody", null, d.books.map(x => /*#__PURE__*/React.createElement("tr", {
     key: x.code
-  }, /*#__PURE__*/React.createElement("td", null, x.title), /*#__PURE__*/React.createElement("td", {
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, x.title), /*#__PURE__*/React.createElement("div", {
+    className: "lib-none"
+  }, x.code, " \xB7 Level ", x.level || "—")), /*#__PURE__*/React.createElement("td", null, x.done ? "Finished" : x.where, x.times > 1 ? /*#__PURE__*/React.createElement("div", {
+    className: "lib-none"
+  }, "Read ", x.times, " times") : null), /*#__PURE__*/React.createElement("td", {
+    className: x.check ? x.check.passed ? "lib-pass" : "lib-notyet" : "lib-none"
+  }, P.checkText(x.check)), /*#__PURE__*/React.createElement("td", {
     className: "c"
-  }, x.level || "—"), /*#__PURE__*/React.createElement("td", {
-    className: "c"
-  }, check(x.code)), /*#__PURE__*/React.createElement("td", {
-    className: "c"
-  }, date(x.when)))))));
+  }, date(x.last))))))));
 }
 
 /* The pupil's own login, with Reset PIN. */

@@ -166,6 +166,7 @@ function TeacherDashScreen({ onNavigate }) {
   const [classIdx, setClassIdx] = useStateAdult(0);
   const [assignOpen, setAssignOpen] = useStateAdult(false);
   const [refreshKey, setRefreshKey] = useStateAdult(0);
+  const [progressOf, setProgressOf] = useStateAdult(null);
   const classroom = (classrooms || [])[classIdx];
 
   const { data: pupils }       = useApi(() => classroom ? Api.getClassReadingProgress(classroom.id) : Promise.resolve([]), [classroom && classroom.id]);
@@ -229,10 +230,11 @@ function TeacherDashScreen({ onNavigate }) {
 
                 <div className="adash-grid-2">
                   <div className="adash-card" id="td-progress" style={{ scrollMarginTop: 24 }}>
-                    <h5>Pupil progress</h5>
+                    <h5>Pupil progress <span className="pp-hint">Click a pupil to see their reading</span></h5>
                     <div>
                       {(pupils || []).map(s => (
-                        <div className="roster-row" key={s.child.id}>
+                        <div className="roster-row pp-click" key={s.child.id} role="button" tabIndex={0} title="See this pupil’s reading"
+                          onClick={() => setProgressOf(s.child)} onKeyDown={e => { if (e.key === "Enter") setProgressOf(s.child); }}>
                           <Avatar name={s.child.shortName} color={s.child.avatarColor} size={36} />
                           <div>
                             <div className="name">{s.child.displayName}</div>
@@ -326,6 +328,7 @@ function TeacherDashScreen({ onNavigate }) {
             pupils={(pupils || []).map(s => s.child).filter(Boolean).map(c => ({ id: c.id, name: c.displayName || c.shortName }))} />
         )}
       </div>
+      {progressOf && <PupilProgressModal child={progressOf} place={classroom ? classroom.name : ""} classId={classroom && classroom.id} onClose={() => setProgressOf(null)} />}
       {assignOpen && classroom && (
         <AssignBookModal
           Api={Api}
@@ -336,6 +339,127 @@ function TeacherDashScreen({ onNavigate }) {
         />
       )}
     </main>
+  );
+}
+
+/* ============================================================
+   ONE PUPIL'S READING (teacher and school admin)
+   Click a pupil to see the book they are reading now and where they
+   stopped, every book they have opened, each reading check (tries, best
+   score, passed or not), and their Reading Benchmarks.
+   ============================================================ */
+function ppDate(t) { return t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
+const PP_BAND = { secure: "Secure", instructional: "Instructional", too_hard: "Too hard" };
+
+function PupilProgressModal({ child, place, classId, onClose }) {
+  const [data, setData] = useStateAdult(null);
+  const [err, setErr] = useStateAdult(false);
+  useEffectAdult(() => {
+    if (!window.HaarayaPupilProgress) { setErr(true); return; }
+    window.HaarayaPupilProgress.load(child.id).then(setData).catch(() => setErr(true));
+  }, [child.id]);
+  const P = window.HaarayaPupilProgress;
+  const name = child.displayName || child.shortName || "Pupil";
+  const first = child.shortName || name.split(" ")[0];
+  const bmHref = "Haaraya%20Benchmarks.html?child=" + encodeURIComponent(child.id) + (classId ? "&class=" + encodeURIComponent(classId) : "");
+  const done = data ? data.books.filter(b => b.done).length : 0;
+  const checksPassed = data ? data.books.filter(b => b.check && b.check.passed).length : 0;
+  return (
+    <div className="assign-ov" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="assign-modal pp-modal" role="dialog" aria-modal="true" aria-label={name + "’s reading"}>
+        <div className="assign-head">
+          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+            <Avatar name={first} color={child.avatarColor} size={44} />
+            <div>
+              <h4>{name}</h4>
+              <div className="sub">{place ? place + " · " : ""}Level {child.currentLevelId || "—"}</div>
+            </div>
+          </div>
+          <button className="assign-x" onClick={onClose} aria-label="Close">×</button>
+        </div>
+        <div className="pp-body">
+          {err && <p className="pp-empty">{name}’s reading couldn’t load. Check your connection and try again.</p>}
+          {!err && !data && <p className="pp-empty">Loading…</p>}
+          {data && <>
+            <div className="pp-kpis">
+              <div><b>{done}</b><span>Books finished</span></div>
+              <div><b>{data.books.length - done}</b><span>Started, not finished</span></div>
+              <div><b>{checksPassed}</b><span>Reading checks passed</span></div>
+              <div><b>{data.bench.length}</b><span>Benchmarks</span></div>
+            </div>
+
+            <div className="pp-sec">
+              <h5>Reading now</h5>
+              {data.now ? <div className="pp-now">
+                <b>{data.now.title}</b> <span className="pp-code">{data.now.code} · Level {data.now.level || "—"}</span>
+                <div>Stopped at: <b>{data.now.where}</b>{data.now.last ? ` · last opened ${ppDate(data.now.last)}` : ""}</div>
+                <div>Reading check: {P.checkText(data.now.check)}</div>
+              </div> : <p className="pp-empty">{data.books.length ? "No book in progress. Every book opened has been finished." : `${first} hasn’t opened a book in the library yet. Reading shows here once ${first} signs in with their own login.`}</p>}
+            </div>
+
+            {data.books.length > 0 && <div className="pp-sec">
+              <h5>Every book opened</h5>
+              <div className="pp-tbl-wrap"><table className="adash-table pp-tbl">
+                <thead><tr><th>Book</th><th>Level</th><th>Where</th><th>Times read</th><th>Reading check</th><th>Last opened</th></tr></thead>
+                <tbody>{data.books.map(b => (
+                  <tr key={b.code}>
+                    <td><strong>{b.title}</strong><div className="pp-code">{b.code}</div></td>
+                    <td>L{b.level || "—"}</td>
+                    <td>{b.done ? <span className="adash-pill ok">Finished</span> : b.where}</td>
+                    <td>{b.times || (b.done ? 1 : 0)}</td>
+                    <td className={b.check ? (b.check.passed ? "pp-pass" : "pp-notyet") : "pp-none"}>{P.checkText(b.check)}</td>
+                    <td>{ppDate(b.last)}</td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            </div>}
+
+            <div className="pp-sec">
+              <h5>Reading Benchmarks</h5>
+              {!data.bench.length ? <p className="pp-empty">No benchmarks given yet.</p> :
+              <div className="pp-tbl-wrap"><table className="adash-table pp-tbl">
+                <thead><tr><th>Date</th><th>Benchmark</th><th>Accuracy</th><th>Band</th><th>Questions</th><th>Level confirmed</th></tr></thead>
+                <tbody>{data.bench.map(r => {
+                  const bm = window.HaarayaBenchmarks && window.HaarayaBenchmarks.get(r.benchmark_id);
+                  return <tr key={r.id}>
+                    <td>{ppDate(r.given_at)}</td>
+                    <td><strong>{bm ? bm.title : r.benchmark_id}</strong><div className="pp-code">{r.benchmark_id}</div></td>
+                    <td>{Number(r.accuracy)}%</td>
+                    <td><span className={"pp-band " + r.band}>{PP_BAND[r.band] || r.band}</span></td>
+                    <td>{r.comprehension != null ? `${Number(r.comprehension)} / 3` : "—"}</td>
+                    <td>{r.level_confirmed ? `Level ${r.level_confirmed}` : "—"}</td>
+                  </tr>; })}</tbody>
+              </table></div>}
+              <a className="btn btn-primary btn-sm pp-bm" href={bmHref} style={{ textDecoration: "none" }}>Give a benchmark</a>
+            </div>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* School admin: every pupil in the school, click for their reading. */
+function SchoolPupilList({ pupils, school }) {
+  const [open, setOpen] = useStateAdult(null);
+  const [q, setQ] = useStateAdult("");
+  const list = (pupils || []).filter(c => !q || (c.displayName || "").toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => (a.displayName || "").localeCompare(b.displayName || ""));
+  return (
+    <div className="adash-card" id="sd-pupils" style={{ marginTop: 24, scrollMarginTop: 24 }}>
+      <h5>Pupils <span className="pp-hint">Click a pupil to see their reading</span></h5>
+      {(pupils || []).length > 8 && <input className="pp-search" type="search" placeholder="Find a pupil…" value={q} onChange={e => setQ(e.target.value)} />}
+      {list.length === 0 && <div style={{ padding: 14, color: "var(--ink-soft)", fontSize: 14 }}>No pupils yet.</div>}
+      <div className="pp-grid">
+        {list.map(c => (
+          <div className="roster-row pp-click" key={c.id} role="button" tabIndex={0} onClick={() => setOpen(c)} onKeyDown={e => { if (e.key === "Enter") setOpen(c); }}>
+            <Avatar name={c.shortName} color={c.avatarColor} size={34} />
+            <div><div className="name">{c.displayName}</div><div className="meta">Level {c.currentLevelId || "—"}</div></div>
+          </div>
+        ))}
+      </div>
+      {open && <PupilProgressModal child={open} place={school && school.name} onClose={() => setOpen(null)} />}
+    </div>
   );
 }
 
@@ -364,6 +488,7 @@ function SchoolAdminDashScreen({ onNavigate }) {
           <nav className="nd-nav">
             <a onClick={() => onNavigate("home")}>Home</a>
             <a className="on">Overview</a>
+            <a onClick={() => { const el = document.getElementById("sd-pupils"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Pupils</a>
             <a onClick={() => { const el = document.getElementById("sd-logins"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Pupil logins</a>
             <a href="Haaraya%20Benchmarks.html" style={{ textDecoration: "none" }}>Benchmarks</a>
             <a onClick={() => onNavigate("library")}>Library</a>
@@ -459,6 +584,7 @@ function SchoolAdminDashScreen({ onNavigate }) {
             </table>
           </div>
         </div>
+        <SchoolPupilList pupils={pupils} school={school} />
         {typeof PupilLogins !== "undefined" && (
           <PupilLogins anchorId="sd-logins" place={school.name}
             pupils={(pupils || []).map(c => ({ id: c.id, name: c.displayName || c.shortName }))} />

@@ -134,17 +134,28 @@ function LibLine({ L }) {
   return <span className="lib-line"><b>{b.done.length} finished</b>{b.now && <span>Reading <i>{b.now.title}</i>{b.now.page ? `, page ${b.now.page}` : ""}</span>}</span>;
 }
 
-/* Reading in the main Haaraya library, for the pupil's record drawer. */
+/* Reading in the main Haaraya library, for the pupil's record drawer:
+   the book they are reading now and where they stopped, and every book they
+   have opened with times read and each reading check (tries, best score,
+   passed or not). Loaded fresh from the database when the drawer opens. */
 function LibReading({ L }) {
-  const b = L.lib || { done: [], now: null, checks: {} };
-  const check = code => { const c = b.checks[code]; return c && c.total ? `${c.score}/${c.total}` : "—"; };
+  const [d, setD] = React.useState(null);
+  React.useEffect(() => { if (window.HaarayaPupilProgress) HaarayaPupilProgress.load(L.id).then(setD).catch(() => setD({ books: [], now: null, bench: [] })); }, [L.id]);
+  const P = window.HaarayaPupilProgress;
   const date = t => t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+  const first = L.name.split(" ")[0];
   return <section className="lib-rec">
     <h3>Library reading</h3>
-    {!b.done.length && !b.now && <p className="ws-hint">No books read in the Haaraya library yet. Reading shows here once {L.name.split(" ")[0]} signs in with their own login.</p>}
-    {b.now && <p className="lib-now">Reading now: <b>{b.now.title}</b> · Level {b.now.level}{b.now.page ? ` · page ${b.now.page}` : ""}</p>}
-    {b.done.length > 0 && <table className="tbl"><thead><tr><th>Finished</th><th className="c">Level</th><th className="c">Reading check</th><th className="c">Date</th></tr></thead>
-      <tbody>{b.done.map(x => <tr key={x.code}><td>{x.title}</td><td className="c">{x.level || "—"}</td><td className="c">{check(x.code)}</td><td className="c">{date(x.when)}</td></tr>)}</tbody></table>}
+    {!d && <p className="lib-none">Loading…</p>}
+    {d && !d.books.length && <p className="ws-hint">No books read in the Haaraya library yet. Reading shows here once {first} signs in with their own login.</p>}
+    {d && d.now && <div className="lib-now">Reading now: <b>{d.now.title}</b> · Level {d.now.level || "—"} · stopped at <b>{d.now.where}</b>{d.now.last ? ` · ${date(d.now.last)}` : ""}
+      <div className="lib-none">Reading check: {P.checkText(d.now.check)}</div></div>}
+    {d && d.books.length > 0 && <div className="tbl-wrap"><table className="tbl lib-tbl"><thead><tr><th>Book</th><th>Where</th><th>Reading check</th><th className="c">Last opened</th></tr></thead>
+      <tbody>{d.books.map(x => <tr key={x.code}>
+        <td><b>{x.title}</b><div className="lib-none">{x.code} · Level {x.level || "—"}</div></td>
+        <td>{x.done ? "Finished" : x.where}{x.times > 1 ? <div className="lib-none">Read {x.times} times</div> : null}</td>
+        <td className={x.check ? (x.check.passed ? "lib-pass" : "lib-notyet") : "lib-none"}>{P.checkText(x.check)}</td>
+        <td className="c">{date(x.last)}</td></tr>)}</tbody></table></div>}
   </section>;
 }
 
