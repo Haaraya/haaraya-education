@@ -1614,6 +1614,14 @@ function LibraryScreen({ onNavigate, initialLevel }) {
           lede="Search or filter by level and strand, then read any book, take its reading check, and watch your level and bonuses update."
         />
 
+        {["teacher", "school_admin", "admin"].includes(role) && (
+          <a className="tfl-bm-card" href="Haaraya%20Benchmarks.html">
+            <span className="tfl-bm-t">Reading Benchmarks</span>
+            <span className="tfl-bm-d">Check a pupil’s reading at any level, 1 to 12. Print the pack, show the passage on screen, or mark it as the child reads.</span>
+            <span className="tfl-bm-go">Open benchmarks &rarr;</span>
+          </a>
+        )}
+
         {/* Search by book name or code */}
         <div className="tfl-search-row">
           <div className="tfl-search">

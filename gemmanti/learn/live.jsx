@@ -70,7 +70,7 @@ function LiveEmpty({ title, body }) {
 /* ---------- teacher and school admin ---------- */
 function LiveStaff({ openPupil }) {
   const { state, setClassScores, setClassLibrary } = useHL();
-  const [classId, setClassId] = React.useState(state.classes[0] && state.classes[0].id);
+  const [classId, setClassId] = React.useState(() => { const q = new URLSearchParams(location.search).get("class"); return state.classes.some(c => c.id === q) ? q : state.classes[0] && state.classes[0].id; });
   const [drawer, setDrawer] = React.useState(null);
   if (!state.schools.some(s => s.gemmanti)) return <LiveEmpty title="Gemmanti isn’t part of your school’s plan yet" body="Ask your school to add Gemmanti, or contact Haaraya." />;
   if (!state.classes.length) return <LiveEmpty title="No classes yet" body={state.role === "teacher" ? "You’ll see your class here once your school puts you in charge of one." : "Create a class and add pupils on your Haaraya school page, then come back."} />;
@@ -79,7 +79,7 @@ function LiveStaff({ openPupil }) {
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["worksheets", "Worksheets", "sheet", toRecord], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["teach", "Teach", "book"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
   const ctx = <><div><b>{state.me.name}</b><span>{school ? school.name : ""}</span></div>
     {state.classes.length > 1
       ? <select value={cls.id} onChange={e => setClassId(e.target.value)} aria-label="Class">{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -92,12 +92,14 @@ function LiveStaff({ openPupil }) {
       <span>Library for pupils</span></label>}</>;
   return <AdultShell nav={nav} ctx={ctx}>
     {v === "teach" && <TTeach cls={cls} />}
-    {v !== "pupils" && v !== "reports" && v !== "teach" && <TWorksheets key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
+    {v === "benchmarks" && <LiveBenchmarks key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
+    {v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && <TWorksheets key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
     {v === "reports" && <LiveReports key={cls.id} cls={cls} school={school} learners={learners} />}
     {v === "pupils" && <LivePupils cls={cls} learners={learners} openPupil={openPupil} openRecords={setDrawer} />}
     {drawer && state.learners[drawer] && <Drawer onClose={() => setDrawer(null)}><div className="live-drawer">
       <div className="ws-rev-h"><Avatar name={state.learners[drawer].name} size="lg" /><div><h2>{state.learners[drawer].name}</h2><p>{cls.name}</p></div></div>
       <LibReading L={state.learners[drawer]} />
+      <BenchRecord L={state.learners[drawer]} cls={cls} />
       <PupilLogin L={state.learners[drawer]} />
       <WsRecordList L={state.learners[drawer]} />
     </div></Drawer>}
@@ -442,3 +444,98 @@ function LiveAdmin() {
 }
 
 Object.assign(window, { LiveGate, LiveApp, LiveAccount });
+
+/* ---------- Reading Benchmarks ---------- */
+/* Benchmarks are given on the Haaraya Benchmarks page (printed, shown to the
+   child, or marked on screen) and saved to benchmark_results. Here the teacher
+   sees the class at a glance, each pupil's history, a suggested next step, and
+   where each pupil's reading path goes next. The level only changes when the
+   teacher confirms it on the benchmarks page. */
+const BM_PAGE = "../Haaraya%20Benchmarks.html";
+const bmLink = (cls, L, id) => `${BM_PAGE}?from=gemmanti&class=${encodeURIComponent(cls.id)}${L ? "&child=" + encodeURIComponent(L.id) : ""}${id ? "&bm=" + id : ""}`;
+const bmDay = t => t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+const BM_BAND = { secure: "Secure", instructional: "Instructional", too_hard: "Too hard" };
+function bmStepOf(r) {
+  const B = window.HaarayaBenchmarks, b = B && B.get(r.benchmark_id);
+  if (!b) return null;
+  const comp = r.comprehension == null ? null : Number(r.comprehension);
+  return B.nextStep(b, { band: r.band, compSecure: comp == null ? null : comp >= 2 });
+}
+/* The benchmark to give next: the first one at the pupil's level not yet given. */
+function bmSuggest(L) {
+  const B = window.HaarayaBenchmarks; if (!B) return null;
+  const lvl = Math.min(12, Math.max(1, L.level || 1)), used = new Set((L.bench || []).map(r => r.benchmark_id));
+  const order = ["MID-A", "END-A", "MID-B", "END-B"].map(k => B.get(`BM-L${String(lvl).padStart(2, "0")}-${k}`));
+  return order.find(b => b && !used.has(b.id)) || order[1];
+}
+function BmBandPill({ band }) { return band ? <span className={"bm-pill " + band}>{BM_BAND[band]}</span> : <span className="bm-pill none">Not yet</span>; }
+
+function LiveBenchmarks({ cls, learners, openRecords }) {
+  const list = learners.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const latest = l => (l.bench || [])[0] || null;
+  const count = k => list.filter(l => { const r = latest(l); return k === "none" ? !r : r && r.band === k; }).length;
+  const retestDue = r => r && (r.band === "too_hard" || Number(r.comprehension) < 2) && (Date.now() - Date.parse(r.given_at)) > 14 * 864e5;
+  return <>
+    <div className="ph-h"><div><h1>Benchmarks</h1><p>{cls.name} · each pupil’s latest Reading Benchmark</p></div>
+      <div className="acts"><a className="hl-btn" href={bmLink(cls)}><Icon n="chart" s={16} />Open benchmarks</a></div></div>
+    <div className="bm-sum">
+      <div><b>{count("secure")}</b><BmBandPill band="secure" /></div>
+      <div><b>{count("instructional")}</b><BmBandPill band="instructional" /></div>
+      <div><b>{count("too_hard")}</b><BmBandPill band="too_hard" /></div>
+      <div><b>{count("none")}</b><span className="bm-pill none">Not yet benchmarked</span></div>
+    </div>
+    {!list.length ? <div className="empty">No pupils in this class yet.</div> :
+    <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
+      <thead><tr><th>Pupil</th><th className="c">Level</th><th>Latest benchmark</th><th className="c">Accuracy</th><th>Band</th><th className="c">Questions</th><th>Suggested next step</th><th></th></tr></thead>
+      <tbody>{list.map(l => { const r = latest(l), st = r && bmStepOf(r), nx = bmSuggest(l), B = window.HaarayaBenchmarks, b = r && B && B.get(r.benchmark_id);
+        return <tr key={l.id}>
+          <td><button className="who linkish" onClick={() => openRecords(l.id)}><Avatar name={l.name} size="sm" />{l.name}</button></td>
+          <td className="c">L{l.level || "—"}</td>
+          <td>{r ? <span className="lib-line"><b>{r.benchmark_id}</b><span>{b ? b.title : ""} · {bmDay(r.given_at)}</span></span> : <span className="lib-none">None yet</span>}</td>
+          <td className="c">{r ? `${Number(r.accuracy)}%` : "—"}</td>
+          <td><BmBandPill band={r && r.band} /></td>
+          <td className="c">{r && r.comprehension != null ? `${Number(r.comprehension)}/3` : "—"}</td>
+          <td className="bm-step">{!r ? "Give a first benchmark to find where to start."
+            : r.level_confirmed ? `Level ${r.level_confirmed} confirmed ${bmDay(r.level_confirmed_at)}.`
+            : st ? st.text : ""}{retestDue(r) && <span className="bm-due">Retest due</span>}</td>
+          <td className="c"><a className="hl-btn sm" href={bmLink(cls, l, nx && nx.id)} title={nx ? `${nx.id} · ${nx.title}` : ""}>Give benchmark</a></td>
+        </tr>; })}</tbody>
+    </table></div></div>}
+    <p className="bm-foot">A benchmark never changes a pupil’s level by itself. After a benchmark, confirm a new level on the benchmarks page.</p>
+  </>;
+}
+
+/* In the pupil's record drawer: benchmark history and the reading path from their level. */
+function BenchRecord({ L, cls }) {
+  const rs = L.bench || [], B = window.HaarayaBenchmarks;
+  const nx = bmSuggest(L);
+  return <section className="lib-rec bm-rec">
+    <h3>Reading Benchmarks</h3>
+    {!rs.length ? <p className="lib-none">No benchmarks given yet.</p> :
+    <table className="tbl"><thead><tr><th>Date</th><th>Benchmark</th><th className="c">Accuracy</th><th>Band</th><th className="c">Questions</th><th className="c">Level set</th></tr></thead>
+      <tbody>{rs.map(r => <tr key={r.id}><td>{bmDay(r.given_at)}</td><td><b>{r.benchmark_id}</b><div className="lib-none">{B && B.get(r.benchmark_id) ? B.get(r.benchmark_id).title : ""}</div></td>
+        <td className="c">{Number(r.accuracy)}%</td><td><BmBandPill band={r.band} /></td>
+        <td className="c">{r.comprehension != null ? `${Number(r.comprehension)}/3` : "—"}</td><td className="c">{r.level_confirmed ? `L${r.level_confirmed}` : "—"}</td></tr>)}</tbody></table>}
+    <div className="bm-acts"><a className="hl-btn sm" href={bmLink(cls, L, nx && nx.id)}>Give {nx ? `${nx.title} (${nx.id})` : "a benchmark"}</a><a className="hl-btn sm ghost" href={bmLink(cls, L)}>Choose another</a></div>
+    <ReadingPath L={L} />
+  </section>;
+}
+
+/* The next books on this pupil's reading path, in programme order, from the
+   start of their level, skipping books already finished in the library. */
+function ReadingPath({ L }) {
+  const [books, setBooks] = React.useState(null);
+  React.useEffect(() => { HLLive.books().then(setBooks).catch(() => setBooks([])); }, []);
+  const P = window.HAARAYA_PROGRESSION || {};
+  const lvl = L.level || 1;
+  const done = new Set(((L.lib || {}).done || []).map(b => b.code));
+  if (!books) return null;
+  const title = {}; books.forEach(b => { title[b.id] = b.t; });
+  const path = Object.keys(P).filter(c => { const m = c.match(/-(\d\d)-/); return m && +m[1] >= lvl && !done.has(c); })
+    .sort((a, b) => P[a] - P[b]).slice(0, 6);
+  if (!path.length) return null;
+  return <div className="bm-path">
+    <h4>Reading path from Level {lvl}</h4>
+    <ol>{path.map(c => <li key={c}><b>{c}</b> {title[c] || ""}</li>)}</ol>
+  </div>;
+}

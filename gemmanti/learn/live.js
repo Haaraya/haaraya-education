@@ -113,9 +113,15 @@
     return rows(res, "class lists");
   }
 
+  // ?view=benchmarks (etc.) opens that page, e.g. coming back from the benchmarks.
+  function startView() {
+    var v = new URLSearchParams(location.search).get("view");
+    return ["teach", "worksheets", "pupils", "reports", "benchmarks"].indexOf(v) >= 0 ? v : "worksheets";
+  }
+
   function baseState(me, role) {
     return {
-      v: 3, live: true, role: role, personaId: null, route: { view: role === "admin" ? "schools" : "worksheets" },
+      v: 3, live: true, role: role, personaId: null, route: { view: role === "admin" ? "schools" : startView() },
       me: me, learners: {}, assignments: [], events: [], requests: [], teachers: [], classes: [], schools: [],
       orgCollections: {}, adminUsers: [], toast: null
     };
@@ -156,7 +162,7 @@
     s.learners = await buildPeople(Object.keys(classOf), classOf, true);
     var kidIds = Object.keys(s.learners);
     if (kidIds.length) {
-      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners)]);
+      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners)]);
       var con = await sb().from("school_pupil_contacts").select("child_id,family_email").in("child_id", kidIds);
       if (!con.error) con.data.forEach(function (c) { if (s.learners[c.child_id]) s.learners[c.child_id].familyEmail = c.family_email || ""; });
     }
@@ -221,6 +227,15 @@
       });
       childIds.forEach(function (id) { var L = learners[id]; if (L && L.lib) L.lib.done.sort(function (a, b) { return b.when - a.when; }); });
     } catch (e) { console.warn("[Gemmanti] library reading", e); }
+  }
+
+  /* Reading Benchmark results (benchmark_results), newest first. Given on the
+     Haaraya Benchmarks page; readable by the pupil's teacher and school admin. */
+  async function benchmarkResults(childIds, learners) {
+    childIds.forEach(function (id) { if (learners[id]) learners[id].bench = []; });
+    var r = await sb().from("benchmark_results").select("*").in("child_id", childIds).order("given_at", { ascending: false });
+    if (r.error) return;
+    r.data.forEach(function (x) { if (learners[x.child_id]) learners[x.child_id].bench.push(x); });
   }
 
   /* Pupil logins (username + PIN), readable by the pupil's teacher and school admin. */

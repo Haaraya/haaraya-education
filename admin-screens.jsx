@@ -187,6 +187,7 @@ function TeacherDashScreen({ onNavigate }) {
             <a onClick={() => go("td-assignments")}>Assignments</a>
             <a onClick={() => go("td-progress")}>Pupil progress</a>
             <a onClick={() => go("td-logins")}>Pupil logins</a>
+            <a href="Haaraya%20Benchmarks.html" style={{ textDecoration: "none" }}>Benchmarks</a>
             <a onClick={() => onNavigate("library")}>Library</a>
           </nav>
           <a className="nd-gem" href="gemmanti/Gemmanti.html" title="Lessons, worksheets and full reports">Open Gemmanti <span aria-hidden="true">&rarr;</span></a>
@@ -364,6 +365,7 @@ function SchoolAdminDashScreen({ onNavigate }) {
             <a onClick={() => onNavigate("home")}>Home</a>
             <a className="on">Overview</a>
             <a onClick={() => { const el = document.getElementById("sd-logins"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Pupil logins</a>
+            <a href="Haaraya%20Benchmarks.html" style={{ textDecoration: "none" }}>Benchmarks</a>
             <a onClick={() => onNavigate("library")}>Library</a>
           </nav>
           <a className="nd-gem" href="gemmanti/Gemmanti.html" title="Lessons, worksheets and full reports">Open Gemmanti <span aria-hidden="true">&rarr;</span></a>

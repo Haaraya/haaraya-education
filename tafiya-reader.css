@@ -909,3 +909,10 @@
 /* .tfl-card became a div when the save button moved inside it (a button cannot
    nest inside a button) — restore the pointer it had as a <button>. */
 .tfl-card { cursor:pointer; }
+
+/* Reading Benchmarks link (teachers and school admins only) */
+.tfl-bm-card { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; align-items: center; margin: 0 0 22px; padding: 16px 20px; border-radius: 16px; background: #fff; border: 2px solid var(--forest, #228B22); text-decoration: none; color: var(--ink, #1A2A1A); }
+.tfl-bm-card:hover { background: var(--green-light, #E8F5E8); }
+.tfl-bm-t { font-weight: 900; font-size: 18px; color: var(--deep-forest, #145214); }
+.tfl-bm-d { grid-column: 1; font-size: 14px; color: var(--ink-mid, #3D5C3D); }
+.tfl-bm-go { grid-column: 2; grid-row: 1 / span 2; font-weight: 800; color: var(--forest-dark, #1A6E1A); white-space: nowrap; }

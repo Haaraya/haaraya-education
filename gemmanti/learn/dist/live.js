@@ -177,7 +177,10 @@ function LiveStaff({
     setClassScores,
     setClassLibrary
   } = useHL();
-  const [classId, setClassId] = React.useState(state.classes[0] && state.classes[0].id);
+  const [classId, setClassId] = React.useState(() => {
+    const q = new URLSearchParams(location.search).get("class");
+    return state.classes.some(c => c.id === q) ? q : state.classes[0] && state.classes[0].id;
+  });
   const [drawer, setDrawer] = React.useState(null);
   if (!state.schools.some(s => s.gemmanti)) return /*#__PURE__*/React.createElement(LiveEmpty, {
     title: "Gemmanti isn\u2019t part of your school\u2019s plan yet",
@@ -192,7 +195,7 @@ function LiveStaff({
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["worksheets", "Worksheets", "sheet", toRecord], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["teach", "Teach", "book"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
   const ctx = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, school ? school.name : "")), state.classes.length > 1 ? /*#__PURE__*/React.createElement("select", {
     value: cls.id,
     onChange: e => setClassId(e.target.value),
@@ -222,7 +225,12 @@ function LiveStaff({
     ctx: ctx
   }, v === "teach" && /*#__PURE__*/React.createElement(TTeach, {
     cls: cls
-  }), v !== "pupils" && v !== "reports" && v !== "teach" && /*#__PURE__*/React.createElement(TWorksheets, {
+  }), v === "benchmarks" && /*#__PURE__*/React.createElement(LiveBenchmarks, {
+    key: cls.id,
+    cls: cls,
+    learners: learners,
+    openRecords: setDrawer
+  }), v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && /*#__PURE__*/React.createElement(TWorksheets, {
     key: cls.id,
     cls: cls,
     learners: learners,
@@ -248,6 +256,9 @@ function LiveStaff({
     size: "lg"
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, state.learners[drawer].name), /*#__PURE__*/React.createElement("p", null, cls.name))), /*#__PURE__*/React.createElement(LibReading, {
     L: state.learners[drawer]
+  }), /*#__PURE__*/React.createElement(BenchRecord, {
+    L: state.learners[drawer],
+    cls: cls
   }), /*#__PURE__*/React.createElement(PupilLogin, {
     L: state.learners[drawer]
   }), /*#__PURE__*/React.createElement(WsRecordList, {
@@ -1071,3 +1082,213 @@ Object.assign(window, {
   LiveApp,
   LiveAccount
 });
+
+/* ---------- Reading Benchmarks ---------- */
+/* Benchmarks are given on the Haaraya Benchmarks page (printed, shown to the
+   child, or marked on screen) and saved to benchmark_results. Here the teacher
+   sees the class at a glance, each pupil's history, a suggested next step, and
+   where each pupil's reading path goes next. The level only changes when the
+   teacher confirms it on the benchmarks page. */
+const BM_PAGE = "../Haaraya%20Benchmarks.html";
+const bmLink = (cls, L, id) => `${BM_PAGE}?from=gemmanti&class=${encodeURIComponent(cls.id)}${L ? "&child=" + encodeURIComponent(L.id) : ""}${id ? "&bm=" + id : ""}`;
+const bmDay = t => t ? new Date(t).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short"
+}) : "";
+const BM_BAND = {
+  secure: "Secure",
+  instructional: "Instructional",
+  too_hard: "Too hard"
+};
+function bmStepOf(r) {
+  const B = window.HaarayaBenchmarks,
+    b = B && B.get(r.benchmark_id);
+  if (!b) return null;
+  const comp = r.comprehension == null ? null : Number(r.comprehension);
+  return B.nextStep(b, {
+    band: r.band,
+    compSecure: comp == null ? null : comp >= 2
+  });
+}
+/* The benchmark to give next: the first one at the pupil's level not yet given. */
+function bmSuggest(L) {
+  const B = window.HaarayaBenchmarks;
+  if (!B) return null;
+  const lvl = Math.min(12, Math.max(1, L.level || 1)),
+    used = new Set((L.bench || []).map(r => r.benchmark_id));
+  const order = ["MID-A", "END-A", "MID-B", "END-B"].map(k => B.get(`BM-L${String(lvl).padStart(2, "0")}-${k}`));
+  return order.find(b => b && !used.has(b.id)) || order[1];
+}
+function BmBandPill({
+  band
+}) {
+  return band ? /*#__PURE__*/React.createElement("span", {
+    className: "bm-pill " + band
+  }, BM_BAND[band]) : /*#__PURE__*/React.createElement("span", {
+    className: "bm-pill none"
+  }, "Not yet");
+}
+function LiveBenchmarks({
+  cls,
+  learners,
+  openRecords
+}) {
+  const list = learners.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const latest = l => (l.bench || [])[0] || null;
+  const count = k => list.filter(l => {
+    const r = latest(l);
+    return k === "none" ? !r : r && r.band === k;
+  }).length;
+  const retestDue = r => r && (r.band === "too_hard" || Number(r.comprehension) < 2) && Date.now() - Date.parse(r.given_at) > 14 * 864e5;
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Benchmarks"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 each pupil\u2019s latest Reading Benchmark")), /*#__PURE__*/React.createElement("div", {
+    className: "acts"
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "hl-btn",
+    href: bmLink(cls)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "chart",
+    s: 16
+  }), "Open benchmarks"))), /*#__PURE__*/React.createElement("div", {
+    className: "bm-sum"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, count("secure")), /*#__PURE__*/React.createElement(BmBandPill, {
+    band: "secure"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, count("instructional")), /*#__PURE__*/React.createElement(BmBandPill, {
+    band: "instructional"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, count("too_hard")), /*#__PURE__*/React.createElement(BmBandPill, {
+    band: "too_hard"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, count("none")), /*#__PURE__*/React.createElement("span", {
+    className: "bm-pill none"
+  }, "Not yet benchmarked"))), !list.length ? /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "No pupils in this class yet.") : /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      padding: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tbl-wrap"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "Level"), /*#__PURE__*/React.createElement("th", null, "Latest benchmark"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "Accuracy"), /*#__PURE__*/React.createElement("th", null, "Band"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "Questions"), /*#__PURE__*/React.createElement("th", null, "Suggested next step"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, list.map(l => {
+    const r = latest(l),
+      st = r && bmStepOf(r),
+      nx = bmSuggest(l),
+      B = window.HaarayaBenchmarks,
+      b = r && B && B.get(r.benchmark_id);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: l.id
+    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("button", {
+      className: "who linkish",
+      onClick: () => openRecords(l.id)
+    }, /*#__PURE__*/React.createElement(Avatar, {
+      name: l.name,
+      size: "sm"
+    }), l.name)), /*#__PURE__*/React.createElement("td", {
+      className: "c"
+    }, "L", l.level || "—"), /*#__PURE__*/React.createElement("td", null, r ? /*#__PURE__*/React.createElement("span", {
+      className: "lib-line"
+    }, /*#__PURE__*/React.createElement("b", null, r.benchmark_id), /*#__PURE__*/React.createElement("span", null, b ? b.title : "", " \xB7 ", bmDay(r.given_at))) : /*#__PURE__*/React.createElement("span", {
+      className: "lib-none"
+    }, "None yet")), /*#__PURE__*/React.createElement("td", {
+      className: "c"
+    }, r ? `${Number(r.accuracy)}%` : "—"), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(BmBandPill, {
+      band: r && r.band
+    })), /*#__PURE__*/React.createElement("td", {
+      className: "c"
+    }, r && r.comprehension != null ? `${Number(r.comprehension)}/3` : "—"), /*#__PURE__*/React.createElement("td", {
+      className: "bm-step"
+    }, !r ? "Give a first benchmark to find where to start." : r.level_confirmed ? `Level ${r.level_confirmed} confirmed ${bmDay(r.level_confirmed_at)}.` : st ? st.text : "", retestDue(r) && /*#__PURE__*/React.createElement("span", {
+      className: "bm-due"
+    }, "Retest due")), /*#__PURE__*/React.createElement("td", {
+      className: "c"
+    }, /*#__PURE__*/React.createElement("a", {
+      className: "hl-btn sm",
+      href: bmLink(cls, l, nx && nx.id),
+      title: nx ? `${nx.id} · ${nx.title}` : ""
+    }, "Give benchmark")));
+  }))))), /*#__PURE__*/React.createElement("p", {
+    className: "bm-foot"
+  }, "A benchmark never changes a pupil\u2019s level by itself. After a benchmark, confirm a new level on the benchmarks page."));
+}
+
+/* In the pupil's record drawer: benchmark history and the reading path from their level. */
+function BenchRecord({
+  L,
+  cls
+}) {
+  const rs = L.bench || [],
+    B = window.HaarayaBenchmarks;
+  const nx = bmSuggest(L);
+  return /*#__PURE__*/React.createElement("section", {
+    className: "lib-rec bm-rec"
+  }, /*#__PURE__*/React.createElement("h3", null, "Reading Benchmarks"), !rs.length ? /*#__PURE__*/React.createElement("p", {
+    className: "lib-none"
+  }, "No benchmarks given yet.") : /*#__PURE__*/React.createElement("table", {
+    className: "tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Date"), /*#__PURE__*/React.createElement("th", null, "Benchmark"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "Accuracy"), /*#__PURE__*/React.createElement("th", null, "Band"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "Questions"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "Level set"))), /*#__PURE__*/React.createElement("tbody", null, rs.map(r => /*#__PURE__*/React.createElement("tr", {
+    key: r.id
+  }, /*#__PURE__*/React.createElement("td", null, bmDay(r.given_at)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, r.benchmark_id), /*#__PURE__*/React.createElement("div", {
+    className: "lib-none"
+  }, B && B.get(r.benchmark_id) ? B.get(r.benchmark_id).title : "")), /*#__PURE__*/React.createElement("td", {
+    className: "c"
+  }, Number(r.accuracy), "%"), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(BmBandPill, {
+    band: r.band
+  })), /*#__PURE__*/React.createElement("td", {
+    className: "c"
+  }, r.comprehension != null ? `${Number(r.comprehension)}/3` : "—"), /*#__PURE__*/React.createElement("td", {
+    className: "c"
+  }, r.level_confirmed ? `L${r.level_confirmed}` : "—"))))), /*#__PURE__*/React.createElement("div", {
+    className: "bm-acts"
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "hl-btn sm",
+    href: bmLink(cls, L, nx && nx.id)
+  }, "Give ", nx ? `${nx.title} (${nx.id})` : "a benchmark"), /*#__PURE__*/React.createElement("a", {
+    className: "hl-btn sm ghost",
+    href: bmLink(cls, L)
+  }, "Choose another")), /*#__PURE__*/React.createElement(ReadingPath, {
+    L: L
+  }));
+}
+
+/* The next books on this pupil's reading path, in programme order, from the
+   start of their level, skipping books already finished in the library. */
+function ReadingPath({
+  L
+}) {
+  const [books, setBooks] = React.useState(null);
+  React.useEffect(() => {
+    HLLive.books().then(setBooks).catch(() => setBooks([]));
+  }, []);
+  const P = window.HAARAYA_PROGRESSION || {};
+  const lvl = L.level || 1;
+  const done = new Set(((L.lib || {}).done || []).map(b => b.code));
+  if (!books) return null;
+  const title = {};
+  books.forEach(b => {
+    title[b.id] = b.t;
+  });
+  const path = Object.keys(P).filter(c => {
+    const m = c.match(/-(\d\d)-/);
+    return m && +m[1] >= lvl && !done.has(c);
+  }).sort((a, b) => P[a] - P[b]).slice(0, 6);
+  if (!path.length) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "bm-path"
+  }, /*#__PURE__*/React.createElement("h4", null, "Reading path from Level ", lvl), /*#__PURE__*/React.createElement("ol", null, path.map(c => /*#__PURE__*/React.createElement("li", {
+    key: c
+  }, /*#__PURE__*/React.createElement("b", null, c), " ", title[c] || ""))));
+}

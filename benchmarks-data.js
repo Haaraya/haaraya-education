@@ -1,0 +1,372 @@
+/* ============================================================================
+   Haaraya — Reading Benchmarks (Levels 1–12).
+   48 benchmarks: mid-level and end-of-level, forms A and B, at every level.
+   Source: Reading Benchmark (v0_6 merge, Oct 2026), copied word for word.
+   Passages at Levels 1–3 keep the child page's line breaks ("\n").
+   ============================================================================ */
+(function () {
+  "use strict";
+  var B = [
+    ["BM-L01-MID-A", "Isa in the Pot", 32,
+      "Nana's pot is on a mat.\nIsa sat in it. Isa is in Nana's pot!\nIsa did not go. Nana got a pan.\nIsa sat in the pan. Nana got the pot.",
+      [["Where did Isa sit first?", "In Nana's pot."],
+       ["What did Nana get?", "A pan."],
+       ["Why did Nana get a pan?", "So Isa could sit in the pan and she could have her pot back."]],
+      "CVC blending with s a t p i n m d g o; HFWs is, the, a, go; possessive 's", "pot; sat; did; got; pan"],
+    ["BM-L01-MID-B", "Is It a Cat?", 31,
+      "“Is it a cat?” Isa is in a panic.\nIt is Dad's mop. “Is it a pig?”\nIt is Dad's mat. Ini can spot a cat.\nIt is on Isa's cap!",
+      [["What did Isa think Dad's mop was?", "A cat."],
+       ["Who spotted the cat?", "Ini."],
+       ["Why could Isa not find the cat?", "It was on his own cap, on top of his head, so he could not see it."]],
+      "CVC and CCVC blending with s a t p i n m d g o c; HFWs is, a; possessive 's; questions in speech", "cat; mop; pig; spot; cap"],
+    ["BM-L01-END-A", "Pa's Tablet", 37,
+      "Emeka has Pa's tablet.\nNasa ran in. Nasa got on the bed.\nShe sat on Emeka! Emeka held it up.\nNasa held it up. Tug! Tug! Tug!\nPa ran in. Pa had the tablet.\nIt is flat!",
+      [["Whose tablet is it?", "Pa's."],
+       ["Where did Nasa sit?", "On Emeka."],
+       ["Why could nobody use the tablet at the end?", "It was flat. The battery had run out."]],
+      "All L1 sounds incl. e u r h b f l; HFWs has, she, the; two-syllable word", "tablet; held; flat; Tug"],
+    ["BM-L01-END-B", "Titi's Plan", 39,
+      "Mum's red tin is on the rack.\nA bun is in it. Titi has a plan.\nShe set a bin on a tub.\nShe got up on top. Bump! Titi is on the rug.\nThe dog has the bun!",
+      [["What was in Mum's tin?", "A bun."],
+       ["What did Titi stand on?", "A bin on a tub."],
+       ["How did the dog get the bun?", "Titi fell, the tin came down and the bun fell out."]],
+      "All L1 sounds incl. ck e u r h b l; HFWs has, she, the; possessive 's", "rack; plan; tub; Bump"],
+    ["BM-L02-MID-A", "Just a Pen", 53,
+      "A man in a red van had a big box.\nHe put it on Kemi's step.\nKemi and Lola ran to it.\nIs it a doll? Is it a kit? Kemi got the lid off.\nIn it was a box. Lola got the lid off.\nIn it was a pen. Just a pen!",
+      [["Who brought the box?", "A man in a red van."],
+       ["What was inside the big box?", "Another box."],
+       ["Why does the story say \"Just a pen!\"?", "The box was big, but there was only a small pen inside. They hoped for a doll or a kit."]],
+      "ll ff j v x; HFWs put, was, to, he; questions in text", "van; box; doll; off; Just"],
+    ["BM-L02-MID-B", "Nana's Fan", 52,
+      "Nana's fan is not on. It is hot, hot, hot.\nOse can fix it. The plug is not in!\nOse put the plug in. Buzz! The fan is on!\nNana is glad. Ose put it on full.\nHanan's hat went up, up, up! It fell in Nana's jam!\nHanan is not glad.",
+      [["Why was the fan not on?", "The plug was not in."],
+       ["Where did Hanan's hat land?", "In Nana's jam."],
+       ["Why did Hanan's hat go up?", "Ose put the fan on full, so it blew hard."]],
+      "x zz ll w j; HFWs put, full; possessive 's", "fix; plug; Buzz; went; fell"],
+    ["BM-L02-END-A", "The Red Bus", 60,
+      "Mum, Isa and Ini sit at the bus stop.\nNana will be on the red bus.\nA van stops. “That is the bus!” yells Isa.\nIt is a fish van. A truck stops.\n“That is it!” yells Isa.\nIt is a truck full of hens.\nThen a red bus stops. Ini spots Nana on it.\n“That is it!” yells Isa.",
+      [["Who will be on the red bus?", "Nana."],
+       ["What stopped first?", "A fish van."],
+       ["Why is it funny when Isa yells \"That is it!\" at the end?", "He was wrong twice, and this time Ini spotted Nana first."]],
+      "sh th; -s endings /s/ and /z/; HFWs be, full, of; speech", "stops; yells; fish; truck; hens; spots"],
+    ["BM-L02-END-B", "Bem Sings On", 56,
+      "Eno, Naza and Bem sing a song at Nana's.\nThe song ends. Eno and Naza stop.\nBut Bem sings on! “Bem!” hiss Eno and Naza.\nBem sings on and on. Nana claps.\nThe kids on the bench clap.\nThen Eno and Naza sing it with him.\nThe song ends. Bem stops.\nEno and Naza sing on!",
+      [["Who kept singing when the song ended?", "Bem."],
+       ["What did Nana do?", "She clapped."],
+       ["What is funny about the end?", "This time Bem stops, but Eno and Naza keep singing. It is the opposite of before."]],
+      "ng ch th ss; -s endings /s/ and /z/; speech", "sings; song; hiss; bench; claps; with"],
+    ["BM-L03-MID-A", "Titi's Drip Plan", 66,
+      "The rain hit the tin roof. Drip! Drip! Drip!\nA drip fell on Titi's bed.\nTiti had a plan. She got a pot, a pan and a tin.\nShe set the pot on the bed.\nShe set the pan on the rug.\nShe set the tin on her desk. Plink! Plonk! Plink!\nThe drips sang. Titi did not fix the roof.\nBut she had a song!",
+      [["Where did the first drip fall?", "On Titi's bed."],
+       ["\"The drips sang.\" What does the writer mean?", "The drips made musical sounds as they hit the pot, pan and tin."],
+       ["Did Titi's plan fix the problem? How do you know?", "No. The roof still let the rain in, but the drips made music."]],
+      "ai oo nk ng; -s endings; HFW her, said; decodable past tense (hit, fell, set, sang)", "rain; roof; drips; Plink; song"],
+    ["BM-L03-MID-B", "Nosa and the Torch", 67,
+      "The lights went off. It was dark.\n“Get the torch!” said Mum.\nNosa had the torch, but it was in bits.\nThe top was on the rug.\nThe bulb was in his sock.\nThe spring was on Lasi! Nosa felt for the bits in the dark. Click!\nThe torch lit up. Then the big lights went on, too.\nNosa held up his torch.\n“Did you need it?”",
+      [["Where was the spring?", "On Lasi, the dog."],
+       ["The torch was \"in bits\". What does that mean?", "It was in pieces; it had been taken apart."],
+       ["Why is it funny when Nosa says \"Did you need it?\"", "The big lights came back on just as he fixed the torch, so nobody needed it."]],
+      "igh or ar oo; HFW said, you, his; speech marks", "lights; dark; torch; spring; need"],
+    ["BM-L03-END-A", "Stuck in the Lift", 67,
+      "Isa, Ini and Nana get in the lift.\nNana's flat is at the top.\nThe lift is not going up.\n“We are stuck!” yells Isa. “Help! Help!”\nNana sits down on her bag.\nIni looks at all the buttons.\n“Isa,” she tells him, “you did not press a button.”\nIsa presses the top button.\nThe lift hums up to the top.\n“I got us up!” yells Isa.",
+      [["Why was the lift not going up?", "Nobody had pressed a button."],
+       ["Isa says \"We are stuck!\" What does stuck mean here?", "He thinks the lift cannot move."],
+       ["Why is it funny when Isa says \"I got us up!\"?", "Ini found the problem, but Isa takes the credit."]],
+      "ow /aʊ/; double letters; -es ending; -ing; HFW are, all", "stuck; buttons; presses; hums; down"],
+    ["BM-L03-END-B", "Hot, Hot Jollof", 71,
+      "Emeka is cooking jollof for Nana.\nHe adds a pinch of pepper.\nThen the lid of the pepper jar pops off. Plop!\nAll the pepper is in the pot! Emeka has a spoon of it.\nHe turns red. He turns pink.\nHe has to sit down. Then Nana has a big spoon of it.\nEmeka looks at her in a panic.\nNana licks her lips. “Good! It is not too hot!”",
+      [["What fell into the pot?", "All the pepper."],
+       ["What is a \"pinch\" of pepper?", "A very small amount."],
+       ["Why is it funny when Nana says \"It is not too hot\"?", "It was so hot that Emeka had to sit down, but Nana enjoys it."]],
+      "ur er ar oo; double letters; -ing; HFW all, her", "pinch; pepper; spoon; turns; Good"],
+    ["BM-L04-MID-A", "The Strongest", 91,
+      "“I am the strongest,” said Isa. “I am stronger,” said Amina. Sani was on his mat. He did not look up. “Let us see,” said Ini. “Can you pull Sani's mat?” Isa pulled. The mat did not shift. Amina pulled harder. The mat did not shift. Isa and Amina pulled and pulled. They pulled until they fell down. Sani did not look up. Then Mimi jumped on the mat. Sani sighed. He got up and let Mimi have it. Ini looked at Isa and Amina. “I think Mimi is the strongest.”",
+      [["Who said they were the strongest at the start?", "Isa."],
+       ["\"The mat did not shift.\" What does shift mean?", "Move."],
+       ["Why does Ini say Mimi is the strongest?", "Mimi got Sani off the mat when Isa and Amina could not."]],
+      "-ed /t/ /d/; -er, -est; HFW have, said, they", "strongest; stronger; pulled; harder; sighed"],
+    ["BM-L04-MID-B", "Six Sweets", 91,
+      "Kemi and Remi went to the shop for three sweets. The man in the shop filled a bag. Back in the flat, Kemi looked in the bag. She added them up. “Six sweets!” she said. “He put in six, not three.” Remi licked his lips. “Six is better,” he said. “No,” said Kemi. “We must get them back to him.” They rushed back to the shop. The man looked in the bag. “Three for you,” he said, “and three for being good.” So in the end, Kemi still got six sweets.",
+      [["How many sweets did Kemi ask for?", "Three."],
+       ["Kemi \"added them up\". What did she do?", "She counted them."],
+       ["Why did the man give Kemi three more sweets?", "Because she was honest and brought the extra sweets back."]],
+      "-ed /t/ /ɪd/; -er; HFW so, said, they; speech", "sweets; filled; added; rushed; better"],
+    ["BM-L04-END-A", "Wake Up, Fati!", 91,
+      "It is nine in the morning, and Fati is still asleep. Isa has a plan. He rings a little bell. Ding! Ding! Fati sleeps on. Isa bangs a drum. Bang! Bang! Fati sleeps on. Isa gets Dad's trumpet. Parp! Parp! Mimi jumps off the shelf. Fati sleeps on. Then Nana cooks puff-puff. The smell drifts up to Fati's bed. Fati sniffs. She sits up. “Is that puff-puff?” Isa sits down on the bed with the little bell, the drum and the trumpet. “Next time,” says Isa, “I will just cook puff-puff.”",
+      [["What three things did Isa use to wake Fati?", "A bell, a drum and a trumpet."],
+       ["\"Fati sleeps on.\" What does that mean?", "She keeps on sleeping."],
+       ["What finally woke Fati, and why is that funny?", "The smell of puff-puff. All Isa's noise did nothing, but a quiet smell worked."]],
+      "split digraphs (i-e); ee; ar; HFW little, says", "asleep; nine; trumpet; drifts; time"],
+    ["BM-L04-END-B", "Ose and the Tape", 94,
+      "Ose likes to fix things with tape. Today, Bem's bike has a crack in the frame. “I can fix it,” says Ose. He sticks tape on the crack. Then he sticks tape on the bell, the brakes and the spokes. Bem looks at his bike. It is all tape. Ose stands back. “Fixed!” he says. Bem gets on the bike. He pushes off. The bike will not go. The tape has stuck the spokes! Ose looks at the bike. He looks at the tape. “I can fix it,” he says. He gets the tape.",
+      [["What was wrong with Bem's bike at first?", "It had a crack in the frame."],
+       ["Ose says \"Fixed!\" What does he mean?", "The bike is mended and ready."],
+       ["What do you think Ose will do next? Why?", "Put even more tape on, which will make it worse, because tape is how he fixes everything."]],
+      "split digraphs (a-e, i-e, o-e); -ed; HFW says, today", "tape; bike; frame; brakes; spokes"],
+    ["BM-L05-MID-A", "The Goat in the Lift", 108,
+      "Gani is proud of his goat. Today, Gani and his goat ride up in the lift to see Nana. Ding! The lift stops. “Out you get,” says Gani. The goat does not get out. Ding! It stops a second time. People get in. People get out. The goat stays. “Come on!” says Gani. The goat sits down. It likes the lift. Up and down they go, nine times. Gani groans. Then the lift stops at the top. The goat sniffs. Nana is waiting with a pot of yam. The goat trots out of the lift and up to Nana. Gani sighs. “It was the yam all the time.”",
+      [["Where was Gani taking his goat?", "Up in the lift to see Nana."],
+       ["\"Gani groans.\" What does that tell you about how he feels?", "He is fed up or embarrassed."],
+       ["Why did the goat get out at the top?", "It smelled Nana's yam and wanted it."]],
+      "ou ay oa; split digraphs; HFW does, people, come", "proud; goat; stays; groans; waiting"],
+    ["BM-L05-MID-B", "Clean-Up Day", 100,
+      "It is Clean-Up Day in the flats. Eki has to win. “I will fill five bags!” she says. She picks up paper, tins and cups. She fills one bag, then three, then five. “Five bags!” Eki yells. “I win!” Then Lola looks in Eki's bags. She finds Dad's slippers. She finds Nana's best hat. She finds the remote! “Eki!” says Lola. “This is not rubbish!” Eki looks at the slippers, the hat and the remote. Then she looks at Lola. “Three bags, then,” says Eki. Lola picks up a bag. “Let us fill the rest as a team,” she says.",
+      [["How many bags did Eki fill at first?", "Five."],
+       ["\"This is not rubbish!\" What is rubbish?", "Things that are thrown away."],
+       ["Why does Eki say \"Three bags, then\"?", "Two of her bags held family things, not rubbish, so they did not count."]],
+      "ea ay; open syllables (paper, remote); i before nd (finds)", "paper; finds; slippers; remote; team"],
+    ["BM-L05-END-A", "Emeka's Pipe", 110,
+      "There is no water in the tap today. Emeka and Nasa must get water from the pump. The pump is at the end of the street. “We need a long pipe,” says Emeka. He finds a green pipe in the shed. He sticks one end on the pump. Nasa runs the pipe up the street to the house. Emeka turns on the pump. Water rushes into the pipe. But the pipe has a hole in it. Then lots of holes. Water sprays up like rain! Nasa jumps in the spray. “It is raining!” she yells. Children run out to jump in it too. Not one drop gets to the house.",
+      [["Where is the pump?", "At the end of the street."],
+       ["\"Water sprays up like rain.\" Why does it spray?", "The pipe has holes in it."],
+       ["Did Emeka's plan work? Explain.", "No. No water reached the house, but the children had fun in the spray."]],
+      "ay ee; split digraphs; HFW water, house", "street; pipe; rushes; sprays; raining"],
+    ["BM-L05-END-B", "Quiz Night", 102,
+      "It is quiz night in the big room under the flats. Isa and Ini are a team. Hadiza reads from a card. “What is a baby frog?” Isa hits the bell. “A puppy!” he yells. “No,” says Hadiza. Ini puts up her hand. “A tadpole.” “Yes!” “What do cows eat?” Isa hits the bell. “Jollof!” Some people grin. “No,” says Hadiza. Ini puts up her hand. “Hay.” “Yes!” Then Hadiza reads the next card. “What is the name of this team?” Isa hits the bell. “Isa and Ini!” “Yes!” says Hadiza. Isa jumps up and bows. “I got that one,” he says.",
+      [["What is a baby frog?", "A tadpole."],
+       ["\"Some people grin.\" What does grin mean?", "Smile widely."],
+       ["Why is it funny that Isa gets the last question right?", "It is the easiest question, their own team name, after he got the others wrong."]],
+      "ea ay ow /aʊ/; y /iː/; split digraphs; HFW some, people", "quiz; bell; tadpole; Hay; bows"],
+    ["BM-L06-MID-A", "Nana's New Phone", 134,
+      "Nana has a new phone. “Who will show me how to send a photo?” she asks. Nasa gets there first. “Tap here, Nana,” she says. Nana taps. The phone takes a photo of her ear. “Not like that!” says Emeka. He shows Nana the green button. Nana taps it. The phone takes a photo of the light. She taps again. A photo of her feet. Nasa and Emeka sigh. “Nana,” says Emeka, “the phone is a little bit tricky.” Nana nods. She lifts up the phone. Then she taps, swipes and zooms. Click! A photo of Nasa and Emeka, mouths open. She sends it to the whole family. “Nana!” says Nasa. “You can do it!” Nana winks. “I have had a phone for two years,” she says. “I just wanted to see you two.”",
+      [["What did Nana's first photo show?", "Her ear."],
+       ["Why did Nana pretend she could not use the phone?", "She wanted to spend time with Nasa and Emeka."],
+       ["Which words tell you Nana knew how to use a phone all along?", "\"I have had a phone for two years.\""]],
+      "ph; ow /əʊ/ and /aʊ/; wh; HFW who, again, whole, two", "phone; photo; show; how; whole"],
+    ["BM-L06-MID-B", "How Did He Do It?", 129,
+      "It is the big magic show at the youth club. Eno has a black hat and a red box. She puts a toy duck in the box. She taps the box and opens it. The duck is not there! “Ooh!” say the people. Nosa puts up his hand. “There is a flap at the back of the box,” he says. “The duck is under it.” The people look at Eno. Eno looks at Nosa. “Thank you,” she says. “Would you like to try the next trick?” Nosa jumps up. He looks in the box. He looks in the hat. He takes the box to bits to see how it is made. Out hops a rabbit. The people clap. Eno groans. “How did he do it?” says a little girl.",
+      [["Where was the duck hiding?", "Under a flap at the back of the box."],
+       ["Why did Eno ask Nosa to try the next trick?", "To stop him spoiling her tricks, or to see if he could do better."],
+       ["Which words show that Nosa likes to find out how things work?", "\"He takes the box to bits to see how it is made.\""]],
+      "soft g (magic); ou /uː/ (youth); y /aɪ/ (try); HFW would", "magic; youth; try; rabbit; groans"],
+    ["BM-L06-END-A", "The Sack Race", 122,
+      "It is Sports Day, and the sack race is next. Idris is in his sack. He jumps up and down. He is ready. Wali has his sack on his head. “It goes on your legs, Wali!” says Bisi. Little Nanya is in a sack as well. It comes up to her nose. “Ready... steady... go!” Idris jumps so high that he lands on his face. Wali jumps into Bisi. They land in a heap. Nanya does not jump at all. She shuffles. Shuffle, shuffle, shuffle. She shuffles by Idris. She shuffles by Wali and Bisi. She shuffles over the line. “Nanya wins!” Idris sits up and rubs his nose. “How did she do that?” Nanya smiles. “I did not jump,” she says.",
+      [["Where did Wali put his sack at first?", "On his head."],
+       ["Why did Nanya win?", "She shuffled slowly and steadily while the others jumped too hard and fell."],
+       ["Which words show that Idris tried too hard?", "\"Idris jumps so high that he lands on his face.\""]],
+      "soft c (race, face); -le (shuffle); ea /ɛ/ (ready, head); oe (goes)", "race; ready; head; shuffles; face"],
+    ["BM-L06-END-B", "The Box Rocket", 127,
+      "The new oven came in a very big box. Amara looked at the box. “That is not a box,” she said. “That is a rocket.” She cut two windows in the side. She stuck on a paper cup for a nose and bottle tops for buttons. Then she painted it silver. Chidera came to see. “Can I come in?” she said. Naza came to see. Nanya came too. Soon there were three girls in the rocket. “Three, two, one... lift off!” The box did not lift off. But in their heads, it went to the moon and back. Then Mum came out with the bin bags. “Is that box going in the bin?” she asked. Amara looked at Mum. “Mum,” she said, “that is not a box.”",
+      [["What did Amara use for the rocket's nose?", "A paper cup."],
+       ["What does \"in their heads, it went to the moon and back\" mean?", "They imagined or pretended they flew to the moon."],
+       ["Which words at the end show Amara does not want the box thrown away?", "\"Mum, that is not a box.\""]],
+      "-le (bottle); ow /əʊ/ (windows); ea /ɛ/ (heads); o /ʌ/ (oven); -ed /ɪd/", "rocket; windows; bottle; painted; heads"],
+    ["BM-L07-MID-A", "Grema's Bucket Band", 136,
+      "On festival night, Grema was ready to play his drum. But when he picked it up, the skin on the top split. “Oh no!” he said. “I have no drum to play!” Boma was going to dance to his beat. She looked around the kitchen. “You have pots,” she said. “You have pans. You have a bucket.” Grema turned the bucket over and hit it with a wooden spoon. Boom! He hit a pot. Clang! He hit a pan. Ting! Boma began to dance. Out on the path, people turned to look. Then Wali ran in with a frying pan. Then Nasa ran in with a tin tray and a fork. Soon the whole street was a band. Grema looked at his split drum. Then he laughed. “I think I like the bucket better,” he said.",
+      [["What happened to Grema's drum?", "The skin on the top split."],
+       ["Why did Boma point out the pots, pans and bucket?", "So Grema could use them as drums and she could still dance."],
+       ["Which words show the bucket band was a success?", "\"Soon the whole street was a band.\""]],
+      "tch (kitchen); -al (festival); oo /ʊ/ (wooden); HFW laugh, path", "festival; kitchen; wooden; Clang; laughed"],
+    ["BM-L07-MID-B", "The Big Sale", 139,
+      "Once a year, the people in the flats have a big sale on the grass. Lola's pockets are always full of finds. She went from table to table. She got a shell, a red button and a little toy car. “Look!” she said to her sister, Kemi. “A car just like the one I had!” Kemi looked at the car. “Lola,” she said, “that car has a crack in the roof.” “My car had a crack in the roof,” said Lola. Kemi picked up the shell. “And this shell has a chip on the side.” Lola looked at the shell. Then she looked at the next table. It had her books, her shells and her jar of buttons. Her mum was selling them! “Mum!” said Lola. “That is my stuff!” Lola had paid to get her own things back.",
+      [["Name two things Lola got at the sale.", "A shell, a red button, a toy car (any two)."],
+       ["How did Kemi know the car had been Lola's?", "It had a crack in the roof, like Lola's old car."],
+       ["Which sentence shows why Lola's things were at the sale?", "\"Her mum was selling them!\""]],
+      "al (always); -le (table); ow /əʊ/ (own); HFW once, grass", "always; table; selling; paid; own"],
+    ["BM-L07-END-A", "Hadiza's List", 143,
+      "Hadiza had a plan for Earth Day. She wanted to plant ten trees by the wall at the back of the flats. She wrote a list: Ten trees. Ten spades. Ten buckets of water. Ten people. On the day, Idara came with one spade and a lot of energy. Bem came with a watering can but forgot the water. Chidera came with a chair so that she could sit and watch. Hadiza looked at her list. Then she looked at the wall. There were ten little trees by the wall. They were in the ground. “Who did this?” said Hadiza. No one said a word. Then she saw Vitalis by the last tree, with mud up to his elbows. “I started at six,” he said. “Trees like the cool morning air.” Hadiza looked at her list. She put a tick by “Ten trees”.",
+      [["What did Hadiza plan to do?", "Plant ten trees by the wall."],
+       ["Why did Vitalis start so early?", "Trees like the cool morning air; he is a careful gardener."],
+       ["Which words show that the helpers were not ready?", "Idara had one spade; Bem forgot the water; Chidera brought a chair to watch."]],
+      "wr (wrote); ear /ɜː/ (Earth); a /ɒ/ after w (watch, watering); or after w (word)", "Earth; wrote; energy; watering; elbows"],
+    ["BM-L07-END-B", "Eno's Umbrella", 142,
+      "Eno grew up in London, where it rains a lot. She always had her black umbrella with her. “Here, you will not need that,” said her sister, Ini. “The sun is out all day.” Eno took it to the market all the same. The sky was clear and blue. People looked at her umbrella and laughed. Then, with no warning, black clouds filled the sky. Crash! The rain came down in sheets. People ran for cover. Eno opened her umbrella with a snap. The wind took it. Whoosh! It bent back the wrong way. It flew away like a big black bird. Eno stood in the rain, wet from head to toe. Ini ran up to her with a plastic bag on her head. “Here,” she said, and gave her a second bag. “In Lagos,” said Ini, “this is what we do.”",
+      [["Where did Eno grow up?", "London."],
+       ["Why did people laugh at Eno's umbrella?", "The sky was clear and sunny, so nobody expected rain."],
+       ["Which words show Ini knows more about Lagos weather?", "She has a plastic bag on her head and says \"this is what we do\"."]],
+      "ar after w (warning); ew; ea /ɛ/; oe; o /ʌ/ (London, cover)", "London; warning; clouds; cover; toe"],
+    ["BM-L08-MID-A", "Idara's Scarf", 140,
+      "In Harmattan, the mornings are chilly and the air is full of dust. Idara wanted to knit a scarf for Nana. She had two long needles and a ball of red wool. Knit one, purl one. The first row was a mess. She pulled it off and tried again. The third row had three holes. Her hands hurt. But Idara did not give up. Row by row, the scarf grew. It grew past her knees. It grew past her feet. It grew so long that it went out of the door and down the stairs. On the last day of Harmattan, Idara gave it to Nana. It had lumps. It had holes. It was the length of a bus. Nana put it round her neck eight times. “It is perfect,” she said. “Now I will be warm until next Harmattan.”",
+      [["What was Idara knitting, and who was it for?", "A scarf for Nana."],
+       ["Why is it funny that Idara finished on the last day of Harmattan?", "The chilly season was over, so Nana would not need the scarf until next year."],
+       ["Which words show that Idara kept trying?", "\"But Idara did not give up.\""]],
+      "kn (knit, knees); eigh (eight); oor (door); air; HFW move-group", "Harmattan; knit; needles; knees; eight"],
+    ["BM-L08-MID-B", "The Gutter Bridge", 145,
+      "After the big storm, the gutter by the gate was full of thick mud. No one could get across to the shop. “We need a bridge,” said Wali. He got a plank from the shed and threw it down. It was too short. Splat! Bisi shook her head. “First, we check how wide it is,” she said. She laid a long piece of string across the gutter. Then she held the string up by each plank in the shed. The third plank was just right. “Now we lift it with care,” said Bisi. But Wali was on his way with it. He swung it across. Bump! It landed just right, from bank to bank. Wali pushed down hard on it. It held. “See?” he said. “No problem.” Bisi looked at the string in her hand. “It was the right plank,” she said, “because I checked.”",
+      [["Why did Wali's first plank not work?", "It was too short."],
+       ["Why did Bisi use a piece of string?", "To measure how wide the gutter was."],
+       ["Which words show that Bisi is careful?", "\"First, we check how wide it is.\""]],
+      "dge (bridge); ie /iː/ (piece); are (care); ea /ɛ/ (head)", "bridge; piece; string; care; checked"],
+    ["BM-L08-END-A", "Spot Fetches", 142,
+      "Osas was keen to teach Spot to fetch. Spot was a small brown puppy with a lot of energy and very little attention. “Fetch, Spot!” said Osas, and he threw a red ball across the yard. Spot raced after it happily. He came back with a sandal. It was Grema's sandal. “Not that!” said Osas. He threw the ball again. This time Spot came back with a sock, a spoon and Nana's reading glasses. Osas sighed. “Spot, the ball. Just the ball.” He threw it one last time. Spot dashed off and was gone for a long time. When he returned, he was dragging Grema's drum. Grema came running behind him. Osas covered his face. “I am so sorry,” he said. But Grema was smiling. “That is the best fetching I have seen,” he said. “Now can he fetch my other sandal?”",
+      [["What was the first wrong thing Spot fetched?", "Grema's sandal."],
+       ["Why did Osas cover his face?", "He thought Grema would be cross that Spot took his drum."],
+       ["Which words show that Grema was not cross?", "\"But Grema was smiling.\""]],
+      "-tion (attention); -ly (happily); re- (returned); doubling (dragging, running); e-drop (raced, smiling)", "attention; happily; returned; dragging; smiling"],
+    ["BM-L08-END-B", "The Voice Note", 143,
+      "Naza badly wanted to talk to the big girls on Mum's phone. At last, Mum let her send one voice note. Naza pressed the button and spoke quickly. “Hi, it is Naza,” she said. “Guess what? My dad snorts in his sleep so loudly that the windows shake. Last night he snorted like a pig, and the cat hid under the bed.” She pressed send. Whoosh! Then Mum looked at the phone, and her face went pale. “Naza,” she said slowly, “that was not sent to the big girls.” “Who was it sent to?” “The whole family,” said Mum. “Nana, the uncles and Dad.” Ping! A reply came back. It was a voice note from Dad. Naza and Mum pressed play. For a moment, there was silence. Then came a long, loud, rumbling SNORT. Naza giggled. It was the best reply of all.",
+      [["Who did Naza want to send the voice note to?", "The big girls."],
+       ["Why did Mum's face go pale?", "The note about Dad's snoring went to the whole family, including Dad."],
+       ["Which words show that Dad was not upset?", "He replied with a long, loud snort."]],
+      "-ly (badly, quickly, loudly, slowly); soft c (voice, face, silence); -le (uncles, rumbling)", "voice; quickly; loudly; silence; giggled"],
+    ["BM-L09-MID-A", "Nana's Old Clock", 149,
+      "Nana's old clock had hung on the wall for fifty years. Every hour, it gave a gentle bong. Then, one Monday, it stopped. “Leave it with me,” said Nosa. Nosa took the clock to his room and laid every piece out on a towel. There were cogs, springs, tiny screws and a shiny wheel. He cleaned each one carefully. He oiled the cogs. Then he put it all back. Only one little screw was left over. “That one must be a spare,” said Nosa. He hung the clock back on the wall. Tick, tock. Tick, tock. It was working. Nana clapped. But that evening, the clock gave eight bongs when it should have rung six. The hands began to go the wrong way. Nana looked at the clock. Then she looked at the screw in Nosa's hand. “Nosa,” she said kindly, “I think that one was not a spare.”",
+      [["Why did Nosa think the screw was a spare?", "It was left over, and the clock seemed to work without it."],
+       ["Which words show the clock was not really fixed?", "\"the clock gave eight bongs when it should have rung six\""],
+       ["Why does the writer say Nana spoke \"kindly\"?", "To show she is not angry; she lets Nosa down gently."]],
+      "-old (old); -el (towel); soft g (gentle); HFW only, every", "gentle; towel; carefully; evening; kindly"],
+    ["BM-L09-MID-B", "Mayomi's New Trainers", 162,
+      "Mayomi's uncle sent him a pair of bright white trainers from London. The next morning, everybody wanted to be his friend. “Nice trainers, Mayomi!” said a boy from the next block. “Can I try them on?” “Come and sit with us,” said the big boys by the gate. Mayomi felt like a king. Only Remi said nothing. Then the rain came. It rained for three days, and the yard turned to thick red mud. On the third day, Mayomi slipped by the gate. He landed face down in the mud. His trainers were not white now. They were brown. The big boys laughed and walked away. The boy from the next block was suddenly very busy. Mayomi sat on the step and looked at his trainers. Then a hand held out a bucket of water and a brush. It was Remi. They scrubbed side by side until the trainers were white again. “Thanks,” said Mayomi. Remi shrugged. “That is what friends do.”",
+      [["Why did everybody suddenly want to be Mayomi's friend?", "Because of his new trainers."],
+       ["Which words show the big boys were not real friends?", "\"The big boys laughed and walked away.\""],
+       ["What do you think Mayomi learned?", "Real friends help you when things go wrong, not just when you have something new."]],
+      "o /ʌ/ (nothing); HFW everybody, only, busy; doubling (slipped, scrubbed, shrugged)", "trainers; everybody; nothing; suddenly; scrubbed"],
+    ["BM-L09-END-A", "Two Dancers", 157,
+      "Boma was the best dancer in the flats. For the big show at the end of the year, she had a solo. She worked on it every day for four weeks. Little Nanya watched every move from the stairs. On the night of the show, the hall was packed. The music began, and Boma stepped into the light. She spun. She leapt. She swayed like long grass. Then the people at the front began to point. Boma turned. Behind her was Nanya, copying every move. When Boma spun, Nanya spun. When Boma leapt, Nanya hopped. The crowd roared. For a moment, Boma felt cross. This was her solo. Then she saw Nanya's face. It was shining like a lamp. Boma held out her hands. Nanya took them, and the two dancers finished the dance side by side. At the end, the crowd stood and cheered. “That was not a solo,” said Boma later. “That was much better.”",
+      [["Why did Boma feel cross for a moment?", "Nanya was dancing in her solo and taking the attention."],
+       ["Which words show Nanya loved dancing with Boma?", "\"It was shining like a lamp.\" (her face)"],
+       ["Boma says \"That was much better.\" Do you agree? Why?", "Any answer with a reason from the story, e.g. the crowd cheered and both girls were happy."]],
+      "-er agent (dancer); oar (roared); -ment (moment); our (four)", "dancer; four; roared; moment; cheered"],
+    ["BM-L09-END-B", "The Noise in the Ceiling", 155,
+      "Every night, a scratching sound came from the ceiling. Scritch. Scratch. Thump. “It is a monster,” said Isa, pointing up. “Monsters are not real,” said Tari. “It is an animal, and I will find it.” Tari was the best finder in the flats. She found lost keys, lost cats and once, a lost goat. First, she listened. The sound moved from the kitchen to the hall. Then she looked at the roof from the yard. There was a gap under the tiles. Tari waited by the gap with a torch. As the sun set, a head poked out. It was bright blue and red, with a long tail. “A lizard!” said Tari. The lizard looked at Tari. Then it nodded its head, up and down, up and down, as if it were doing push-ups. Isa came running. “Is it the monster?” “It is a lizard,” said Tari, “and it is in better shape than you.”",
+      [["Why did Isa think it was a monster?", "There were strange noises in the ceiling at night."],
+       ["Which words show Tari is good at finding things?", "\"Tari was the best finder in the flats.\""],
+       ["Why does the writer put \"Scritch. Scratch. Thump.\" on its own?", "So we can hear the noise and feel the mystery."]],
+      "ei after c (ceiling); -er agent (finder); silent t (listened); -al (animal)", "ceiling; finder; listened; tiles; lizard"],
+    ["BM-L10-MID-A", "The Tough Coconut", 172,
+      "Wali had never opened a coconut before, but how hard could it be? He brought it out to the yard and thought about it. The shell was rough and hairy, and as hard as a rock. First, he dropped it on the step. Bonk. It bounced off and did not crack. Then he hit it with a stone. Clack! He jumped on it. He even tried to kick it open. “Ow!” said Wali, holding his foot. “This coconut is tougher than I am.” Itohan watched from the window. “Have you tried the eyes?” she said. “Coconuts do not have eyes,” said Wali. “They do,” said Itohan. She came out and showed him three dark dots at one end. “Push a nail into the soft one, drain the water, then tap it all the way round its middle.” Wali looked at the coconut. He was disappointed. He had wanted to smash it. Tap, tap, tap. Crack! It split into two neat bowls. “Fine,” said Wali, “but I still think smashing is more fun.”",
+      [["Why could Wali not open the coconut at first?", "He used force, and the shell was too tough to break that way."],
+       ["Which words show the coconut was very hard?", "\"as hard as a rock\"; \"It bounced off and did not crack\"; \"tougher than I am\""],
+       ["Why is Wali disappointed when the coconut opens easily? Is that funny?", "He wanted to smash it; getting what he needed the easy way spoils his fun. Any reasoned view."]],
+      "-ough (brought, thought, rough, tougher); dis- (disappointed); HFW even", "brought; rough; tougher; disappointed; smashing"],
+    ["BM-L10-MID-B", "The Day the Sun Went Dark", 159,
+      "At ten in the morning, the sky began to dim. The birds stopped singing. The goats lay down. “The sun is disappearing!” cried Isa, and he dived under the table. Chidera did not hide. She brought out the card she had made at school. It had a tiny hole in it. “Do not look at the sun,” she said. “It can hurt your eyes. Look at the shadow of the hole.” She held the card up, and on the ground a little bright circle appeared. But it was not a circle. It had a bite out of it, like a biscuit. “The moon is passing in front of the sun,” said Chidera. “It is called an eclipse.” Isa came out from under the table. The bite grew bigger and bigger. Then, slowly, it shrank again. The birds began to sing. The goats stood up. Isa brushed the dust off his knees. “I knew it would be fine,” he said.",
+      [["Why did Isa hide under the table?", "He was scared the sun was disappearing for ever."],
+       ["Which words tell you it is not safe to look at the sun?", "\"Do not look at the sun. It can hurt your eyes.\""],
+       ["How is Chidera different from Isa in this story?", "She stays calm and curious and explains it; he panics, then pretends he was never scared."]],
+      "dis- (disappearing); -ough (brought); soft c (circle); ui /ɪ/ (biscuit)", "disappearing; brought; circle; biscuit; eclipse"],
+    ["BM-L10-END-A", "Christmas in the Village", 159,
+      "Every Christmas, Bazhe drove Nosa's family from the city to the village. The trip took six hours. Nosa spent most of it on his tablet, until the internet disappeared. “No internet?” he groaned. “What will I do for a whole week?” In the village, Tabache and Damilo were waiting by the gate. Tabache was holding a car made of wire, with bottle tops for wheels. “Do you want to race?” asked Damilo. Nosa looked at the car. It was clever. Being Nosa, he wanted to see how it worked. Soon, the car was in bits on the ground. He tried to put it back. The wire would not bend the right way. One wheel fell off. Tabache crouched down beside him. With quick hands, he twisted the wire, pushed on the wheels and handed it back. It was better than before. “How did you do that?” asked Nosa. Tabache grinned. “No internet,” he said. “Lots of time to learn.”",
+      [["Why was Nosa unhappy at first?", "There was no internet for a whole week."],
+       ["Which words show Tabache is good with his hands?", "\"With quick hands, he twisted the wire, pushed on the wheels and handed it back.\""],
+       ["What does Tabache mean by \"No internet. Lots of time to learn\"? Do you agree?", "Without screens he had time to practise making things; any reasoned opinion."]],
+      "inter- (internet); HFW Christmas; soft c (city); ge (village)", "Christmas; internet; village; wire; crouched"],
+    ["BM-L10-END-B", "Eno's Jollof", 168,
+      "Eno had lived in London until she was twelve. Now she was back in Lagos, and she wanted to cook jollof for the whole block. “Are you sure?” asked her sister, Ini. “Jollof is a big deal here.” “I have a secret trick,” said Eno. She chopped peppers. She stirred the rice in a big pot. Then, when no one was looking, she tipped in a tin of baked beans. Ini saw. Ini always notices things. “Beans?” she whispered. “In jollof?” “Trust me,” said Eno. At six, the people from the block lined up with their plates. They tasted. They chewed. Then they went quiet. Nana tasted it slowly. “It is... interesting,” she said. “In my day, we ate beans with bread, not in rice.” But then she held out her plate again. “Just half a spoon more, please.” Soon the pot was empty. Ini grinned at her sister. “So the secret trick worked?” “The trick,” said Eno, “is not to tell Nana until she has had seconds.”",
+      [["Why did Eno add the beans when no one was looking?", "She knew people would think beans in jollof were wrong."],
+       ["Which words show Nana liked the jollof after all?", "\"But then she held out her plate again.\""],
+       ["Do you think Eno's trick was fair? Why or why not?", "Any clear opinion with a reason from the story."]],
+      "HFW half; e-drop (lived, lined, baked); doubling (chopped, stirred)", "secret; baked; whispered; interesting; seconds"],
+    ["BM-L11-MID-A", "Do Not Wash It!", 165,
+      "When a famous striker from the Super Eagles came to open the new pitch by the flats, Idris was first in line. He had been waiting since six in the morning. He had no paper and no pen, but he was not going to let that stop him. “Please sign my arm,” he said, holding out his left arm. The striker laughed and signed it with a thick black marker. Idris stared at his arm as if it were made of gold. “I am never washing this arm again,” he said. For one day, this was funny. For two days, it was still quite funny. By the third day, his sleeve had stuck to the ink, and his arm smelled odd. “Idris,” said his mum, “the bath. Now.” “It is an important autograph!” he cried. “It is part of history!” His mum thought for a moment. Then she took a photo of the arm with her phone. “There,” she said. “History is safe. Now wash.”",
+      [["Why did Idris want the autograph on his arm?", "He had no paper or pen and did not want to miss his chance."],
+       ["Which words show that not washing became a problem?", "\"his sleeve had stuck to the ink, and his arm smelled odd\""],
+       ["Was Mum's solution a good one? Explain.", "Yes or no with a reason, e.g. the photo keeps the memory and the arm gets clean."]],
+      "-ous (famous); auto- (autograph); HFW important; gn (sign)", "famous; autograph; important; signed; history"],
+    ["BM-L11-MID-B", "Etim's Pumpkin", 180,
+      "Every year, the flats held a harvest show, and every year Wali tried to win the prize for the biggest pumpkin. This year, he was serious. He gave his pumpkin water three times a day. It grew enormous. Etim's pumpkin grew slowly. He watered it once a day, pulled the weeds and talked to it in the evenings. “You talk to a pumpkin?” laughed Wali. “It is a good listener,” said Etim. On the day of the show, Wali needed three people and a cart to bring his pumpkin. Etim carried his under one arm. The judge, Mrs Chachi, looked at both pumpkins carefully. Then she took out a knife and cut a slice from each. Wali's pumpkin was enormous, but it was pale and full of water. Etim's pumpkin was small, but it was deep gold and sweet. Mrs Chachi tasted both. “The prize for the biggest pumpkin goes to Wali,” she said. “And the prize for the best pumpkin goes to Etim.” Wali looked at his giant pumpkin. “Next year,” he said, “I will talk to mine too.”",
+      [["Why did Wali's pumpkin grow so big?", "He gave it lots of water."],
+       ["Which words show that size is not everything?", "\"pale and full of water\" compared with \"deep gold and sweet\""],
+       ["What do you think Wali learned? Use the story.", "Care and patience matter, not just size; any reasoned answer."]],
+      "-ious (serious); -ous (enormous); dge (judge); silent t (listener)", "serious; enormous; listener; judge; carefully"],
+    ["BM-L11-END-A", "The Line Down the Middle", 173,
+      "Isi and Nosa shared a bedroom, and it was not working. Isi was tidy. Her books stood in neat rows, and her pencils were sorted by size. Nosa's side looked as if a storm had passed through. There were screwdrivers, wires, half a toaster and an old fan in bits. One morning, Isi took a strip of tape and made a line down the middle of the floor. “Your mess stays on your side,” she said. Then their teacher set a task: build a model car that could move on its own. Isi drew a perfect plan. But her car would not move. It needed a motor. Isi looked across the line. Nosa was sitting in his mess with a tiny motor in his hand. “From the old fan,” he said. “Do you need it?” Isi was quiet for a moment. Then she stepped over the line. Side by side, they fixed the motor to the car. That night, the strip of tape came up from the floor, and nobody put it back.",
+      [["Why did Isi put tape down the middle of the floor?", "To keep Nosa's mess on his side."],
+       ["Which words show that Isi and Nosa made up?", "\"Then she stepped over the line.\""],
+       ["Why do you think the writer called the story \"The Line Down the Middle\"?", "The line is the problem, and crossing it is the ending."]],
+      "compound words (bedroom, screwdrivers, nobody); -el (model); -il (pencils)", "bedroom; screwdrivers; toaster; model; nobody"],
+    ["BM-L11-END-B", "Hanan and the Head Tie", 162,
+      "Hanan never took off her hat. Not for school and not for bed. So when her uncle's wedding came, there was a problem. Every woman and girl in the family was wearing a head tie made from the same blue and gold cloth. “Everyone must match,” said Mum. “It is necessary.” Hanan held on to her hat. Mum sighed. Hanan sighed. The question hung in the air. Then Amara arrived, with a bag of cloth and a box of pins. Amara could make anything. She looked at the hat. She looked at the cloth. “Perhaps we do not need to choose,” she said. She folded the blue and gold cloth around the hat, twisting it into a tall, proud knot on top. She pinned it in place. Hanan looked in the mirror. It was still her hat. But it was also the most splendid head tie at the wedding. At the party, three of the women asked where they could get one.",
+      [["Why was there a problem at the wedding?", "Hanan would not take off her hat, but everyone had to wear matching head ties."],
+       ["Which words show Amara's idea worked?", "\"the most splendid head tie at the wedding\""],
+       ["Was it fair to ask Hanan to take off her hat? Explain.", "Any clear opinion with a reason from the story."]],
+      "HFW necessary, question, perhaps; compound words (everyone, anything); ear /ɛə/ (wearing)", "necessary; question; perhaps; wearing; splendid"],
+    ["BM-L12-MID-A", "Please Wait for Assistance", 175,
+      "Amina hated asking for help. She would rather carry ten heavy bags by herself than ask one question. So when Mum sent her to the supermarket for bread, milk and something special for Nana, she chose the new self-checkout. No people. No questions. Perfect. She scanned the bread. Beep. She scanned the milk. Beep. Then she scanned a box of fancy biscuits for Nana. “Please wait for assistance,” said the screen. Amina's face went hot. She scanned the biscuits again. “Please wait for assistance.” A line of people began to form behind her. Amina looked at the screen. She looked at the girl in the green uniform at the end of the row. Asking would take one sentence. Not asking might take all day. Finally, she put up her hand. “Excuse me,” she said in a small voice. “Could you help me, please?” The girl came over at once. She tapped the screen twice, and the light turned green. “It happens all the time,” she said with a patient smile. “You only had to ask.”",
+      [["Why did Amina choose the self-checkout?", "So she would not have to speak to or ask anyone."],
+       ["Which sentences show Amina weighing up whether to ask?", "\"Asking would take one sentence. Not asking might take all day.\""],
+       ["Why does the writer repeat \"Please wait for assistance\"?", "It builds the pressure and shows the machine will not let her avoid asking."]],
+      "ci/ti /ʃ/ (special, patient); HFW herself, finally; super- (supermarket)", "special; supermarket; assistance; finally; patient"],
+    ["BM-L12-MID-B", "The Human Chain", 162,
+      "The lift in our block was ancient, and on Monday it finally gave up. That was a problem for Nana, who lived on the twelfth floor with several bags of shopping. “I will manage,” she said, looking at the stairs. “Slowly.” Hadiza had other plans. Within the hour, she had knocked on every door on every floor. Soon there was a child on every landing. “Pass it up!” called Hadiza. The first bag, full of yams, went from Remi to Kemi, from Kemi to Lola, and up and up through the building. A sack of rice followed, then a crate of eggs, then a pot of soup. The eggs needed special care. Each child held them as if they were precious jewels. When Nana finally reached the top, she was out of breath, but every bag was already in her kitchen. “How did you do this?” she asked. Hadiza smiled. “It was efficient,” she said. “Many hands,” said Nana, “make light work.”",
+      [["Why could Nana not take the lift?", "It had broken down."],
+       ["Which words show the children were careful with the eggs?", "\"Each child held them as if they were precious jewels.\""],
+       ["What does Nana mean by \"Many hands make light work\", and why does it fit?", "When many people help, a hard job becomes easy; it fits because the children shared the load."]],
+      "-cient (ancient, efficient); -cious (precious); ci /ʃ/ (special); HFW several, finally", "ancient; several; precious; efficient; special"],
+    ["BM-L12-END-A", "The Pawpaw Mystery", 164,
+      "Every morning, the pawpaw tree by the car park had fewer pawpaws than the night before. Some people blamed the boys from the next block. Others blamed the bats. Itohan, who had the sharpest eyes in the flats, decided to find out for herself. She gathered evidence. First, she studied the ground under the tree. There were small, neat prints in the mud, each one split down the middle. “Not trainers,” she said. “Not bats, and not boys.” Next, she found pieces of pawpaw skin, chewed but not eaten. Last of all, she found a tuft of brown and white hair caught on the fence. Itohan thought about the clues. Split prints. Chewed skin. Brown and white hair. There was only one creature in the flats with all three. She marched to Gani's door and knocked. Gani opened it. Behind him, his goat was lying on the sofa, with a pawpaw in its mouth. “It was not me,” said Gani quickly. The goat burped.",
+      [["Why did Itohan rule out the boys and the bats?", "The prints were split down the middle, which is not a person's or a bat's."],
+       ["Name two clues Itohan found.", "Split prints; chewed skin; brown and white hair (any two)."],
+       ["Gani says \"It was not me.\" Why is this funny?", "It is true, because it was his goat, and the burp proves it."]],
+      "-augh (caught); -ture (creature); aw (pawpaw); y→i (studied)", "pawpaw; evidence; studied; caught; creature"],
+    ["BM-L12-END-B", "The Old Tree", 172,
+      "For as long as anyone could remember, an enormous old tree had stood in the middle of the yard between the blocks. Then the adults held a meeting. “We need more parking,” said Mr Shola. “That tree takes up space for six cars.” Several people nodded. Tombari, who was ten, put up her hand and held up a notebook. “For a week, I measured the heat in the yard,” she said. “In the tree's shade, it was five degrees cooler. Twelve kinds of birds nest in its branches. And every afternoon, the old women from our flats sit under it to talk, because it is the only cool place to sit.” She closed her notebook. “If we cut it down, we will have six more parking spaces. We will also have a hotter yard, fewer birds and nowhere for the women to sit.” The meeting went quiet. Finally, Mr Shola cleared his throat. “Perhaps,” he said, “we could park the cars on the old tennis court instead.” And so the tree stayed.",
+      [["Why did Mr Shola want to cut the tree down?", "To make space for more parking."],
+       ["Name two pieces of evidence Tombari gave.", "Cooler shade; birds nesting; women sitting under it (any two)."],
+       ["Was the final decision a good one? Explain using the story.", "Any clear opinion supported by Tombari's evidence or Mr Shola's need."]],
+      "-sure (measured); our /ɔː/ (court); compound words; HFW instead, perhaps, remember", "remember; measured; degrees; nowhere; instead"]
+  ];
+
+  var LIST = B.map(function (r) {
+    var m = r[0].match(/^BM-L(\d\d)-(MID|END)-([AB])$/);
+    return {
+      id: r[0], level: +m[1], window: m[2] === "MID" ? "mid" : "end", form: m[3],
+      title: r[1], words: r[2], passage: r[3],
+      questions: r[4].map(function (q) { return { q: q[0], a: q[1] }; }),
+      focus: r[5], targets: r[6]
+    };
+  });
+  var BY_ID = {}; LIST.forEach(function (b) { BY_ID[b.id] = b; });
+
+  /* ---------- scoring (as printed on the sheets) ---------- */
+  // Words as the running record counts them: split on spaces and line breaks.
+  function tokens(b) { return b.passage.replace(/\n/g, " ").split(/\s+/).filter(Boolean); }
+
+  // Error marks that count against accuracy. SC (self-correction) and R
+  // (repetition) are recorded but are not errors.
+  var MARKS = {
+    E:  { label: "Wrong word", short: "E",  error: true },
+    O:  { label: "Missed out", short: "O",  error: true },
+    A:  { label: "Word told",  short: "A",  error: true },
+    SC: { label: "Self-corrected", short: "SC", error: false },
+    R:  { label: "Repeated",   short: "R",  error: false }
+  };
+
+  function band(acc) {
+    if (acc == null || isNaN(acc)) return null;
+    if (acc >= 95) return "secure";
+    if (acc >= 90) return "instructional";
+    return "too_hard";
+  }
+  var BAND_NAME = { secure: "Secure", instructional: "Instructional", too_hard: "Too hard" };
+  var CREDIT = { full: 1, partial: 0.5, none: 0 };
+
+  function score(b, input) {
+    var words = b.words;
+    var errors = Math.max(0, Math.min(words, Number(input.errors) || 0));
+    var acc = Math.round(((words - errors) / words) * 1000) / 10;
+    var secs = Number(input.seconds) || 0;
+    var cwpm = secs > 0 ? Math.round(((words - errors) / secs) * 60) : null;
+    var qs = (input.q || []).map(function (v) { return v in CREDIT ? CREDIT[v] : null; });
+    var answered = qs.filter(function (v) { return v != null; }).length;
+    var comp = qs.reduce(function (s, v) { return s + (v || 0); }, 0);
+    return {
+      words: words, errors: errors, correct: words - errors, accuracy: acc, band: band(acc), cwpm: cwpm,
+      comprehension: comp, compAnswered: answered,
+      compSecure: answered === b.questions.length ? comp >= 2 : null
+    };
+  }
+
+  /* Suggested next step. A suggestion only: the teacher decides, and a
+     child's level never changes unless the teacher confirms it. */
+  function nextStep(b, s) {
+    var other = BY_ID["BM-L" + String(b.level).padStart(2, "0") + "-" + b.window.toUpperCase() + "-" + (b.form === "A" ? "B" : "A")];
+    var retest = other ? " Retest in 2 to 4 weeks with " + other.id + " (" + other.title + "), so the child reads a passage they have not seen." : "";
+    if (s.compSecure == null) return { key: "incomplete", text: "Score all three questions to see a suggested next step." };
+    if (s.band === "secure" && s.compSecure) {
+      if (b.window === "end" && b.level < 12) return { key: "move_up", level: b.level + 1, text: "Reading is secure and understanding is secure. Ready to move up to Level " + (b.level + 1) + "." };
+      if (b.window === "end") return { key: "complete", text: "Reading and understanding are secure at Level 12. Ready for longer books on their own." };
+      return { key: "on_track", text: "Secure at mid-level. Carry on with Level " + b.level + " and give the end-of-level benchmark when the level is finished." };
+    }
+    if (s.band === "too_hard") return { key: "practise", text: "This passage was too hard. Stay at Level " + b.level + ": revisit the Soundables for this level and the sounds the child missed." + retest };
+    if (!s.compSecure) return { key: "practise", text: "The child read the words but did not show secure understanding. Stay at Level " + b.level + " and work on talking about the story: retell, who, what and why." + retest };
+    return { key: "right_level", text: "Level " + b.level + " is the right teaching level: not too easy, not too hard. Keep teaching here with plenty of rereading." + (b.window === "end" ? retest : "") };
+  }
+
+  window.HaarayaBenchmarks = {
+    list: LIST, get: function (id) { return BY_ID[id] || null; },
+    forLevel: function (n) { return LIST.filter(function (b) { return b.level === n; }); },
+    tokens: tokens, MARKS: MARKS, band: band, BAND_NAME: BAND_NAME, CREDIT: CREDIT,
+    score: score, nextStep: nextStep
+  };
+})();
