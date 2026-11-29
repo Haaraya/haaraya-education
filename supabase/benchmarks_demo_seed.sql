@@ -1,9 +1,11 @@
+-- Haaraya: sample Reading Benchmark results for the demo class (Primary 3 · Demo).
+-- Run once after benchmarks.sql. Skips itself if the demo class already has results.
 insert into public.benchmark_results (child_id,benchmark_id,level,purpose,method,words,seconds,errors,self_corrections,accuracy,cwpm,band,q_scores,comprehension,next_step,given_at)
-select * from (values
+select child_id::uuid,benchmark_id,level,purpose,method,words,seconds,errors,self_corrections,accuracy,cwpm,band,q_scores,comprehension,next_step,given_at from (values
 ('eeee0000-0000-4000-8000-000000000007','BM-L02-MID-A',2,'check','totals',53,70,1,0,98.1,45,'secure','["full","full","partial"]'::jsonb,2.5,'Secure at mid-level. Carry on with Level 2 and give the end-of-level benchmark when the level is finished.',now() - interval '21 days'),
 ('eeee0000-0000-4000-8000-000000000005','BM-L03-MID-A',3,'check','totals',66,110,5,2,92.4,33,'instructional','["full","partial","full"]'::jsonb,2.5,'Level 3 is the right teaching level: not too easy, not too hard. Keep teaching here with plenty of rereading.',now() - interval '14 days'),
 ('eeee0000-0000-4000-8000-000000000002','BM-L04-END-A',4,'check','totals',91,190,10,1,89,26,'too_hard','["full","none","partial"]'::jsonb,1.5,'This passage was too hard. Stay at Level 4: revisit the Soundables for this level and the sounds the child missed. Retest in 2 to 4 weeks with BM-L04-END-B (Ose and the Tape), so the child reads a passage they have not seen.',now() - interval '20 days'),
 ('eeee0000-0000-4000-8000-000000000004','BM-L05-END-B',5,'check','totals',102,120,2,1,98,50,'secure','["full","full","full"]'::jsonb,3,'Reading is secure and understanding is secure. Ready to move up to Level 6.',now() - interval '3 days'),
 ('eeee0000-0000-4000-8000-000000000001','BM-L07-MID-B',7,'check','totals',139,150,4,2,97.1,54,'secure','["full","full","partial"]'::jsonb,2.5,'Secure at mid-level. Carry on with Level 7 and give the end-of-level benchmark when the level is finished.',now() - interval '7 days')
-) v
+) v(child_id,benchmark_id,level,purpose,method,words,seconds,errors,self_corrections,accuracy,cwpm,band,q_scores,comprehension,next_step,given_at)
 where not exists (select 1 from public.benchmark_results r join public.classroom_children cc on cc.child_id = r.child_id where cc.classroom_id = 'dddd0000-0000-4000-8000-000000000001');

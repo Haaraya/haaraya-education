@@ -83,6 +83,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   r public.benchmark_results;
   lvl uuid;
+  demo boolean;
 begin
   select * into r from public.benchmark_results where id = p_result;
   if not found then raise exception 'result not found'; end if;
@@ -93,10 +94,14 @@ begin
   select id into lvl from public.levels where level_number = p_level limit 1;
   if lvl is null then raise exception 'level % not found', p_level; end if;
 
+  -- Demo accounts (same rule as the website: an @haaraya-demo.com email).
+  select coalesce(lower(u.email) like '%@haaraya-demo.com', false) into demo
+    from public.users u where u.auth_uid = auth.uid();
+
   update public.benchmark_results
      set level_confirmed = p_level, level_confirmed_at = now()
    where id = p_result;
-  if not coalesce(public.is_demo_session(), false) then
+  if not coalesce(demo, false) then
     update public.children set current_level_id = lvl where id = r.child_id;
   end if;
   return p_level;
