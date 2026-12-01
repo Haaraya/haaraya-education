@@ -8,7 +8,6 @@ function HLApp() {
     {r === "parent" && <ParentApp />}
     {r === "teacher" && <TeacherApp />}
     {r === "school" && <SchoolApp />}
-    {r === "admin" && <AdminApp />}
     <HLMark />
     <Toast />
   </>;

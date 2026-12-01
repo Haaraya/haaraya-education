@@ -17,6 +17,8 @@ function hlLoad() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(HL_KEY)); } catch (e) {}
   if (!s || s.v !== 4) s = hlSeed();
+  /* The demo has no admin persona. A browser that saved the old admin view goes back to the pupil picker. */
+  if (s.role === "admin") { s.role = "learner"; s.personaId = "amara"; s.route = { view: "pick" }; }
   /* ?demo=child opens the demo on the pupil picker; progress already made in this browser is kept. */
   if (/[?&]demo=(child|pupil)\b/.test(location.search)) { s.role = "learner"; s.route = { view: "pick" }; }
   /* ?demo=teacher opens the demo class as its teacher; &view=teach opens a page of it. */
