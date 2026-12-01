@@ -343,12 +343,9 @@ const PERSONAS = [...window.HL_DATA.LEARNERS.filter(l => l.classId === "p3i").so
   label: "Mr Chinedu Okoye",
   sub: "Head · Greenfield Primary School",
   group: "School administrator"
-}, {
-  role: "admin",
-  label: "Haaraya Admin",
-  sub: "Platform administration",
-  group: "Haaraya administrator"
-}];
+}
+/* No Haaraya-admin persona: platform administration is never offered in the
+   public demo. Admin access comes only from a real sign-in (live mode). */];
 function RoleSwitcher() {
   const {
     state
@@ -369,7 +366,7 @@ function DemoRoleSwitcher() {
     document.addEventListener("mousedown", c);
     return () => document.removeEventListener("mousedown", c);
   }, []);
-  const cur = PERSONAS.find(p => p.role === state.role && (p.role !== "learner" || p.id === state.personaId));
+  const cur = PERSONAS.find(p => p.role === state.role && (p.role !== "learner" || p.id === state.personaId)) || PERSONAS[0];
   let lastG = null;
   return /*#__PURE__*/React.createElement("div", {
     className: "hl-role",

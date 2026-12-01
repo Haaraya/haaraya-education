@@ -108,8 +108,9 @@ const PERSONAS = [
     .map(l => ({ role: "learner", id: l.id, label: l.name, sub: `Pupil · Level ${l.level} · Haaraya Demo Class`, group: "Pupils (Haaraya Demo Class)" })),
   { role: "parent", label: "Mrs Ngozi Obi", sub: "Parent of Amara and Emeka", group: "Parent / Guardian" },
   { role: "teacher", label: "Mrs Adaeze Adekunle", sub: "Teacher · Haaraya Demo Class, Levels 1–12", group: "Teacher" },
-  { role: "school", label: "Mr Chinedu Okoye", sub: "Head · Greenfield Primary School", group: "School administrator" },
-  { role: "admin", label: "Haaraya Admin", sub: "Platform administration", group: "Haaraya administrator" }
+  { role: "school", label: "Mr Chinedu Okoye", sub: "Head · Greenfield Primary School", group: "School administrator" }
+  /* No Haaraya-admin persona: platform administration is never offered in the
+     public demo. Admin access comes only from a real sign-in (live mode). */
 ];
 function RoleSwitcher() {
   const { state } = useHL();
@@ -121,7 +122,7 @@ function DemoRoleSwitcher() {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef();
   React.useEffect(() => { const c = e => ref.current && !ref.current.contains(e.target) && setOpen(false); document.addEventListener("mousedown", c); return () => document.removeEventListener("mousedown", c); }, []);
-  const cur = PERSONAS.find(p => p.role === state.role && (p.role !== "learner" || p.id === state.personaId));
+  const cur = PERSONAS.find(p => p.role === state.role && (p.role !== "learner" || p.id === state.personaId)) || PERSONAS[0];
   let lastG = null;
   return <div className="hl-role" ref={ref}>
     <button onClick={() => setOpen(!open)} aria-expanded={open}><Avatar name={cur.label} size="sm" /><span className="nm" style={{ textAlign: "left" }}><small>Viewing as</small>{cur.label}</span></button>
