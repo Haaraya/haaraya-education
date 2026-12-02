@@ -423,10 +423,17 @@ textarea.hl-input{height:auto;padding:10px;min-height:96px;width:100%;resize:ver
 .main{padding:18px 14px 80px}
 .stat-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hl-role>button .nm{display:none}
-.reader-nav{position:absolute;bottom:70px;width:48px;height:48px}
-.reader-nav.p{left:16px}.reader-nav.n{right:16px}
-.reader-page{max-width:100%;height:auto;width:100%}
 .heat .hr{grid-template-columns:90px repeat(10,minmax(0,1fr))}
+}
+
+/* Narrow upright screens (phones, small tablets): the page fills the stage and
+   the page-turn buttons sit in their own row underneath, so the book never
+   covers them. Wider or sideways screens keep the buttons beside the page. */
+@media (max-width:760px) and (orientation:portrait){
+.reader-stage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.reader-page{grid-column:1/-1;grid-row:1;justify-self:center;height:100%;width:auto;max-width:100%}
+.reader-nav{grid-row:2;width:56px;height:56px}
+.reader-nav.p{grid-column:1;justify-self:start}.reader-nav.n{grid-column:2;justify-self:end}
 }
 
 /* ===== Worksheets ===== */
