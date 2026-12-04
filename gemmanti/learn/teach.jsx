@@ -52,6 +52,45 @@ function TgField({ g, f }) {
   return <div className="tg-f"><h4>{TG_LABEL[f] || f}</h4><p>{g[f]}</p></div>;
 }
 
+/* Lesson guides. Signed in (live), all 469 come from the database through
+   gemmanti_guide_index() and gemmanti_guide(), which only teachers and school
+   admins at Gemmanti schools (and Haaraya admins) can use. The ?demo design
+   review keeps the 12 showcase guides in guides.js. */
+const TG_LIVE = { index: null, guides: {}, pending: null };
+function tgLive() { return !!(window.HL_LIVE_ON && window.HaarayaSupabase); }
+function tgIndex() {
+  if (TG_LIVE.index) return Promise.resolve(TG_LIVE.index);
+  if (!TG_LIVE.pending) TG_LIVE.pending = window.HaarayaSupabase.rpc("gemmanti_guide_index").then(r => {
+    if (r.error) throw r.error;
+    TG_LIVE.index = (r.data || []).map(x => ({ id: x.book_code, t: x.title, s: x.strand, l: x.level, k: x.focus || "", pages: x.pages || 0, img: HLWS.coverUrl(x.book_code), wsPdf: !!x.has_worksheet, tgPdf: !!x.has_guide_pdf }));
+    return TG_LIVE.index;
+  }).finally(() => { TG_LIVE.pending = null; });
+  return TG_LIVE.pending;
+}
+function tgGuide(code) {
+  if (!tgLive()) return Promise.resolve((window.HLTG || {})[code] || null);
+  if (TG_LIVE.guides[code]) return Promise.resolve(TG_LIVE.guides[code]);
+  return window.HaarayaSupabase.rpc("gemmanti_guide", { p_book: code }).then(r => {
+    if (r.error) throw r.error;
+    if (r.data) TG_LIVE.guides[code] = r.data;
+    return r.data || null;
+  });
+}
+function tgBook(code) {
+  return (TG_LIVE.index || []).find(x => x.id === code) || hlBook(code) || { id: code, t: code, s: "", l: "", k: "", pages: 0, img: HLWS.coverUrl(code) };
+}
+function useTgBooks() {
+  const demo = () => TD.BOOKS.filter(b => window.HLTG && window.HLTG[b.id]).sort((a, b) => a.l - b.l || a.t.localeCompare(b.t));
+  const [st, setSt] = React.useState(() => tgLive() ? { books: TG_LIVE.index, err: null } : { books: demo(), err: null });
+  React.useEffect(() => {
+    if (!tgLive() || TG_LIVE.index) return;
+    let on = true;
+    tgIndex().then(b => on && setSt({ books: b, err: null })).catch(e => on && setSt({ books: [], err: e }));
+    return () => { on = false; };
+  }, []);
+  return st;
+}
+
 /* Teach: "Teaching now" (books set for this class) first, then every lesson,
    searchable and filtered by level and strand, as a compact list. Built to
    hold the whole library (469 books, Levels 1 to 12), not just the showcase. */
@@ -61,8 +100,12 @@ function TTeach({ cls }) {
   const [q, setQ] = React.useState("");
   const [lvl, setLvl] = React.useState(() => (!cls.mixed && cls.expected) ? String(cls.expected) : "all");
   const [strand, setStrand] = React.useState("all");
-  const books = TD.BOOKS.filter(b => window.HLTG && window.HLTG[b.id]).sort((a, b) => a.l - b.l || a.t.localeCompare(b.t));
+  const { books: loaded, err: loadErr } = useTgBooks();
   if (code) return <TeachLesson code={code} onBack={() => setCode(null)} />;
+  if (!loaded) return <><div className="ph-h"><div><h1>Teach</h1></div></div><div className="empty">Loading lessons…</div></>;
+  if (loadErr) return <><div className="ph-h"><div><h1>Teach</h1></div></div><div className="empty">The lessons could not load. Check the connection and try again.</div></>;
+  if (!loaded.length) return <><div className="ph-h"><div><h1>Teach</h1></div></div><div className="empty">Lesson guides are part of Gemmanti. Ask your school admin to switch it on for your school.</div></>;
+  const books = loaded;
   const forClass = id => state.assignments.filter(a => a.classId === cls.id && a.ref === id && a.type !== "lesson");
   const who = id => {
     const a = forClass(id);
@@ -107,8 +150,18 @@ function TTeach({ cls }) {
 }
 
 function TeachLesson({ code, onBack }) {
+  const [g, setG] = React.useState(() => tgLive() ? TG_LIVE.guides[code] || null : (window.HLTG || {})[code] || null);
+  const [gErr, setGErr] = React.useState(false);
+  React.useEffect(() => { if (g) return; let on = true; tgGuide(code).then(x => on && (x ? setG(x) : setGErr(true))).catch(() => on && setGErr(true)); return () => { on = false; }; }, [code]);
+  const b = tgBook(code);
+  if (!g) return <><div className="ph-h"><div><button className="back" onClick={onBack}><Icon n="back" />All books</button><h1>{b.t}</h1></div></div>
+    <div className="empty">{gErr ? "This lesson guide could not load. Check the connection and try again." : "Loading the lesson guide…"}</div></>;
+  return <TeachLessonBody code={code} g={g} b={b} onBack={onBack} />;
+}
+
+function TeachLessonBody({ code, g, b, onBack }) {
   const { go } = useHL();
-  const g = window.HLTG[code]; const b = hlBook(code); const steps = tgSteps(g);
+  const steps = tgSteps(g);
   const [si, setSi] = React.useState(0); const S = steps[si];
   const [p, setP] = React.useState(0); const [pg, setPg] = React.useState(null); const [err, setErr] = React.useState(false);
   const chan = React.useRef(null);
@@ -122,7 +175,7 @@ function TeachLesson({ code, onBack }) {
   const pRef = React.useRef(0); pRef.current = p;
   React.useEffect(() => { if (chan.current) chan.current.postMessage({ type: "page", code, p }); }, [p, code]);
   React.useEffect(() => { window.scrollTo(0, 0); }, [si]);
-  const last = b.pages;
+  const last = b.pages || (pg ? pg.length : 0);
   const prompts = tgPrompts(g);
   const here = prompts.filter(x => x.r && p >= x.r.from && p <= x.r.to);
   const cur = pg && p > 0 && pg[p - 1];
@@ -135,14 +188,14 @@ function TeachLesson({ code, onBack }) {
   return <>
     <div className="ph-h"><div><button className="back" onClick={onBack}><Icon n="back" />All books</button>
       <h1>{b.t}</h1><p>Level {b.l} · {b.s} · {g.teaching_focus || b.k}</p></div>
-      <div className="acts"><a className="hl-btn ghost" href={"../Haaraya%20Print.html?book=" + encodeURIComponent(code)} target="_blank" rel="noopener"><Icon n="dl" s={16} />Print book</a><PaperPick /><MaterialDownload code={code} kind="worksheet" /><MaterialDownload code={code} kind="guide" /><button className="hl-btn ghost" onClick={board}><Icon n="play" s={16} />Show to class</button></div></div>
+      <div className="acts"><a className="hl-btn ghost" href={"../Haaraya%20Print.html?book=" + encodeURIComponent(code)} target="_blank" rel="noopener"><Icon n="dl" s={16} />Print book</a>{(b.wsPdf !== false || b.tgPdf !== false) && <PaperPick />}{b.wsPdf !== false && <MaterialDownload code={code} kind="worksheet" />}{b.tgPdf !== false && <MaterialDownload code={code} kind="guide" />}<button className="hl-btn ghost" onClick={board}><Icon n="play" s={16} />Show to class</button></div></div>
     <nav className="tg-steps">{steps.map((s, i) => <button key={s.k} className={i === si ? "on" : i < si ? "done" : ""} onClick={() => setSi(i)}><span>{i + 1}</span>{s.n}</button>)}</nav>
     {S.k !== "read" && <div className="card tg-card">
       <h2>{S.n}</h2>
       {(S.f || []).map(f => <TgField key={f} g={g} f={f} />)}
       {S.qa && [1, 2, 3, 4].map(i => g[`after_reading_question_${i}`] && <div className="tg-qa" key={i}><b>{i}. {g[`after_reading_question_${i}`]}</b>{g[`after_reading_answer_${i}`] && <p><span>Answer</span>{g[`after_reading_answer_${i}`]}</p>}</div>)}
       {S.practice && [1, 2].map(i => g[`optional_practice_${i}_title`] && <div className="tg-f" key={i}><h4>Optional practice: {g[`optional_practice_${i}_title`]}</h4><p>{g[`optional_practice_${i}_instructions`]}</p>{g[`optional_practice_${i}_materials`] && <p className="tg-mat">You need: {g[`optional_practice_${i}_materials`]}</p>}</div>)}
-      {S.k === "finish" && <div className="tg-next"><span>The worksheet for this book is ready for the children.</span><button className="hl-btn" onClick={() => go("worksheets")}><Icon n="sheet" s={16} />Go to worksheets</button></div>}
+      {S.k === "finish" && HLWS.get(code) && <div className="tg-next"><span>The worksheet for this book is ready for the children.</span><button className="hl-btn" onClick={() => go("worksheets")}><Icon n="sheet" s={16} />Go to worksheets</button></div>}
     </div>}
     {S.k === "read" && <div className="tg-read">
       <div className="tg-page card">
@@ -191,6 +244,6 @@ function BoardApp({ code: first }) {
     <span className="board-n">{p === 0 ? "" : p}</span>
   </div>;
 }
-function hlBookBoard(code) { return (window.HL_DATA.BOOKS || []).find(x => x.id === code) || null; }
+function hlBookBoard(code) { return (window.HL_DATA.BOOKS || []).find(x => x.id === code) || { id: code, t: "", s: "", img: HLWS.coverUrl(code) }; }
 
 Object.assign(window, { TTeach, TeachLesson, BoardApp });
