@@ -137,13 +137,13 @@ function DemoRoleSwitcher() {
 }
 function Toast() { const { state } = useHL(); return state.toast ? <div className="toast" key={state.toast.id}>{state.toast.msg}</div> : null; }
 
-/* Download a showcase worksheet or teacher guide as a PDF. The teacher-material
+/* Download a showcase Student Worksheet or Teacher's Answers and Progress Guidance as a PDF. The teacher-material
    service checks the person is a teacher or school admin, stamps the school
    code and a download code on every page, and logs the download. */
 function MaterialDownload({ code, kind, small }) {
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState("");
-  const label = kind === "guide" ? "Teacher guide (PDF)" : "Worksheet (PDF)";
+  const label = kind === "guide" ? "Teacher’s Answers and Progress Guidance (PDF)" : "Student Worksheet (PDF)";
   const go = async () => {
     if (busy) return;
     setBusy(true); setMsg("");
@@ -158,7 +158,7 @@ function MaterialDownload({ code, kind, small }) {
         throw new Error(m);
       }
       const blob = r.data instanceof Blob ? r.data : new Blob([r.data], { type: "application/pdf" });
-      let name = `Haaraya_${kind === "guide" ? "Teacher_Guide" : "Worksheet"}_${code}.pdf`;
+      let name = `Haaraya_${kind === "guide" ? "Teachers_Answers_and_Progress_Guidance" : "Student_Worksheet"}_${code}.pdf`;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([blob], { type: "application/pdf" })); a.download = name;
       document.body.appendChild(a); a.click(); a.remove();

@@ -90,7 +90,7 @@ function TWorksheets({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "book",
     s: 16
-  }), "Teacher guide"), openAssign && /*#__PURE__*/React.createElement("button", {
+  }), "Teacher\u2019s Answers and Progress Guidance"), openAssign && /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
     onClick: () => openAssign({
       type: "worksheet"
@@ -530,7 +530,7 @@ function WsGuide({
 }) {
   const items = WT.SECS.filter(s => s.k !== "ra").flatMap(s => WT.secItems(w, s.k).filter(it => it.t !== "text").map((it, i) => [s, it]));
   return /*#__PURE__*/React.createElement(Modal, {
-    title: `Teacher guide · ${w.title}`,
+    title: `Teacher’s Answers and Progress Guidance · ${w.title}`,
     onClose: onClose,
     wide: true
   }, /*#__PURE__*/React.createElement("div", {

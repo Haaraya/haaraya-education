@@ -160,7 +160,7 @@ window.HLTG = {
 "plenary": "Book closed. Say pull and put one after the other. Tell me the sound they share.",
 "optional_practice_1_title": "Pull Together",
 "optional_practice_1_instructions": "Two children pull a rope or bag a short way, calling pull each time, then talk about why two is easier than one.",
-"optional_practice_1_materials": "A rope or a heavy soft bag. Adult-supervised. Nobody wraps the rope round a hand, wrist or body, and everyone pulls from a standing position.",
+"optional_practice_1_materials": "A rope or a heavy soft bag. Teacher-supervised. Nobody wraps the rope round a hand, wrist or body, and everyone pulls from a standing position.",
 "home_link": "At home, find something you have to pull, like a drawer or a door. Say pull as you do it.",
 "apply_the_hafwa_activity": "Child pulls a rope or a heavy bag a short way, saying pull each time they heave.",
 "dictation_words": "sack; step; help",
