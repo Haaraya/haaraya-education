@@ -27,7 +27,7 @@ function TWorksheets({ cls, learners, openAssign, showScores }) {
   const dist = k => RATE_ORDER.map(r => [r, recs.filter(([, x]) => x.ratings && x.ratings[k] === r).length]);
   return <>
     <div className="ph-h"><div><h1>Worksheets</h1><p>{cls.name} · ratings follow the Haaraya teacher guide</p></div>
-      <div className="acts"><a className="hl-btn ghost" href={"../Haaraya%20Print.html?book=" + encodeURIComponent(code)} target="_blank" rel="noopener"><Icon n="dl" s={16} />Print book</a><MaterialDownload code={code} kind="worksheet" /><MaterialDownload code={code} kind="guide" /><button className="hl-btn ghost" onClick={() => setGuide(true)}><Icon n="book" s={16} />Teacher guide</button>{openAssign && <button className="hl-btn" onClick={() => openAssign({ type: "worksheet" })}><Icon n="plus" s={16} />Assign a worksheet</button>}</div></div>
+      <div className="acts"><a className="hl-btn ghost" href={"../Haaraya%20Print.html?book=" + encodeURIComponent(code)} target="_blank" rel="noopener"><Icon n="dl" s={16} />Print book</a><MaterialDownload code={code} kind="worksheet" /><MaterialDownload code={code} kind="guide" /><button className="hl-btn ghost" onClick={() => setGuide(true)}><Icon n="book" s={16} />Teacher’s Answers and Progress Guidance</button>{openAssign && <button className="hl-btn" onClick={() => openAssign({ type: "worksheet" })}><Icon n="plus" s={16} />Assign a worksheet</button>}</div></div>
     <div className="filters">
       <WsPicker code={code} setCode={setCode} asg={asg} toRecord={toRecord} />
       <input className="hl-input s" placeholder="Search pupils" value={q} onChange={e => setQ(e.target.value)} aria-label="Search pupils" />
@@ -147,7 +147,7 @@ function WsReview({ L, code, onClose }) {
 
 function WsGuide({ w, onClose }) {
   const items = WT.SECS.filter(s => s.k !== "ra").flatMap(s => WT.secItems(w, s.k).filter(it => it.t !== "text").map((it, i) => [s, it]));
-  return <Modal title={`Teacher guide · ${w.title}`} onClose={onClose} wide>
+  return <Modal title={`Teacher’s Answers and Progress Guidance · ${w.title}`} onClose={onClose} wide>
     <div className="guide">
       <p className="eyebrow">Level {w.level} · {w.tafiya} · {w.band} band · {w.strand} · {w.focus}</p>
       <div className="guide-g"><div><h4>Preparation</h4><p>{w.g.prep}</p></div><div><h4>Delivering the worksheet</h4><p>{w.g.deliv}</p></div><div><h4>Support</h4><p>{w.g.support}</p></div><div><h4>Read It Again: what to listen for</h4><p>{w.g.listen}</p></div></div>

@@ -163,11 +163,8 @@ function WordChip({
     "aria-pressed": !!on
   }, label);
 }
-const BookTag = ({
-  i
-}) => /*#__PURE__*/React.createElement("span", {
-  className: "ws-tag" + (i === 0 ? " frombook" : "")
-}, i === 0 ? "From our book" : "New");
+/* Ruling 2 (showcase handover): nothing marks the new items. Book items come first, new items follow on the next lines. */
+const BookTag = () => null;
 function ItemPick({
   it,
   v,

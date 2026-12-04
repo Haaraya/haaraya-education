@@ -49,7 +49,8 @@ function useTapGuard() {
 function WordChip({ label, on, good, bad, missed, onClick, ro }) {
   return <button className={wsCls("ws-word", on && "on", good && "good", bad && "bad", missed && "missed")} onClick={ro ? undefined : onClick} disabled={ro && !on && !good} aria-pressed={!!on}>{label}</button>;
 }
-const BookTag = ({ i }) => <span className={"ws-tag" + (i === 0 ? " frombook" : "")}>{i === 0 ? "From our book" : "New"}</span>;
+/* Ruling 2 (showcase handover): nothing marks the new items. Book items come first, new items follow on the next lines. */
+const BookTag = () => null;
 
 function ItemPick({ it, v, set, ro, fb }) {
   const val = v || it.lines.map(() => []);

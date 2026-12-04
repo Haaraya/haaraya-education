@@ -465,7 +465,7 @@ textarea.hl-input{height:auto;padding:10px;min-height:96px;width:100%;resize:ver
 .ws-lead{font-family:var(--read);font-size:19px;font-weight:700;margin:0 0 12px;color:var(--ink-mid)}
 .ws-read{font-family:var(--read);font-size:20px;font-weight:700}
 .ws-lines{display:grid;gap:14px}
-.ws-line{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ws-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .ws-line>.ws-tag{justify-self:start}
 .ws-tag{font-size:12px;font-weight:900;color:var(--ink-soft);background:var(--sand);padding:4px 8px;border-radius:8px;text-align:center;white-space:nowrap;width:max-content}
 .ws-tag.frombook{background:var(--g-lt);color:var(--forest-dk)}
