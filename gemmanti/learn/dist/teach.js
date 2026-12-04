@@ -333,7 +333,7 @@ function TeachLesson({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "dl",
     s: 16
-  }), "Print book"), /*#__PURE__*/React.createElement(MaterialDownload, {
+  }), "Print book"), /*#__PURE__*/React.createElement(PaperPick, null), /*#__PURE__*/React.createElement(MaterialDownload, {
     code: code,
     kind: "worksheet"
   }), /*#__PURE__*/React.createElement(MaterialDownload, {

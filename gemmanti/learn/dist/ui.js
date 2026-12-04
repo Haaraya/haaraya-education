@@ -424,6 +424,38 @@ function Toast() {
 /* Download a showcase Student Worksheet or Teacher's Answers and Progress Guidance as a PDF. The teacher-material
    service checks the person is a teacher or school admin, stamps the school
    code and a download code on every page, and logs the download. */
+/* Paper size for downloads: A4 or US Letter. Shares the saved choice with the
+   book-printing page (haaraya:print-paper), so one pick holds everywhere. */
+const PAPER_KEY = "haaraya:print-paper";
+function readPaper() {
+  try {
+    return localStorage.getItem(PAPER_KEY) === "letter" ? "letter" : "a4";
+  } catch (e) {
+    return "a4";
+  }
+}
+function PaperPick() {
+  const [paper, setPaper] = React.useState(readPaper);
+  const pick = p => {
+    setPaper(p);
+    try {
+      localStorage.setItem(PAPER_KEY, p);
+    } catch (e) {/* ignore */}
+  };
+  return /*#__PURE__*/React.createElement("span", {
+    className: "paper-pick",
+    role: "group",
+    "aria-label": "Paper size"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "paper-pick-l"
+  }, "Paper"), [["a4", "A4"], ["letter", "US Letter"]].map(([v, l]) => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    type: "button",
+    className: "hl-btn sm " + (paper === v ? "" : "ghost"),
+    "aria-pressed": paper === v,
+    onClick: () => pick(v)
+  }, l)));
+}
 function MaterialDownload({
   code,
   kind,
@@ -440,10 +472,12 @@ function MaterialDownload({
       const sb = window.HaarayaSupabase;
       const s = sb && (await sb.auth.getSession()).data.session;
       if (!s) throw new Error("Sign in on Haaraya as a teacher to download.");
+      const paper = readPaper();
       const r = await sb.functions.invoke("teacher-material", {
         body: {
           book: code,
-          kind
+          kind,
+          paper
         }
       });
       if (r.error) {
@@ -457,7 +491,7 @@ function MaterialDownload({
       const blob = r.data instanceof Blob ? r.data : new Blob([r.data], {
         type: "application/pdf"
       });
-      let name = `Haaraya_${kind === "guide" ? "Teachers_Answers_and_Progress_Guidance" : "Student_Worksheet"}_${code}.pdf`;
+      let name = `Haaraya_${kind === "guide" ? "Teachers_Answers_and_Progress_Guidance" : "Student_Worksheet"}_${code}_${paper === "letter" ? "Letter" : "A4"}.pdf`;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([blob], {
         type: "application/pdf"
@@ -490,6 +524,7 @@ function MaterialDownload({
 }
 Object.assign(window, {
   MaterialDownload,
+  PaperPick,
   Icon,
   Cover,
   LevelTag,
