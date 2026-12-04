@@ -144,6 +144,87 @@ function TgField({
   }, /*#__PURE__*/React.createElement("h4", null, TG_LABEL[f] || f), /*#__PURE__*/React.createElement("p", null, g[f]));
 }
 
+/* Lesson guides. Signed in (live), all 469 come from the database through
+   gemmanti_guide_index() and gemmanti_guide(), which only teachers and school
+   admins at Gemmanti schools (and Haaraya admins) can use. The ?demo design
+   review keeps the 12 showcase guides in guides.js. */
+const TG_LIVE = {
+  index: null,
+  guides: {},
+  pending: null
+};
+function tgLive() {
+  return !!(window.HL_LIVE_ON && window.HaarayaSupabase);
+}
+function tgIndex() {
+  if (TG_LIVE.index) return Promise.resolve(TG_LIVE.index);
+  if (!TG_LIVE.pending) TG_LIVE.pending = window.HaarayaSupabase.rpc("gemmanti_guide_index").then(r => {
+    if (r.error) throw r.error;
+    TG_LIVE.index = (r.data || []).map(x => ({
+      id: x.book_code,
+      t: x.title,
+      s: x.strand,
+      l: x.level,
+      k: x.focus || "",
+      pages: x.pages || 0,
+      img: HLWS.coverUrl(x.book_code),
+      wsPdf: !!x.has_worksheet,
+      tgPdf: !!x.has_guide_pdf
+    }));
+    return TG_LIVE.index;
+  }).finally(() => {
+    TG_LIVE.pending = null;
+  });
+  return TG_LIVE.pending;
+}
+function tgGuide(code) {
+  if (!tgLive()) return Promise.resolve((window.HLTG || {})[code] || null);
+  if (TG_LIVE.guides[code]) return Promise.resolve(TG_LIVE.guides[code]);
+  return window.HaarayaSupabase.rpc("gemmanti_guide", {
+    p_book: code
+  }).then(r => {
+    if (r.error) throw r.error;
+    if (r.data) TG_LIVE.guides[code] = r.data;
+    return r.data || null;
+  });
+}
+function tgBook(code) {
+  return (TG_LIVE.index || []).find(x => x.id === code) || hlBook(code) || {
+    id: code,
+    t: code,
+    s: "",
+    l: "",
+    k: "",
+    pages: 0,
+    img: HLWS.coverUrl(code)
+  };
+}
+function useTgBooks() {
+  const demo = () => TD.BOOKS.filter(b => window.HLTG && window.HLTG[b.id]).sort((a, b) => a.l - b.l || a.t.localeCompare(b.t));
+  const [st, setSt] = React.useState(() => tgLive() ? {
+    books: TG_LIVE.index,
+    err: null
+  } : {
+    books: demo(),
+    err: null
+  });
+  React.useEffect(() => {
+    if (!tgLive() || TG_LIVE.index) return;
+    let on = true;
+    tgIndex().then(b => on && setSt({
+      books: b,
+      err: null
+    })).catch(e => on && setSt({
+      books: [],
+      err: e
+    }));
+    return () => {
+      on = false;
+    };
+  }, []);
+  return st;
+}
+
 /* Teach: "Teaching now" (books set for this class) first, then every lesson,
    searchable and filtered by level and strand, as a compact list. Built to
    hold the whole library (469 books, Levels 1 to 12), not just the showcase. */
@@ -157,11 +238,30 @@ function TTeach({
   const [q, setQ] = React.useState("");
   const [lvl, setLvl] = React.useState(() => !cls.mixed && cls.expected ? String(cls.expected) : "all");
   const [strand, setStrand] = React.useState("all");
-  const books = TD.BOOKS.filter(b => window.HLTG && window.HLTG[b.id]).sort((a, b) => a.l - b.l || a.t.localeCompare(b.t));
+  const {
+    books: loaded,
+    err: loadErr
+  } = useTgBooks();
   if (code) return /*#__PURE__*/React.createElement(TeachLesson, {
     code: code,
     onBack: () => setCode(null)
   });
+  if (!loaded) return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Teach"))), /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "Loading lessons\u2026"));
+  if (loadErr) return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Teach"))), /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "The lessons could not load. Check the connection and try again."));
+  if (!loaded.length) return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Teach"))), /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "Lesson guides are part of Gemmanti. Ask your school admin to switch it on for your school."));
+  const books = loaded;
   const forClass = id => state.assignments.filter(a => a.classId === cls.id && a.ref === id && a.type !== "lesson");
   const who = id => {
     const a = forClass(id);
@@ -261,11 +361,43 @@ function TeachLesson({
   code,
   onBack
 }) {
+  const [g, setG] = React.useState(() => tgLive() ? TG_LIVE.guides[code] || null : (window.HLTG || {})[code] || null);
+  const [gErr, setGErr] = React.useState(false);
+  React.useEffect(() => {
+    if (g) return;
+    let on = true;
+    tgGuide(code).then(x => on && (x ? setG(x) : setGErr(true))).catch(() => on && setGErr(true));
+    return () => {
+      on = false;
+    };
+  }, [code]);
+  const b = tgBook(code);
+  if (!g) return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
+    className: "back",
+    onClick: onBack
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "back"
+  }), "All books"), /*#__PURE__*/React.createElement("h1", null, b.t))), /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, gErr ? "This lesson guide could not load. Check the connection and try again." : "Loading the lesson guide…"));
+  return /*#__PURE__*/React.createElement(TeachLessonBody, {
+    code: code,
+    g: g,
+    b: b,
+    onBack: onBack
+  });
+}
+function TeachLessonBody({
+  code,
+  g,
+  b,
+  onBack
+}) {
   const {
     go
   } = useHL();
-  const g = window.HLTG[code];
-  const b = hlBook(code);
   const steps = tgSteps(g);
   const [si, setSi] = React.useState(0);
   const S = steps[si];
@@ -301,7 +433,7 @@ function TeachLesson({
   React.useEffect(() => {
     window.scrollTo(0, 0);
   }, [si]);
-  const last = b.pages;
+  const last = b.pages || (pg ? pg.length : 0);
   const prompts = tgPrompts(g);
   const here = prompts.filter(x => x.r && p >= x.r.from && p <= x.r.to);
   const cur = pg && p > 0 && pg[p - 1];
@@ -333,10 +465,10 @@ function TeachLesson({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "dl",
     s: 16
-  }), "Print book"), /*#__PURE__*/React.createElement(PaperPick, null), /*#__PURE__*/React.createElement(MaterialDownload, {
+  }), "Print book"), (b.wsPdf !== false || b.tgPdf !== false) && /*#__PURE__*/React.createElement(PaperPick, null), b.wsPdf !== false && /*#__PURE__*/React.createElement(MaterialDownload, {
     code: code,
     kind: "worksheet"
-  }), /*#__PURE__*/React.createElement(MaterialDownload, {
+  }), b.tgPdf !== false && /*#__PURE__*/React.createElement(MaterialDownload, {
     code: code,
     kind: "guide"
   }), /*#__PURE__*/React.createElement("button", {
@@ -365,7 +497,7 @@ function TeachLesson({
     key: i
   }, /*#__PURE__*/React.createElement("h4", null, "Optional practice: ", g[`optional_practice_${i}_title`]), /*#__PURE__*/React.createElement("p", null, g[`optional_practice_${i}_instructions`]), g[`optional_practice_${i}_materials`] && /*#__PURE__*/React.createElement("p", {
     className: "tg-mat"
-  }, "You need: ", g[`optional_practice_${i}_materials`]))), S.k === "finish" && /*#__PURE__*/React.createElement("div", {
+  }, "You need: ", g[`optional_practice_${i}_materials`]))), S.k === "finish" && HLWS.get(code) && /*#__PURE__*/React.createElement("div", {
     className: "tg-next"
   }, /*#__PURE__*/React.createElement("span", null, "The worksheet for this book is ready for the children."), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
@@ -494,7 +626,12 @@ function BoardApp({
   }, p === 0 ? "" : p));
 }
 function hlBookBoard(code) {
-  return (window.HL_DATA.BOOKS || []).find(x => x.id === code) || null;
+  return (window.HL_DATA.BOOKS || []).find(x => x.id === code) || {
+    id: code,
+    t: "",
+    s: "",
+    img: HLWS.coverUrl(code)
+  };
 }
 Object.assign(window, {
   TTeach,
