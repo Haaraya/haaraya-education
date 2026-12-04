@@ -1,7 +1,7 @@
 // ============================================================
 // Haaraya - teacher-material Edge Function
 //
-// POST { book: "S-01-06", kind: "worksheet" | "guide" }, signed in as a
+// POST { book: "S-01-06", kind: "worksheet" | "guide", paper?: "a4" | "letter" }, signed in as a
 // teacher, school admin or Haaraya admin. Returns the PDF from the private
 // teacher-materials bucket with the school, school code and a download code
 // stamped down the right edge of every page. Each download is logged in
@@ -28,13 +28,16 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const book = String(body.book || "").trim();
     const kind = body.kind === "guide" ? "guide" : body.kind === "worksheet" ? "worksheet" : "";
+    const paper = body.paper === "letter" ? "letter" : "a4";
     if (!/^[A-Z]{1,4}-\d\d-\d\d$/.test(book) || !kind) return json(req, { error: "Unknown worksheet." }, 400);
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     if (!token) return json(req, { error: "Please sign in to download." }, 401);
 
     // The file first, so a missing one never uses up a download code.
-    const dl = await admin.storage.from("teacher-materials").download(`${book}/${kind}.pdf`);
-    if (dl.error || !dl.data) return json(req, { error: "This book has no " + (kind === "guide" ? "teacher guide" : "worksheet") + " to download yet." }, 404);
+    // A4 is stored as {kind}.pdf, US Letter as {kind}-letter.pdf. If a Letter copy is missing, send the A4 one.
+    let dl = await admin.storage.from("teacher-materials").download(`${book}/${kind}${paper === "letter" ? "-letter" : ""}.pdf`);
+    if ((dl.error || !dl.data) && paper === "letter") dl = await admin.storage.from("teacher-materials").download(`${book}/${kind}.pdf`);
+    if (dl.error || !dl.data) return json(req, { error: "This book has no " + (kind === "guide" ? "Teacher's Answers and Progress Guidance" : "Student Worksheet") + " to download yet." }, 404);
 
     // Who is asking, and the download code: checked and logged in the database as that person.
     const asUser = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY") || PUB, { auth: { persistSession: false }, global: { headers: { Authorization: "Bearer " + token } } });
@@ -52,10 +55,10 @@ Deno.serve(async (req) => {
       const w = font.widthOfTextAtSize(mark, size);
       page.drawText(mark, { x: width - 14, y: (height - w) / 2, size, font, color: rgb(0.55, 0.55, 0.55), rotate: degrees(90) });
     }
-    pdf.setSubject(`Haaraya ${kind === "guide" ? "teacher guide" : "worksheet"} ${book}, downloaded by ${school_name} (${school_code}), ${code}`);
+    pdf.setSubject(`Haaraya ${kind === "guide" ? "Teacher's Answers and Progress Guidance" : "Student Worksheet"} ${book}, downloaded by ${school_name} (${school_code}), ${code}`);
     pdf.setKeywords(["Haaraya", book, school_code, code]);
     const out = await pdf.save();
-    const name = `Haaraya_${kind === "guide" ? "Teacher_Guide" : "Worksheet"}_${book}_${code}.pdf`;
+    const name = `Haaraya_${kind === "guide" ? "Teachers_Answers_and_Progress_Guidance" : "Student_Worksheet"}_${book}_${paper === "letter" ? "Letter" : "A4"}_${code}.pdf`;
     return new Response(out, { headers: { ...cors(req), "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="${name}"` } });
   } catch (e) {
     return json(req, { error: "Couldn't download just now. Please try again." }, 500);
