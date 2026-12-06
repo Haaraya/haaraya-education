@@ -137,7 +137,8 @@ function DemoRoleSwitcher() {
 }
 function Toast() { const { state } = useHL(); return state.toast ? <div className="toast" key={state.toast.id}>{state.toast.msg}</div> : null; }
 
-/* Download a showcase Student Worksheet or Teacher's Answers and Progress Guidance as a PDF. The teacher-material
+/* Download a showcase teacher material as a PDF: the Student Worksheet, the Teacher's Lesson Guide, the Lesson
+   Materials, the Home Link Sheet or a spelling or grammar sheet. The teacher-material
    service checks the person is a teacher or school admin, stamps the school
    code and a download code on every page, and logs the download. */
 /* Paper size for downloads: A4 or US Letter. Shares the saved choice with the
@@ -152,10 +153,12 @@ function PaperPick() {
     {[["a4", "A4"], ["letter", "US Letter"]].map(([v, l]) => <button key={v} type="button" className={"hl-btn sm " + (paper === v ? "" : "ghost")} aria-pressed={paper === v} onClick={() => pick(v)}>{l}</button>)}
   </span>;
 }
+const MAT_LABELS = { worksheet: "Student Worksheet", guide: "Teacher’s Lesson Guide", materials: "Lesson Materials", homelink: "Home Link Sheet",
+  spelling: "Spelling Week", "spelling-homework": "Spelling Homework", grammar: "Grammar Week", "grammar-homework": "Grammar Homework" };
 function MaterialDownload({ code, kind, small }) {
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState("");
-  const label = kind === "guide" ? "Teacher’s Answers and Progress Guidance (PDF)" : "Student Worksheet (PDF)";
+  const label = (MAT_LABELS[kind] || "Teacher material") + " (PDF)";
   const go = async () => {
     if (busy) return;
     setBusy(true); setMsg("");
@@ -171,7 +174,7 @@ function MaterialDownload({ code, kind, small }) {
         throw new Error(m);
       }
       const blob = r.data instanceof Blob ? r.data : new Blob([r.data], { type: "application/pdf" });
-      let name = `Haaraya_${kind === "guide" ? "Teachers_Answers_and_Progress_Guidance" : "Student_Worksheet"}_${code}_${paper === "letter" ? "Letter" : "A4"}.pdf`;
+      let name = `Haaraya_${(MAT_LABELS[kind] || "Teacher_material").replace(/[’']/g, "").replace(/ /g, "_")}_${code}_${paper === "letter" ? "Letter" : "A4"}.pdf`;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([blob], { type: "application/pdf" })); a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
