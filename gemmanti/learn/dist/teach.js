@@ -477,7 +477,16 @@ function TeachLessonBody({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "play",
     s: 16
-  }), "Show to class"))), /*#__PURE__*/React.createElement("nav", {
+  }), "Show to class"))), b.tgPdf !== false && /*#__PURE__*/React.createElement("div", {
+    className: "tg-unit"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tg-unit-l"
+  }, "Also for this lesson"), ["materials", "homelink", "spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
+    key: k,
+    code: code,
+    kind: k,
+    small: true
+  }))), /*#__PURE__*/React.createElement("nav", {
     className: "tg-steps"
   }, steps.map((s, i) => /*#__PURE__*/React.createElement("button", {
     key: s.k,
