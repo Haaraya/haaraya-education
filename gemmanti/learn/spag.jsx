@@ -1,4 +1,4 @@
-/* SPaG: spelling, punctuation and grammar, its own module. Planned by school year (Primary 1 to 6), term and
+/* SPaG: spelling, punctuation and grammar, its own module. Planned by school year (Year 1 to 6), term and
    week. It follows the same phonics order as the books, so it supports them, but either can be used alone.
    Data: window.HL_SPAG (learn/spag-data.js), built from the SPaG master plan v0.1 (DRAFT). Printed sheets and
    the pupil practice use the same items. */
@@ -44,7 +44,7 @@ function SpagModule({ block }) {
   const levels = [...new Set(all.filter(w => w.y === year).map(w => w.lv))];
   return <>
     <div className="ph-h"><div><h1 className="sp-logo-h"><img className="sp-logo" src="assets/logo-spag.png" alt="SPaG" /></h1><p>Spelling, punctuation and grammar, week by week. It follows the same phonics order as the books, so it works with them or on its own.</p></div></div>
-    <div className="sp-years" role="tablist" aria-label="School year">{[1, 2, 3, 4, 5, 6].map(y => <button key={y} role="tab" aria-selected={!found && y === year} className={!found && y === year ? "on" : ""} onClick={() => { setYear(y); setTerm(0); setQ(""); }}>Primary {y}</button>)}</div>
+    <div className="sp-years" role="tablist" aria-label="School year">{[1, 2, 3, 4, 5, 6].map(y => <button key={y} role="tab" aria-selected={!found && y === year} className={!found && y === year ? "on" : ""} onClick={() => { setYear(y); setTerm(0); setQ(""); }}>Year {y}</button>)}</div>
     <div className="filters">
       <select className="hl-select" value={term} onChange={e => setTerm(+e.target.value)} aria-label="Term" disabled={!!found}><option value={0}>All terms</option><option value={1}>Term 1</option><option value={2}>Term 2</option><option value={3}>Term 3</option></select>
       <input className="hl-input s" placeholder="Find a word or a pattern" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a word or a pattern" />
@@ -54,7 +54,7 @@ function SpagModule({ block }) {
     {block && first && <div className="sp-note">Showing the weeks for block {block}, which supports the book you came from.</div>}
     {found && <h2 className="tg-h2">Found <span>{found.length} week{found.length === 1 ? "" : "s"}</span></h2>}
     {list.length ? <div className="card sp-list">{list.map(w => <button key={w.id} className={"sp-row" + (block && w.b === block ? " hi" : "")} onClick={() => setOpen(w.id)}>
-      <span className="sp-row-w"><b>Week {w.w}</b><span>{found ? "Primary " + w.y + " · " : ""}Term {w.t}</span></span>
+      <span className="sp-row-w"><b>Week {w.w}</b><span>{found ? "Year " + w.y + " · " : ""}Term {w.t}</span></span>
       <span className="sp-row-t"><b>{w.ty === "Review and assessment" ? "Review and assessment" : spLabel(w.f)}</b><span>{w.words.slice(0, 8).join(", ")}{w.words.length > 8 ? "…" : ""}</span></span>
       <span className="sp-row-m"><span className="sp-pill">{w.lv}</span><span className="tg-code">{w.b}</span>{w.sc && <span className="sp-pill show">Showcase</span>}</span>
       <Icon n="next" s={16} />
@@ -83,7 +83,7 @@ function SpagWeek({ w, onBack, onOpen }) {
     <style>{`@page{size:${paper === "letter" ? "letter" : "A4"};margin:14mm}`}</style>
     <div className="no-print">
       <div className="ph-h"><div><button className="back" onClick={onBack}><Icon n="back" />All weeks</button>
-        <h1>Primary {w.y}, week {w.w}</h1><p>Term {w.t} · {w.lv} · block {w.b} · {w.ty}{w.od ? " · " + w.od : ""}</p></div>
+        <h1>Year {w.y}, week {w.w}</h1><p>Term {w.t} · {w.lv} · block {w.b} · {w.ty}{w.od ? " · " + w.od : ""}</p></div>
         <div className="acts"><button className="hl-btn" onClick={practice}><Icon n="play" s={16} />Pupil practice</button></div></div>
       <div className="sp-print card">
         <span className="tg-unit-l">Print for the children</span>
@@ -201,7 +201,7 @@ function GramAct({ w, kind, n, items }) {
 }
 
 function SpagSheet({ w, kind }) {
-  const head = t => <div className="sh-top"><div className="sh-t">{t}</div><div className="sh-meta"><img className="sh-logo" src="assets/logo-spag.png" alt="SPaG" /><span>Primary {w.y} · Week {w.w}</span></div>
+  const head = t => <div className="sh-top"><div className="sh-t">{t}</div><div className="sh-meta"><img className="sh-logo" src="assets/logo-spag.png" alt="SPaG" /><span>Year {w.y} · Week {w.w}</span></div>
     <div className="sh-nd"><span>Name</span><i></i><span>Date</span><i className="d"></i></div></div>;
   const foot = <div className="sh-foot">Haaraya · SPaG · {w.id}</div>;
   const items = w.g.items.length ? w.g.items : w.dic;
@@ -248,7 +248,7 @@ function SpagPractice({ id }) {
     w.dic.length && w.y > 1 && ["dict", "Sentence dictation", "Hear a sentence, then write it"]].filter(Boolean);
   if (!mode) return <div className="spp"><div className="spp-card">
     <img className="spp-logo" src="assets/logo-spag.png" alt="SPaG" />
-    <p className="spp-eyebrow">Spelling practice · Primary {w.y} · Week {w.w}</p>
+    <p className="spp-eyebrow">Spelling practice · Year {w.y} · Week {w.w}</p>
     <h1>Choose a game</h1>
     <div className="spp-modes">{modes.map(([k, t, d]) => <button key={k} onClick={() => setMode(k)}><b>{t}</b><span>{d}</span></button>)}</div>
     {!spCanSay() && <p className="spp-note">This device cannot read words aloud. Ask your teacher to say them.</p>}

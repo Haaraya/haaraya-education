@@ -1,4 +1,4 @@
-/* SPaG: spelling, punctuation and grammar, its own module. Planned by school year (Primary 1 to 6), term and
+/* SPaG: spelling, punctuation and grammar, its own module. Planned by school year (Year 1 to 6), term and
    week. It follows the same phonics order as the books, so it supports them, but either can be used alone.
    Data: window.HL_SPAG (learn/spag-data.js), built from the SPaG master plan v0.1 (DRAFT). Printed sheets and
    the pupil practice use the same items. */
@@ -87,7 +87,7 @@ function SpagModule({
       setTerm(0);
       setQ("");
     }
-  }, "Primary ", y))), /*#__PURE__*/React.createElement("div", {
+  }, "Year ", y))), /*#__PURE__*/React.createElement("div", {
     className: "filters"
   }, /*#__PURE__*/React.createElement("select", {
     className: "hl-select",
@@ -126,7 +126,7 @@ function SpagModule({
     onClick: () => setOpen(w.id)
   }, /*#__PURE__*/React.createElement("span", {
     className: "sp-row-w"
-  }, /*#__PURE__*/React.createElement("b", null, "Week ", w.w), /*#__PURE__*/React.createElement("span", null, found ? "Primary " + w.y + " · " : "", "Term ", w.t)), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("b", null, "Week ", w.w), /*#__PURE__*/React.createElement("span", null, found ? "Year " + w.y + " · " : "", "Term ", w.t)), /*#__PURE__*/React.createElement("span", {
     className: "sp-row-t"
   }, /*#__PURE__*/React.createElement("b", null, w.ty === "Review and assessment" ? "Review and assessment" : spLabel(w.f)), /*#__PURE__*/React.createElement("span", null, w.words.slice(0, 8).join(", "), w.words.length > 8 ? "…" : "")), /*#__PURE__*/React.createElement("span", {
     className: "sp-row-m"
@@ -189,7 +189,7 @@ function SpagWeek({
     onClick: onBack
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "back"
-  }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Primary ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
+  }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
@@ -623,7 +623,7 @@ function SpagSheet({
     className: "sh-logo",
     src: "assets/logo-spag.png",
     alt: "SPaG"
-  }), /*#__PURE__*/React.createElement("span", null, "Primary ", w.y, " \xB7 Week ", w.w)), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, "Year ", w.y, " \xB7 Week ", w.w)), /*#__PURE__*/React.createElement("div", {
     className: "sh-nd"
   }, /*#__PURE__*/React.createElement("span", null, "Name"), /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("span", null, "Date"), /*#__PURE__*/React.createElement("i", {
     className: "d"
@@ -774,7 +774,7 @@ function SpagPractice({
     alt: "SPaG"
   }), /*#__PURE__*/React.createElement("p", {
     className: "spp-eyebrow"
-  }, "Spelling practice \xB7 Primary ", w.y, " \xB7 Week ", w.w), /*#__PURE__*/React.createElement("h1", null, "Choose a game"), /*#__PURE__*/React.createElement("div", {
+  }, "Spelling practice \xB7 Year ", w.y, " \xB7 Week ", w.w), /*#__PURE__*/React.createElement("h1", null, "Choose a game"), /*#__PURE__*/React.createElement("div", {
     className: "spp-modes"
   }, modes.map(([k, t, d]) => /*#__PURE__*/React.createElement("button", {
     key: k,
