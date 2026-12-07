@@ -1,4 +1,3 @@
-function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const TD = window.HL_DATA;
 function AdultShell({
   nav,
@@ -66,7 +65,7 @@ function TeacherApp() {
       value: id
     }, c.name);
   })));
-  const nav = [["overview", "Class overview", "home"], ["roster", "Learners", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
+  const nav = [["overview", "Class overview", "home"], ["roster", "Pupils", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
   const props = {
     cls,
     learners,
@@ -81,9 +80,11 @@ function TeacherApp() {
     key: (state.route.block || "spag") + cls.id,
     block: state.route.block,
     cls: cls
-  }), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheets, _extends({}, props, {
+  }), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheetGroups, {
+    cls: cls,
+    learners: learners,
     showScores: cls.showScores !== false
-  })), v === "reports" && /*#__PURE__*/React.createElement(TReports, props), v === "requests" && /*#__PURE__*/React.createElement(TRequests, {
+  }), v === "reports" && /*#__PURE__*/React.createElement(TReports, props), v === "requests" && /*#__PURE__*/React.createElement(TRequests, {
     me: me
   }), drawer && /*#__PURE__*/React.createElement(LearnerDrawer, {
     L: state.learners[drawer],
@@ -183,7 +184,7 @@ function TOverview({
   }), scores.length > 0 && /*#__PURE__*/React.createElement(Kpi, {
     label: "Avg. check score",
     value: avg != null ? avg + "%" : "—",
-    note: `${scores.length} learners assessed`
+    note: `${scores.length} pupils assessed`
   }), cls.mixed ? /*#__PURE__*/React.createElement(Kpi, {
     label: "Worksheets to review",
     value: learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length,
@@ -273,7 +274,7 @@ function TOverview({
       color: "var(--ink-soft)",
       fontSize: 14
     }
-  }, "No learners flagged."), attention.length > 7 && /*#__PURE__*/React.createElement("button", {
+  }, "No pupils flagged."), attention.length > 7 && /*#__PURE__*/React.createElement("button", {
     onClick: () => go("roster"),
     style: {
       gridTemplateColumns: "1fr",
@@ -289,7 +290,7 @@ function TOverview({
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Recent activity"), /*#__PURE__*/React.createElement("p", null, "Updates as learners work"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Recent activity"), /*#__PURE__*/React.createElement("p", null, "Updates as pupils work"))), /*#__PURE__*/React.createElement("div", {
     className: "feed"
   }, events.map((e, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
@@ -303,7 +304,7 @@ function TOverview({
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Reading levels"), /*#__PURE__*/React.createElement("p", null, cls.mixed ? "Learners per level" : `Learners per level · expected L${cls.expected} highlighted`))), /*#__PURE__*/React.createElement(Bars, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Reading levels"), /*#__PURE__*/React.createElement("p", null, cls.mixed ? "Pupils per level" : `Pupils per level · expected L${cls.expected} highlighted`))), /*#__PURE__*/React.createElement(Bars, {
     data: dist.slice(lo, hi),
     labels: TD.LEVELS.slice(lo, hi).map(l => "L" + l.n),
     highlight: i => !cls.mixed && lo + i + 1 === cls.expected
@@ -357,11 +358,11 @@ function TRoster({
   const hasLesson = learners.some(l => l.lessons[TD.LESSON_ID]);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Learners"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 click a learner for their full record")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Pupils"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 click a learner for their full record")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
-    onClick: () => csvDownload(`${cls.name} roster.csv`, [["Learner", "Level", "Level %", "Steps in Order", "Last score", "Books finished", "Last active", "Flags"], ...rows.map(r => [r.l.name, "L" + r.l.level, r.l.levelPct, r.lc.st || "", r.lc.a ? `${r.lc.a.score}/6` : "", r.l.booksDone.length, dayLabel(r.l.lastActive), r.flags.join("; ")])])
+    onClick: () => csvDownload(`${cls.name} roster.csv`, [["Pupil", "Level", "Level %", "Steps in Order", "Last score", "Books finished", "Last active", "Flags"], ...rows.map(r => [r.l.name, "L" + r.l.level, r.l.levelPct, r.lc.st || "", r.lc.a ? `${r.lc.a.score}/6` : "", r.l.booksDone.length, dayLabel(r.l.lastActive), r.flags.join("; ")])])
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "dl",
     s: 16
@@ -371,7 +372,7 @@ function TRoster({
     className: "filters"
   }, /*#__PURE__*/React.createElement("input", {
     className: "hl-input s",
-    placeholder: "Search learners",
+    placeholder: "Search pupils",
     value: q,
     onChange: e => setQ(e.target.value)
   }), /*#__PURE__*/React.createElement("select", {
@@ -422,7 +423,7 @@ function TRoster({
     className: "tbl"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement(Th, {
     k: "name"
-  }, "Learner"), /*#__PURE__*/React.createElement(Th, {
+  }, "Pupil"), /*#__PURE__*/React.createElement(Th, {
     k: "level"
   }, "Level"), hasLesson && /*#__PURE__*/React.createElement(Th, {
     k: "status"
@@ -491,7 +492,7 @@ function TRoster({
     style: {
       marginTop: 12
     }
-  }, "No learners match these filters.")));
+  }, "No pupils match these filters.")));
 }
 /* Per pupil: off = only what the teacher assigns; on = also books and worksheets at the pupil's level and below. */
 function WorkAheadSwitch({
@@ -762,7 +763,7 @@ function AssignModal({
         });
         onClose();
       }
-    }, "Assign", ok ? ` to ${mode === "all" ? "whole class" : to.length + " learner" + (to.length > 1 ? "s" : "")}` : ""))
+    }, "Assign", ok ? ` to ${mode === "all" ? "whole class" : to.length + " pupil" + (to.length > 1 ? "s" : "")}` : ""))
   }, /*#__PURE__*/React.createElement("p", {
     className: "note"
   }, "Choose from Haaraya's approved library. Content is created by the Haaraya team \u2014 use Content requests to report a gap."), /*#__PURE__*/React.createElement("div", {
@@ -849,7 +850,7 @@ function AssignModal({
   }, "Whole class (", learners.length, ")"), /*#__PURE__*/React.createElement("button", {
     className: mode === "some" ? "on" : "",
     onClick: () => setMode("some")
-  }, "Selected learners")), mode === "some" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }, "Selected pupils")), mode === "some" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost sm",
     onClick: () => setTo(below)
   }, "Below L", cls.expected, " (", below.length, ")"), /*#__PURE__*/React.createElement("button", {
@@ -941,7 +942,7 @@ function TAssignments({
       style: {
         textTransform: "none"
       }
-    }, a.to === "all" ? "Whole class" : a.to.length === 1 && state.learners[a.to[0]] ? state.learners[a.to[0]].name : `${a.to.length} learners`), " \xB7 due ", new Date(a.due).toLocaleDateString("en-GB", {
+    }, a.to === "all" ? "Whole class" : a.to.length === 1 && state.learners[a.to[0]] ? state.learners[a.to[0]].name : `${a.to.length} pupils`), " \xB7 due ", new Date(a.due).toLocaleDateString("en-GB", {
       day: "numeric",
       month: "short"
     }), hlIsOverdue(a.due, c.complete >= c.n) && /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 ", /*#__PURE__*/React.createElement(Overdue, null)), " \xB7 set ", a.created))), /*#__PURE__*/React.createElement("div", {
@@ -967,7 +968,7 @@ function TAssignments({
       className: "tbl-wrap"
     }, /*#__PURE__*/React.createElement("table", {
       className: "tbl"
-    }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Learner"), /*#__PURE__*/React.createElement("th", null, "Status"), a.type === "lesson" && /*#__PURE__*/React.createElement("th", {
+    }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Status"), a.type === "lesson" && /*#__PURE__*/React.createElement("th", {
       className: "num"
     }, "Score"), /*#__PURE__*/React.createElement("th", null, "Last active"))), /*#__PURE__*/React.createElement("tbody", null, tgt.map(l => {
       const s = hlAssignStatus(l, a);
@@ -1012,7 +1013,7 @@ function TReports({
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
-    onClick: () => csvDownload(`${cls.name} report.csv`, [["Learner", "Level", ...TD.TERM_WEEKS.map(w => w + " activities"), "Last score", "Support flags"], ...learners.map(l => {
+    onClick: () => csvDownload(`${cls.name} report.csv`, [["Pupil", "Level", ...TD.TERM_WEEKS.map(w => w + " activities"), "Last score", "Support flags"], ...learners.map(l => {
       const a = hlLastAttempt(hlLessonRec(l));
       return [l.name, "L" + l.level, ...l.weekly, a ? `${a.score}/6` : "", hlFlags(l, cls).join("; ")];
     })])
@@ -1072,7 +1073,7 @@ function TReports({
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Activities completed per week"), /*#__PURE__*/React.createElement("p", null, "Books, lessons and checks \xB7 all learners"))), /*#__PURE__*/React.createElement(LineChart, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Activities completed per week"), /*#__PURE__*/React.createElement("p", null, "Books, lessons and checks \xB7 all pupils"))), /*#__PURE__*/React.createElement(LineChart, {
     labels: TD.TERM_WEEKS,
     series: [{
       name: "Class",
@@ -1123,7 +1124,7 @@ function TReports({
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Weekly participation"), /*#__PURE__*/React.createElement("p", null, "Activities per learner per week")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Weekly participation"), /*#__PURE__*/React.createElement("p", null, "Activities per pupil per week")), /*#__PURE__*/React.createElement("div", {
     className: "legend"
   }, [["None", 0], ["1–2", 1], ["3–5", 4], ["6+", 7]].map(([l, v]) => /*#__PURE__*/React.createElement("span", {
     key: l
@@ -1154,11 +1155,11 @@ function TReports({
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Learners requiring support"), /*#__PURE__*/React.createElement("p", null, "With a suggested next step"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Pupils requiring support"), /*#__PURE__*/React.createElement("p", null, "With a suggested next step"))), /*#__PURE__*/React.createElement("div", {
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Learner"), /*#__PURE__*/React.createElement("th", null, "Level"), /*#__PURE__*/React.createElement("th", null, "Reasons"), /*#__PURE__*/React.createElement("th", null, "Suggested next step"))), /*#__PURE__*/React.createElement("tbody", null, support.map(({
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Level"), /*#__PURE__*/React.createElement("th", null, "Reasons"), /*#__PURE__*/React.createElement("th", null, "Suggested next step"))), /*#__PURE__*/React.createElement("tbody", null, support.map(({
     l,
     f
   }) => /*#__PURE__*/React.createElement("tr", {
@@ -1253,7 +1254,7 @@ function TRequests({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "rq"
-  }, "What do your learners need?"), /*#__PURE__*/React.createElement("textarea", {
+  }, "What do your pupils need?"), /*#__PURE__*/React.createElement("textarea", {
     id: "rq",
     className: "hl-input",
     value: f.text,

@@ -31,7 +31,7 @@ function TeacherApp() {
   const v = state.route.view;
   const ctx = <><div><b>{me.name}</b><span>Greenfield Primary School</span></div>
     <select value={classId} onChange={e => setClassId(e.target.value)} aria-label="Class">{me.classes.map(id => { const c = state.classes.find(c => c.id === id); return <option key={id} value={id}>{c.name}</option>; })}</select></>;
-  const nav = [["overview", "Class overview", "home"], ["roster", "Learners", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
+  const nav = [["overview", "Class overview", "home"], ["roster", "Pupils", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
   const props = { cls, learners, attention, openL: setDrawer, openAssign: setAssign };
   return <AdultShell nav={nav} ctx={ctx}>
     {(v === "overview" || !nav.find(n => n[0] === v)) && <TOverview {...props} />}
@@ -39,7 +39,7 @@ function TeacherApp() {
     {v === "assignments" && <TAssignments {...props} />}
     {v === "teach" && <TTeach {...props} />}
     {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
-    {v === "worksheets" && <TWorksheets {...props} showScores={cls.showScores !== false} />}
+    {v === "worksheets" && <TWorksheetGroups cls={cls} learners={learners} showScores={cls.showScores !== false} />}
     {v === "reports" && <TReports {...props} />}
     {v === "requests" && <TRequests me={me} />}
     {drawer && <LearnerDrawer L={state.learners[drawer]} cls={cls} onClose={() => setDrawer(null)} onAssign={id => { setDrawer(null); setAssign({ to: [id] }); }} />}
@@ -76,7 +76,7 @@ function TOverview({ cls, learners, attention, openL, openAssign }) {
     <div className="kpis">
       <Kpi label="Active this week" value={`${active}/${learners.length}`} note={`${Math.round(active / learners.length * 100)}% participation`} />
       {lc && <Kpi label={`${lessonA.title} complete`} value={`${lc.complete}/${lc.n}`} note={`${lc.in_progress} in progress`} />}
-      {scores.length > 0 && <Kpi label="Avg. check score" value={avg != null ? avg + "%" : "—"} note={`${scores.length} learners assessed`} />}
+      {scores.length > 0 && <Kpi label="Avg. check score" value={avg != null ? avg + "%" : "—"} note={`${scores.length} pupils assessed`} />}
       {cls.mixed ? <Kpi label="Worksheets to review" value={learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length} note="handed in, waiting for you" />
         : <Kpi label="At or above level" value={`${learners.filter(l => l.level >= cls.expected).length}`} note={`of ${learners.length} at L${cls.expected}+`} />}
       <Kpi label="Need attention" value={attention.length} note="See list" dir={attention.length ? "dn" : ""} />
@@ -89,15 +89,15 @@ function TOverview({ cls, learners, attention, openL, openAssign }) {
       </div>
       <div className="card"><div className="card-h"><div><h3>Needs attention</h3><p>Below pass mark, inactive, or behind level</p></div></div>
         <div className="attn">{attention.slice(0, 7).map(l => <button key={l.id} onClick={() => openL(l.id)}><Avatar name={l.name} size="sm" /><div><b>{l.name}</b><div className="fl">{hlFlags(l, cls).map(f => <span key={f} className="flag">{f}</span>)}</div></div><LevelTag l={l.level} /></button>)}
-          {!attention.length && <p style={{ color: "var(--ink-soft)", fontSize: 14 }}>No learners flagged.</p>}
+          {!attention.length && <p style={{ color: "var(--ink-soft)", fontSize: 14 }}>No pupils flagged.</p>}
           {attention.length > 7 && <button onClick={() => go("roster")} style={{ gridTemplateColumns: "1fr", color: "var(--forest-dk)", fontWeight: 800 }}>View all {attention.length}</button>}</div>
       </div>
     </div>
     <div className="grid2" style={{ marginTop: 16 }}>
-      <div className="card"><div className="card-h"><div><h3>Recent activity</h3><p>Updates as learners work</p></div></div>
+      <div className="card"><div className="card-h"><div><h3>Recent activity</h3><p>Updates as pupils work</p></div></div>
         <div className="feed">{events.map((e, i) => <div key={i} className={e.live ? "live" : ""}><span><b>{e.who}</b> {e.text}</span><time>{e.at}</time></div>)}{!events.length && <p style={{ color: "var(--ink-soft)", fontSize: 14 }}>No activity yet.</p>}</div>
       </div>
-      <div className="card"><div className="card-h"><div><h3>Reading levels</h3><p>{cls.mixed ? "Learners per level" : `Learners per level · expected L${cls.expected} highlighted`}</p></div></div>
+      <div className="card"><div className="card-h"><div><h3>Reading levels</h3><p>{cls.mixed ? "Pupils per level" : `Pupils per level · expected L${cls.expected} highlighted`}</p></div></div>
         <Bars data={dist.slice(lo, hi)} labels={TD.LEVELS.slice(lo, hi).map(l => "L" + l.n)} highlight={i => !cls.mixed && lo + i + 1 === cls.expected} />
       </div>
     </div>
@@ -115,17 +115,17 @@ function TRoster({ cls, learners, openL, openAssign }) {
   const levels = [...new Set(learners.map(l => l.level))].sort((a, b) => a - b);
   const hasLesson = learners.some(l => l.lessons[TD.LESSON_ID]);
   return <>
-    <div className="ph-h"><div><h1>Learners</h1><p>{cls.name} · click a learner for their full record</p></div>
-      <div className="acts"><button className="hl-btn ghost" onClick={() => csvDownload(`${cls.name} roster.csv`, [["Learner", "Level", "Level %", "Steps in Order", "Last score", "Books finished", "Last active", "Flags"], ...rows.map(r => [r.l.name, "L" + r.l.level, r.l.levelPct, r.lc.st || "", r.lc.a ? `${r.lc.a.score}/6` : "", r.l.booksDone.length, dayLabel(r.l.lastActive), r.flags.join("; ")])])}><Icon n="dl" s={16} />Export CSV</button></div></div>
+    <div className="ph-h"><div><h1>Pupils</h1><p>{cls.name} · click a learner for their full record</p></div>
+      <div className="acts"><button className="hl-btn ghost" onClick={() => csvDownload(`${cls.name} roster.csv`, [["Pupil", "Level", "Level %", "Steps in Order", "Last score", "Books finished", "Last active", "Flags"], ...rows.map(r => [r.l.name, "L" + r.l.level, r.l.levelPct, r.lc.st || "", r.lc.a ? `${r.lc.a.score}/6` : "", r.l.booksDone.length, dayLabel(r.l.lastActive), r.flags.join("; ")])])}><Icon n="dl" s={16} />Export CSV</button></div></div>
     <div className="card">
       <div className="filters">
-        <input className="hl-input s" placeholder="Search learners" value={q} onChange={e => setQ(e.target.value)} />
+        <input className="hl-input s" placeholder="Search pupils" value={q} onChange={e => setQ(e.target.value)} />
         <select className="hl-select" value={lvl} onChange={e => setLvl(e.target.value)}><option value="all">All levels</option>{levels.map(l => <option key={l} value={l}>L{l}</option>)}</select>
         {hasLesson && <select className="hl-select" value={st} onChange={e => setSt(e.target.value)}><option value="all">Steps in Order: any</option><option value="complete">Complete</option><option value="in_progress">In progress</option><option value="not_started">Not started</option><option value="fail">Below pass</option></select>}
         <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14, fontWeight: 700 }}><input type="checkbox" checked={flagOnly} onChange={e => setFlagOnly(e.target.checked)} />Needs attention only</label>
         <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--ink-soft)", fontWeight: 700 }}>{rows.length} of {learners.length}</span>
       </div>
-      <div className="tbl-wrap"><table className="tbl"><thead><tr><Th k="name">Learner</Th><Th k="level">Level</Th>{hasLesson && <Th k="status">Steps in Order</Th>}<Th k="score" num>Last score</Th><Th k="books" num>Books</Th><Th k="active">Last active</Th><th>Flags</th><th title="Lets this pupil choose books and worksheets at their own level and below">Work ahead</th><th></th></tr></thead>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><Th k="name">Pupil</Th><Th k="level">Level</Th>{hasLesson && <Th k="status">Steps in Order</Th>}<Th k="score" num>Last score</Th><Th k="books" num>Books</Th><Th k="active">Last active</Th><th>Flags</th><th title="Lets this pupil choose books and worksheets at their own level and below">Work ahead</th><th></th></tr></thead>
         <tbody>{rows.map(({ l, lc, flags }) => <tr key={l.id} className={"click" + (l.lastActive === 0 && state_isLive(l) ? " live" : "")} onClick={() => openL(l.id)}>
           <td><span className="who"><Avatar name={l.name} size="sm" />{l.name}</span></td>
           <td><div className="mini-bar"><LevelTag l={l.level} /><Bar v={l.levelPct} /><span>{l.levelPct}%</span></div></td>
@@ -137,7 +137,7 @@ function TRoster({ cls, learners, openL, openAssign }) {
           <td onClick={e => e.stopPropagation()}><WorkAheadSwitch L={l} /></td>
           <td><button className="hl-btn quiet sm" onClick={e => { e.stopPropagation(); openAssign({ to: [l.id] }); }}>Assign</button></td>
         </tr>)}</tbody></table></div>
-      {!rows.length && <div className="empty" style={{ marginTop: 12 }}>No learners match these filters.</div>}
+      {!rows.length && <div className="empty" style={{ marginTop: 12 }}>No pupils match these filters.</div>}
     </div>
   </>;
 }
@@ -184,7 +184,7 @@ function AssignModal({ cls, learners, preset, onClose }) {
   const item = items.find(i => i.id === sel);
   const ok = item && (mode === "all" || to.length);
   const below = learners.filter(l => l.level < cls.expected).map(l => l.id);
-  return <Modal title={`Assign to ${cls.name}`} onClose={onClose} wide foot={<><button className="hl-btn ghost" onClick={onClose}>Cancel</button><button className="hl-btn" disabled={!ok} onClick={() => { addAssignment({ classId: cls.id, type, ref: item.id, title: item.title, due, to: mode === "all" ? "all" : to }); onClose(); }}>Assign{ok ? ` to ${mode === "all" ? "whole class" : to.length + " learner" + (to.length > 1 ? "s" : "")}` : ""}</button></>}>
+  return <Modal title={`Assign to ${cls.name}`} onClose={onClose} wide foot={<><button className="hl-btn ghost" onClick={onClose}>Cancel</button><button className="hl-btn" disabled={!ok} onClick={() => { addAssignment({ classId: cls.id, type, ref: item.id, title: item.title, due, to: mode === "all" ? "all" : to }); onClose(); }}>Assign{ok ? ` to ${mode === "all" ? "whole class" : to.length + " pupil" + (to.length > 1 ? "s" : "")}` : ""}</button></>}>
     <p className="note">Choose from Haaraya's approved library. Content is created by the Haaraya team — use Content requests to report a gap.</p>
     <div className="filters" style={{ margin: 0 }}>
       <div className="seg">{[["book", "Books"], ["worksheet", "Worksheets"], ["lesson", "Lessons"], ["journey", "Journeys"]].map(([k, l]) => <button key={k} className={type === k ? "on" : ""} onClick={() => { setType(k); setSel(null); }}>{l}</button>)}</div>
@@ -198,7 +198,7 @@ function AssignModal({ cls, learners, preset, onClose }) {
       {sel === i.id ? <Icon n="check" /> : <span></span>}</button>)}
       {!items.length && <div className="empty" style={{ border: 0 }}>No approved {type}s match.</div>}</div>
     <div className="field"><span>Assign to</span>
-      <div className="filters" style={{ margin: 0 }}><div className="seg"><button className={mode === "all" ? "on" : ""} onClick={() => setMode("all")}>Whole class ({learners.length})</button><button className={mode === "some" ? "on" : ""} onClick={() => setMode("some")}>Selected learners</button></div>
+      <div className="filters" style={{ margin: 0 }}><div className="seg"><button className={mode === "all" ? "on" : ""} onClick={() => setMode("all")}>Whole class ({learners.length})</button><button className={mode === "some" ? "on" : ""} onClick={() => setMode("some")}>Selected pupils</button></div>
         {mode === "some" && <><button className="hl-btn ghost sm" onClick={() => setTo(below)}>Below L{cls.expected} ({below.length})</button><button className="hl-btn quiet sm" onClick={() => setTo([])}>Clear</button></>}</div>
       {mode === "some" && <div className="checkgrid">{learners.map(l => <label key={l.id}><input type="checkbox" checked={to.includes(l.id)} onChange={e => setTo(e.target.checked ? [...to, l.id] : to.filter(x => x !== l.id))} />{l.name} <span style={{ color: "var(--ink-soft)" }}>L{l.level}</span></label>)}</div>}
     </div>
@@ -215,9 +215,9 @@ function TAssignments({ cls, learners, openAssign }) {
     <div className="stack">{asg.map(a => { const c = assignCounts(state, learners, a); const tgt = learners.filter(l => a.to === "all" || a.to.includes(l.id));
       return <div className="card" key={a.id}>
         <div className="card-h"><div style={{ display: "flex", gap: 12, alignItems: "center" }}>{a.type === "book" || a.type === "worksheet" ? <div style={{ width: 40 }}><Cover book={hlBook(a.ref)} /></div> : <span className="hl-av" style={{ background: "var(--forest-dk)" }}><Icon n={a.type === "lesson" ? "star" : "path"} s={16} /></span>}
-          <div><h3>{a.title}</h3><p style={{ textTransform: "capitalize" }}>{a.type} · <span style={{ textTransform: "none" }}>{a.to === "all" ? "Whole class" : a.to.length === 1 && state.learners[a.to[0]] ? state.learners[a.to[0]].name : `${a.to.length} learners`}</span> · due {new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}{hlIsOverdue(a.due, c.complete >= c.n) && <> · <Overdue /></>} · set {a.created}</p></div></div>
+          <div><h3>{a.title}</h3><p style={{ textTransform: "capitalize" }}>{a.type} · <span style={{ textTransform: "none" }}>{a.to === "all" ? "Whole class" : a.to.length === 1 && state.learners[a.to[0]] ? state.learners[a.to[0]].name : `${a.to.length} pupils`}</span> · due {new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}{hlIsOverdue(a.due, c.complete >= c.n) && <> · <Overdue /></>} · set {a.created}</p></div></div>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}><StackBar c={c} /><b style={{ fontSize: 14, whiteSpace: "nowrap" }}>{c.complete}/{c.n} done</b><button className="hl-btn ghost sm" onClick={() => setOpen(open === a.id ? null : a.id)}>{open === a.id ? "Hide" : "Details"}</button><button className="hl-btn quiet sm" onClick={() => removeAssignment(a.id)}>Remove</button></div></div>
-        {open === a.id && <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Learner</th><th>Status</th>{a.type === "lesson" && <th className="num">Score</th>}<th>Last active</th></tr></thead><tbody>{tgt.map(l => { const s = hlAssignStatus(l, a); const at = a.type === "lesson" && hlLastAttempt(hlLessonRec(l, a.ref));
+        {open === a.id && <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Pupil</th><th>Status</th>{a.type === "lesson" && <th className="num">Score</th>}<th>Last active</th></tr></thead><tbody>{tgt.map(l => { const s = hlAssignStatus(l, a); const at = a.type === "lesson" && hlLastAttempt(hlLessonRec(l, a.ref));
           return <tr key={l.id}><td><span className="who"><Avatar name={l.name} size="sm" />{l.name}</span></td><td><Status s={at && !at.pass ? "fail" : s} /></td>{a.type === "lesson" && <td className="num">{at ? `${at.score}/6` : "—"}</td>}<td>{dayLabel(l.lastActive)}</td></tr>; })}</tbody></table></div>}
       </div>; })}
       {!asg.length && <div className="empty">Nothing assigned to this class yet.</div>}</div>
@@ -233,19 +233,19 @@ function TReports({ cls, learners, openL }) {
   const heat = v => v === 0 ? "#EEEAE2" : v < 3 ? "#CFE7CF" : v < 6 ? "#7FC17F" : "#1A6E1A";
   return <>
     <div className="ph-h"><div><h1>Reports</h1><p>{cls.name} · Term 1</p></div>
-      <div className="acts"><button className="hl-btn ghost" onClick={() => csvDownload(`${cls.name} report.csv`, [["Learner", "Level", ...TD.TERM_WEEKS.map(w => w + " activities"), "Last score", "Support flags"], ...learners.map(l => { const a = hlLastAttempt(hlLessonRec(l)); return [l.name, "L" + l.level, ...l.weekly, a ? `${a.score}/6` : "", hlFlags(l, cls).join("; ")]; })])}><Icon n="dl" s={16} />Download CSV</button></div></div>
+      <div className="acts"><button className="hl-btn ghost" onClick={() => csvDownload(`${cls.name} report.csv`, [["Pupil", "Level", ...TD.TERM_WEEKS.map(w => w + " activities"), "Last score", "Support flags"], ...learners.map(l => { const a = hlLastAttempt(hlLessonRec(l)); return [l.name, "L" + l.level, ...l.weekly, a ? `${a.score}/6` : "", hlFlags(l, cls).join("; ")]; })])}><Icon n="dl" s={16} />Download CSV</button></div></div>
     <div className="pill-tabs">{[["levels", "Reading levels"], ["completion", "Completion over time"], ["assessment", "Assessment"], ["participation", "Participation"], ["support", `Support (${support.length})`]].map(([k, l]) => <button key={k} className={"chip" + (view === k ? " on" : "")} onClick={() => setView(k)}>{l}</button>)}</div>
     {view === "levels" && cls.mixed && <div className="card"><div className="card-h"><div><h3>Reading progress by level</h3><p>{cls.name}: one pupil at each level</p></div></div><Bars data={dist} labels={TD.LEVELS.slice(0, 12).map(l => "L" + l.n)} highlight={() => false} h={200} /></div>}
     {view === "levels" && !cls.mixed && <div className="grid2"><div className="card"><div className="card-h"><div><h3>Reading progress by level</h3><p>Expected for {cls.name}: L{cls.expected}</p></div></div><Bars data={dist} labels={TD.LEVELS.slice(0, 12).map(l => "L" + l.n)} highlight={i => i + 1 === cls.expected} h={200} /></div>
       <div className="card"><div className="card-h"><h3>Against expectation</h3></div><div className="hbars">{[["Above", learners.filter(l => l.level > cls.expected).length, "var(--forest-dk)"], ["At level", learners.filter(l => l.level === cls.expected).length, "var(--forest)"], ["1 below", learners.filter(l => l.level === cls.expected - 1).length, "var(--yellow-dk)"], ["2+ below", learners.filter(l => l.level < cls.expected - 1).length, "var(--warn)"]].map(([n, v, c]) => <div className="r" key={n}><span>{n}</span><div className="tr"><i style={{ width: v / learners.length * 100 + "%", background: c }}></i></div><span className="v">{v}</span></div>)}</div>
         <p className="note" style={{ marginTop: 16 }}>{learners.filter(l => l.level < cls.expected - 1).length} learners are two or more levels behind. Consider assigning Soundables decodables at their level.</p></div></div>}
-    {view === "completion" && <div className="card"><div className="card-h"><div><h3>Activities completed per week</h3><p>Books, lessons and checks · all learners</p></div></div><LineChart labels={TD.TERM_WEEKS} series={[{ name: "Class", color: "#1A6E1A", data: weekly }]} h={220} /></div>}
+    {view === "completion" && <div className="card"><div className="card-h"><div><h3>Activities completed per week</h3><p>Books, lessons and checks · all pupils</p></div></div><LineChart labels={TD.TERM_WEEKS} series={[{ name: "Class", color: "#1A6E1A", data: weekly }]} h={220} /></div>}
     {view === "assessment" && <div className="grid2"><div className="card"><div className="card-h"><div><h3>Steps in Order · latest score</h3><p>Pass mark 4/6 (highlighted below pass)</p></div></div><Bars data={scoreDist} labels={["0", "1", "2", "3", "4", "5", "6"]} highlight={i => i < 4} h={200} /></div>
       <div className="card"><div className="card-h"><h3>Question-level difficulty</h3></div><div className="hbars">{TD.LESSON.quiz.map((q, i) => { const pct = [92, 81, 88, 63, 77, 70][i]; return <div className="r" key={i} style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) 44px" }}><span style={{ fontWeight: 600 }}>Q{i + 1}. {q.q}</span><div className="tr"><i style={{ width: pct + "%", background: pct < 70 ? "var(--yellow-dk)" : "var(--forest)" }}></i></div><span className="v">{pct}%</span></div>; })}</div></div></div>}
-    {view === "participation" && <div className="card"><div className="card-h"><div><h3>Weekly participation</h3><p>Activities per learner per week</p></div><div className="legend">{[["None", 0], ["1–2", 1], ["3–5", 4], ["6+", 7]].map(([l, v]) => <span key={l}><i style={{ background: heat(v) }}></i>{l}</span>)}</div></div>
+    {view === "participation" && <div className="card"><div className="card-h"><div><h3>Weekly participation</h3><p>Activities per pupil per week</p></div><div className="legend">{[["None", 0], ["1–2", 1], ["3–5", 4], ["6+", 7]].map(([l, v]) => <span key={l}><i style={{ background: heat(v) }}></i>{l}</span>)}</div></div>
       <div className="heat"><div className="hr"><span></span>{TD.TERM_WEEKS.map(w => <span key={w} style={{ textAlign: "center", color: "var(--ink-soft)" }}>{w}</span>)}</div>
         {learners.map(l => <div className="hr" key={l.id}><span>{l.name}</span>{l.weekly.map((v, i) => <i key={i} title={`${v} activities`} style={{ background: heat(v) }}></i>)}</div>)}</div></div>}
-    {view === "support" && <div className="card"><div className="card-h"><div><h3>Learners requiring support</h3><p>With a suggested next step</p></div></div><div className="tbl-wrap"><table className="tbl"><thead><tr><th>Learner</th><th>Level</th><th>Reasons</th><th>Suggested next step</th></tr></thead><tbody>{support.map(({ l, f }) => <tr key={l.id} className="click" onClick={() => openL(l.id)}><td><span className="who"><Avatar name={l.name} size="sm" />{l.name}</span></td><td><LevelTag l={l.level} /></td><td><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{f.map(x => <span key={x} className="flag">{x}</span>)}</div></td><td style={{ fontSize: 13 }}>{f[0].startsWith("Below pass") ? "Re-read the text together, then retake the check" : f[0].startsWith("Inactive") ? "Check in with family; assign a short book" : f[0].startsWith("Below expected") ? `Assign L${l.level} Soundables decodables` : "Help them sign in"}</td></tr>)}</tbody></table></div></div>}
+    {view === "support" && <div className="card"><div className="card-h"><div><h3>Pupils requiring support</h3><p>With a suggested next step</p></div></div><div className="tbl-wrap"><table className="tbl"><thead><tr><th>Pupil</th><th>Level</th><th>Reasons</th><th>Suggested next step</th></tr></thead><tbody>{support.map(({ l, f }) => <tr key={l.id} className="click" onClick={() => openL(l.id)}><td><span className="who"><Avatar name={l.name} size="sm" />{l.name}</span></td><td><LevelTag l={l.level} /></td><td><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{f.map(x => <span key={x} className="flag">{x}</span>)}</div></td><td style={{ fontSize: 13 }}>{f[0].startsWith("Below pass") ? "Re-read the text together, then retake the check" : f[0].startsWith("Inactive") ? "Check in with family; assign a short book" : f[0].startsWith("Below expected") ? `Assign L${l.level} Soundables decodables` : "Help them sign in"}</td></tr>)}</tbody></table></div></div>}
   </>;
 }
 
@@ -260,7 +260,7 @@ function TRequests({ me }) {
           <div className="field"><span>Type</span><div className="seg">{["New content", "Gap in a level", "Error in content"].map(k => <button key={k} className={f.kind === k ? "on" : ""} onClick={() => setF({ ...f, kind: k })}>{k}</button>)}</div></div>
           <div style={{ display: "flex", gap: 12 }}><div className="field"><label>Level</label><select className="hl-select" value={f.level} onChange={e => setF({ ...f, level: e.target.value })}>{TD.LEVELS.map(l => <option key={l.n} value={l.n}>L{l.n}</option>)}</select></div>
             <div className="field"><label>Strand</label><select className="hl-select" value={f.strand} onChange={e => setF({ ...f, strand: e.target.value })}>{TD.STRANDS.map(s => <option key={s.id}>{s.id}</option>)}<option>Not sure</option></select></div></div>
-          <div className="field"><label htmlFor="rq">What do your learners need?</label><textarea id="rq" className="hl-input" value={f.text} onChange={e => setF({ ...f, text: e.target.value })} placeholder="e.g. More decodable texts with 'sh' and 'ch' at Level 3"></textarea></div>
+          <div className="field"><label htmlFor="rq">What do your pupils need?</label><textarea id="rq" className="hl-input" value={f.text} onChange={e => setF({ ...f, text: e.target.value })} placeholder="e.g. More decodable texts with 'sh' and 'ch' at Level 3"></textarea></div>
           <div><button className="hl-btn" disabled={!f.text.trim()} onClick={() => { addRequest({ ...f, level: +f.level, by: me.name }); setF({ ...f, text: "" }); }}><Icon n="send" s={16} />Send to Haaraya</button></div>
         </div></div>
       <div className="card"><div className="card-h"><h3>Your requests</h3></div>

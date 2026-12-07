@@ -94,7 +94,7 @@ function LiveStaff({ openPupil }) {
     {v === "teach" && <TTeach cls={cls} />}
     {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
     {v === "benchmarks" && <LiveBenchmarks key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
-    {v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && <TWorksheets key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
+    {v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && <TWorksheetGroups key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
     {v === "reports" && <LiveReports key={cls.id} cls={cls} school={school} learners={learners} />}
     {v === "pupils" && <LivePupils cls={cls} learners={learners} openPupil={openPupil} openRecords={setDrawer} />}
     {drawer && state.learners[drawer] && <Drawer onClose={() => setDrawer(null)}><div className="live-drawer">
@@ -137,10 +137,12 @@ function spagBest(L, week) {
   return { n: g.length, best };
 }
 function SpagLine({ L, cls }) {
-  if (!cls.spagWeek) return <span className="lib-none">No week set</span>;
-  const b = spagBest(L, cls.spagWeek);
-  if (!b) return <span className="lib-none">Not practised yet</span>;
-  return <span className="lib-line"><b>{b.n} game{b.n === 1 ? "" : "s"}</b>{cls.showScores && <span>Best {b.best.score} of {b.best.total}</span>}</span>;
+  const wk = L.spagOwn || cls.spagWeek;
+  const own = L.spagOwn ? <span className="wg-own">Own list · {window.wgSpagLabel ? wgSpagLabel(L.spagOwn) : L.spagOwn}</span> : null;
+  if (!wk) return <span className="lib-none">No week set</span>;
+  const b = spagBest(L, wk);
+  if (!b) return <span className="lib-line">{own}<span className="lib-none">Not practised yet</span></span>;
+  return <span className="lib-line">{own}<b>{b.n} game{b.n === 1 ? "" : "s"}</b>{cls.showScores && <span>Best {b.best.score} of {b.best.total}</span>}</span>;
 }
 const SPAG_GAMES = { lscwc: "Look, say, cover, write", listen: "Listen and spell", gap: "Fill the gap", choose: "Choose the spelling", dict: "Sentence dictation" };
 /* Every SPaG week the pupil has practised, newest first. */
@@ -404,7 +406,7 @@ function LivePupil({ L, onExit }) {
       <button className="hl-btn ghost sm" onClick={() => { go("worksheets"); onExit(); }}><Icon n="back" s={16} />Finish</button>
     </header>
     <main className="kid">
-      {v === "spagp" && cls && cls.spagWeek ? <SpagPractice id={cls.spagWeek} childId={L.id} onExit={() => go("worksheets")} onSaved={rec => addSpag(L.id, rec)} />
+      {v === "spagp" && cls && (L.spagOwn || cls.spagWeek) ? <SpagPractice id={L.spagOwn || cls.spagWeek} childId={L.id} onExit={() => go("worksheets")} onSaved={rec => addSpag(L.id, rec)} />
         : inWs ? <WorksheetPlayer key={r.code} L={L} code={r.code} />
         : v === "library" && lib ? <LiveLibrary L={L} from={r.from} />
         : <LiveShelf L={L} />}
@@ -471,12 +473,22 @@ function LiveReader({ code, title, close, toWorksheet, back }) {
 function LiveShelf({ L }) {
   const { go, state } = useHL();
   const cls = state.classes.find(c => c.id === L.classId);
-  const sw = cls && cls.spagWeek && window.spWeek ? spWeek(cls.spagWeek) : null;
+  const wkId = L.spagOwn || (cls && cls.spagWeek);
+  const sw = wkId && window.spWeek ? spWeek(wkId) : null;
   const label = { not_started: "", in_progress: "Not finished yet", handed_in: "Handed in", reviewed: "Your teacher has looked at it" };
+  const set = hlAssignedFor(state, L).filter(a => (a.type === "book" || a.type === "worksheet") && HLWS.get(a.ref));
+  const setCodes = [...new Set(set.map(a => a.ref))];
+  const due = c => { const a = set.find(x => x.ref === c && x.due); return a ? " · by " + new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""; };
+  const card = (w, from) => { const r = hlWsRec(L, w.code);
+      return <button key={w.code} className="live-book" onClick={() => go("worksheet", { code: w.code })}>
+        <Cover book={hlBook(w.code)} done={r.status === "reviewed" || r.status === "handed_in"} />
+        <b>{w.title}</b><span>Level {w.level}{label[r.status] ? " · " + label[r.status] : from ? due(w.code) : ""}</span>
+      </button>; };
   return <>
-    <div className="kid-h"><h1>Hello, {L.name.split(" ")[0]}!</h1><p>Pick a worksheet{sw ? ", or practise this week's spelling" : ""}.</p></div>
-    {sw && <button className="sp-kid card" onClick={() => go("spagp")}><img src="assets/logo-spag.png" alt="SPaG" /><span><b>This week's spelling</b><span>{sw.words.slice(0, 6).join(", ")}{sw.words.length > 6 ? "…" : ""}</span></span><Icon n="next" s={20} /></button>}
-    <div className="live-shelf">{HLWS.list().map(w => { const r = hlWsRec(L, w.code);
+    <div className="kid-h"><h1>Hello, {L.name.split(" ")[0]}!</h1><p>Pick a worksheet{sw ? ", or practise " + (L.spagOwn ? "your own spelling" : "this week's spelling") : ""}.</p></div>
+    {sw && <button className="sp-kid card" onClick={() => go("spagp")}><img src="assets/logo-spag.png" alt="SPaG" /><span><b>{L.spagOwn ? "Your spelling" : "This week's spelling"}</b><span>{sw.words.slice(0, 6).join(", ")}{sw.words.length > 6 ? "…" : ""}</span></span><Icon n="next" s={20} /></button>}
+    {setCodes.length > 0 && <><h2 className="kid-sub">From your teacher</h2><div className="live-shelf">{setCodes.map(c => card(HLWS.get(c), true))}</div><h2 className="kid-sub">More worksheets</h2></>}
+    <div className="live-shelf">{HLWS.list().filter(w => !setCodes.includes(w.code)).map(w => { const r = hlWsRec(L, w.code);
       return <button key={w.code} className="live-book" onClick={() => go("worksheet", { code: w.code })}>
         <Cover book={hlBook(w.code)} done={r.status === "reviewed" || r.status === "handed_in"} />
         <b>{w.title}</b><span>Level {w.level}{label[r.status] ? " · " + label[r.status] : ""}</span>

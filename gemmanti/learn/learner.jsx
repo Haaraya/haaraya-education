@@ -15,7 +15,7 @@ function hlMayRead(state, L, b) {
 }
 function hlMayWorksheet(state, L, code) {
   const b = hlBook(code); if (!b || !HLWS.get(code)) return false;
-  return hlAssignedFor(state, L).some(a => a.type === "worksheet" && a.ref === code) || !!(L.worksheets || {})[code] || (!!L.workAhead && b.l <= L.level);
+  return hlAssignedFor(state, L).some(a => (a.type === "worksheet" || a.type === "book") && a.ref === code) || !!(L.worksheets || {})[code] || (!!L.workAhead && b.l <= L.level);
 }
 function hlHasJourney(state, L) { return hlAssignedFor(state, L).some(a => a.type === "lesson") || Object.keys(L.lessons || {}).length > 0; }
 function journeyFor(L) {
@@ -366,7 +366,7 @@ const GDG_CARDS = {
     ["A class at every level", "Twelve pupils, Levels 1 to 12. Each has a book, a worksheet and a lesson.", "overview", "Class overview"],
     ["Mark handed-in work", "Chidi (Level 5) and Fatima (Level 6) have handed in. Mark written answers Right, Partly or Not yet.", "worksheets", "Open Worksheets"],
     ["Teach a lesson", "Step-by-step guides for each book, with Show to class for a projector or TV. Download the Student Worksheet, the Teacher’s Lesson Guide, the Lesson Materials, the Home Link Sheet and the spelling and grammar sheets as PDFs, on A4 or US Letter paper.", "teach", "Open Teach"],
-    ["Work ahead", "Choose, pupil by pupil, whether they may read beyond their assigned work.", "roster", "Open Learners"],
+    ["Work ahead", "Choose, pupil by pupil, whether they may read beyond their assigned work.", "roster", "Open Pupils"],
     ["Reports", "Scores and progress for the class, ready to download.", "reports", "Open Reports"],
   ],
   learner: [

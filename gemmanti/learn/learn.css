@@ -1074,3 +1074,43 @@ a.hl-brand{text-decoration:none;color:inherit}
 .sp-kid img{width:110px;height:auto}
 .sp-kid b{display:block;font-size:20px}.sp-kid span span{display:block;color:var(--ink-mid);font:16px Andika,var(--ui)}
 .rep-spag{margin-top:16px}.rep-spag h3{font-size:15px;margin:0 0 6px}
+
+/* ---------- Worksheets by reading group (wsgroups.jsx) ---------- */
+.wg-list{display:grid;gap:16px}
+.wg{padding:0}
+.wg .tbl-wrap{border-radius:0 0 14px 14px}
+.wg-h{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line,#e6e1d6);flex-wrap:wrap}
+.wg-cov{width:56px;flex:none}
+.wg-t{flex:1;min-width:200px}
+.wg-t h3{margin:2px 0 2px}
+.wg-t p{margin:0;color:var(--ink-soft);font-size:14px}
+.wg-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wg-tbl td,.wg-tbl th{vertical-align:middle}
+.wg-row-acts{white-space:nowrap}
+.wg-row-acts .hl-btn+.hl-btn{margin-left:6px}
+.wg-menu{position:relative}
+.wg-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--line,#e6e1d6);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:10px;display:grid;gap:6px;min-width:300px}
+.wg-pop .hl-btn,.wg-pop .md-wrap{justify-content:flex-start;width:100%}
+.wg-pop .md-wrap .hl-btn{width:100%;justify-content:flex-start}
+.wg-note{margin:2px 4px;font-size:13px;color:var(--ink-soft)}
+.wg-own{display:inline-block;background:#fff4d6;color:#6b4a00;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.wg-none .wg-h{border-bottom:0}
+.wg-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+.wg-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line,#e6e1d6);background:#fff;border-radius:999px;padding:4px 12px 4px 4px;font:inherit;font-weight:700;cursor:pointer}
+.wg-chip:hover{border-color:var(--forest,#1f6b2e)}
+.wg-spag{display:flex;gap:14px;align-items:center;padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
+.wg-spag img{height:40px;width:auto}
+.wg-spag-t{flex:1;min-width:220px;display:grid}
+.wg-spag-t span{color:var(--ink-soft);font-size:14px}
+.wg-sub{font-size:13px;color:var(--ink-soft);font-weight:600;margin-top:2px}
+.wg-check{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px}
+.kid-sub{font-size:20px;margin:18px 0 10px}
+.wg-ownlist{display:grid;border:1px solid var(--line,#e6e1d6);border-radius:12px;max-height:46vh;overflow:auto}
+.wg-ownrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line,#e6e1d6)}
+.wg-ownrow:last-child{border-bottom:0}
+.wg-ownrow label{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}
+.wg-ownrow label{text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink,#1b2a1f)}
+#own-week{width:100%;max-width:100%;min-width:0}
+.modal .field{min-width:0}
+.modal-b{min-width:0}.modal-b>*{min-width:0;max-width:100%}
+.wg .tbl-wrap{margin:0;max-width:100%;overflow-x:auto}.wg .tbl{width:100%}

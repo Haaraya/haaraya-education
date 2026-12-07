@@ -300,7 +300,7 @@ function SOverview() {
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Greenfield Primary School"), /*#__PURE__*/React.createElement("p", null, "Term 1 \xB7 week 10 \xB7 Lagos"))), /*#__PURE__*/React.createElement("div", {
     className: "kpis"
   }, /*#__PURE__*/React.createElement(Kpi, {
-    label: "Enrolled learners",
+    label: "Enrolled pupils",
     value: all.length,
     note: `${state.classes.length} classes`
   }), /*#__PURE__*/React.createElement(Kpi, {
@@ -310,14 +310,14 @@ function SOverview() {
   }), /*#__PURE__*/React.createElement(Kpi, {
     label: "Active this week",
     value: Math.round(active / all.length * 100) + "%",
-    note: `${active} learners`,
+    note: `${active} pupils`,
     dir: "up"
   }), /*#__PURE__*/React.createElement(Kpi, {
     label: "At or above level",
     value: Math.round(stats.reduce((s, x) => s + x.at * x.n, 0) / all.length) + "%",
     note: "vs. expected for grade"
   }), /*#__PURE__*/React.createElement(Kpi, {
-    label: "Books per learner",
+    label: "Books per pupil",
     value: (all.reduce((s, l) => s + l.booksDone.length, 0) / all.length).toFixed(1),
     note: "finished this term"
   })), /*#__PURE__*/React.createElement("div", {
@@ -326,7 +326,7 @@ function SOverview() {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Reading-level distribution"), /*#__PURE__*/React.createElement("p", null, "All learners, L1\u2013L12"))), /*#__PURE__*/React.createElement(Bars, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Reading-level distribution"), /*#__PURE__*/React.createElement("p", null, "All pupils, L1\u2013L12"))), /*#__PURE__*/React.createElement(Bars, {
     data: dist,
     labels: AD.LEVELS.slice(0, 12).map(l => "L" + l.n),
     h: 190
@@ -384,7 +384,7 @@ function SOverview() {
       fontWeight: 700,
       marginTop: 8
     }
-  }, "Number on the right = learners below expected level"))), /*#__PURE__*/React.createElement("div", {
+  }, "Number on the right = pupils below expected level"))), /*#__PURE__*/React.createElement("div", {
     className: "grid2",
     style: {
       marginTop: 16
@@ -393,7 +393,7 @@ function SOverview() {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Completion trend"), /*#__PURE__*/React.createElement("p", null, "Average activities per learner per week"))), /*#__PURE__*/React.createElement(LineChart, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Completion trend"), /*#__PURE__*/React.createElement("p", null, "Average activities per pupil per week"))), /*#__PURE__*/React.createElement(LineChart, {
     labels: AD.TERM_WEEKS,
     series: [{
       name: "Activities",
@@ -434,7 +434,7 @@ function SOverview() {
     })
   }, "Class"), /*#__PURE__*/React.createElement("th", null, "Teacher"), /*#__PURE__*/React.createElement(Th, {
     k: "n"
-  }, "Learners"), /*#__PURE__*/React.createElement(Th, {
+  }, "Pupils"), /*#__PURE__*/React.createElement(Th, {
     k: "at"
   }, "At/above level"), /*#__PURE__*/React.createElement(Th, {
     k: "active"
@@ -442,7 +442,7 @@ function SOverview() {
     k: "score"
   }, "Avg score"), /*#__PURE__*/React.createElement(Th, {
     k: "books"
-  }, "Books/learner"))), /*#__PURE__*/React.createElement("tbody", null, rows.map(s => /*#__PURE__*/React.createElement("tr", {
+  }, "Books/pupil"))), /*#__PURE__*/React.createElement("tbody", null, rows.map(s => /*#__PURE__*/React.createElement("tr", {
     key: s.c.id
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, s.c.name), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -517,7 +517,7 @@ function SClasses() {
     className: "tbl"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Class"), /*#__PURE__*/React.createElement("th", null, "Expected level"), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Learners"), /*#__PURE__*/React.createElement("th", null, "Teacher"))), /*#__PURE__*/React.createElement("tbody", null, state.classes.map(c => /*#__PURE__*/React.createElement("tr", {
+  }, "Pupils"), /*#__PURE__*/React.createElement("th", null, "Teacher"))), /*#__PURE__*/React.createElement("tbody", null, state.classes.map(c => /*#__PURE__*/React.createElement("tr", {
     key: c.id
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, c.name)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(LevelTag, {
     l: c.expected
@@ -675,7 +675,7 @@ function SLearners() {
     }
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("h3", null, "Enrol a learner")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("h3", null, "Enrol a pupil")), /*#__PURE__*/React.createElement("div", {
     className: "filters",
     style: {
       margin: 0
@@ -685,7 +685,7 @@ function SLearners() {
     style: {
       minWidth: 240
     },
-    placeholder: "Learner's full name",
+    placeholder: "Pupil's full name",
     value: name,
     onChange: e => setName(e.target.value)
   }), /*#__PURE__*/React.createElement("select", {
@@ -714,7 +714,7 @@ function SLearners() {
     className: "filters"
   }, /*#__PURE__*/React.createElement("input", {
     className: "hl-input s",
-    placeholder: "Search learners",
+    placeholder: "Search pupils",
     value: q,
     onChange: e => setQ(e.target.value)
   }), /*#__PURE__*/React.createElement("select", {
@@ -741,7 +741,7 @@ function SLearners() {
     }
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Learner"), /*#__PURE__*/React.createElement("th", null, "Class"), /*#__PURE__*/React.createElement("th", null, "Level"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Class"), /*#__PURE__*/React.createElement("th", null, "Level"), /*#__PURE__*/React.createElement("th", {
     className: "num"
   }, "Books"), /*#__PURE__*/React.createElement("th", null, "Last active"))), /*#__PURE__*/React.createElement("tbody", null, ls.map(l => /*#__PURE__*/React.createElement("tr", {
     key: l.id,
@@ -769,7 +769,7 @@ function SReports() {
   const classes = state.classes.filter(c => cid === "all" || c.id === cid);
   let head, body;
   if (type === "summary") {
-    head = ["Class", "Teacher", "Learners", "At/above level %", "Active %", "Avg score %", "Books/learner"];
+    head = ["Class", "Teacher", "Pupils", "At/above level %", "Active %", "Avg score %", "Books/pupil"];
     body = classes.map(c => {
       const s = classStats(state, c);
       return [c.name, s.teacher?.name || "Unassigned", s.n, s.at, s.active, s.score ?? "", s.books];
@@ -777,13 +777,13 @@ function SReports() {
   } else {
     const ls = classes.flatMap(c => hlClassLearners(state, c.id).map(l => [l, c]));
     if (type === "learners") {
-      head = ["Learner", "Class", "Level", "Level %", "Books finished", "Last active", "Flags"];
+      head = ["Pupil", "Class", "Level", "Level %", "Books finished", "Last active", "Flags"];
       body = ls.map(([l, c]) => [l.name, c.name, "L" + l.level, l.levelPct, l.booksDone.length, dayLabel(l.lastActive), hlFlags(l, c).join("; ")]);
     } else if (type === "levels") {
       head = ["Class", ...AD.LEVELS.slice(0, 12).map(l => "L" + l.n)];
       body = classes.map(c => [c.name, ...AD.LEVELS.slice(0, 12).map(lv => hlClassLearners(state, c.id).filter(l => l.level === lv.n).length)]);
     } else {
-      head = ["Learner", "Class", "Lesson", "Attempts", "Latest score", "Result"];
+      head = ["Pupil", "Class", "Lesson", "Attempts", "Latest score", "Result"];
       body = ls.filter(([l]) => l.lessons[AD.LESSON_ID] && l.lessons[AD.LESSON_ID].attempts.length).map(([l, c]) => {
         const r = l.lessons[AD.LESSON_ID];
         const a = hlLastAttempt(r);
@@ -793,7 +793,7 @@ function SReports() {
   }
   const names = {
     summary: "Class summary",
-    learners: "Learner progress",
+    learners: "Pupil progress",
     levels: "Reading levels",
     assessment: "Assessment results"
   };
@@ -872,7 +872,7 @@ function AOverview() {
     value: AD.SCHOOLS.length,
     note: `${live.length} live · ${AD.SCHOOLS.length - live.length} onboarding`
   }), /*#__PURE__*/React.createElement(Kpi, {
-    label: "Learners",
+    label: "Pupils",
     value: tot("learners").toLocaleString(),
     note: "enrolled"
   }), /*#__PURE__*/React.createElement(Kpi, {
@@ -893,7 +893,7 @@ function AOverview() {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Weekly active learners"))), /*#__PURE__*/React.createElement(LineChart, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Weekly active pupils"))), /*#__PURE__*/React.createElement(LineChart, {
     labels: AD.TERM_WEEKS,
     series: [{
       name: "Active",
@@ -922,7 +922,7 @@ function AOverview() {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Outcomes: average level gain this term"), /*#__PURE__*/React.createElement("p", null, "Levels gained per learner"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Outcomes: average level gain this term"), /*#__PURE__*/React.createElement("p", null, "Levels gained per pupil"))), /*#__PURE__*/React.createElement("div", {
     className: "hbars"
   }, live.map(s => {
     const g = AD.ORG_STATS[s.id].avgGain;
@@ -952,7 +952,7 @@ function AOverview() {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Active rate by organisation"), /*#__PURE__*/React.createElement("p", null, "Learners active in the last 7 days"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Active rate by organisation"), /*#__PURE__*/React.createElement("p", null, "Pupils active in the last 7 days"))), /*#__PURE__*/React.createElement("div", {
     className: "hbars"
   }, live.map(s => {
     const a = AD.ORG_STATS[s.id].active;
@@ -1013,7 +1013,7 @@ function AOrgs() {
     className: "tbl"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Organisation"), /*#__PURE__*/React.createElement("th", null, "Type"), /*#__PURE__*/React.createElement("th", null, "Location"), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Learners"), /*#__PURE__*/React.createElement("th", {
+  }, "Pupils"), /*#__PURE__*/React.createElement("th", {
     className: "num"
   }, "Teachers"), /*#__PURE__*/React.createElement("th", {
     className: "num"
@@ -1074,7 +1074,7 @@ function AOrgs() {
       gridTemplateColumns: "repeat(3,1fr)"
     }
   }, /*#__PURE__*/React.createElement(Kpi, {
-    label: "Learners",
+    label: "Pupils",
     value: os.learners.toLocaleString()
   }), /*#__PURE__*/React.createElement(Kpi, {
     label: "Classes",
@@ -1157,7 +1157,7 @@ function AUsers() {
   const rows = state.adminUsers.filter(u => (r === "all" || u.role === r) && (!q || (u.name + u.email + u.org).toLowerCase().includes(q.toLowerCase())));
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Users & access"), /*#__PURE__*/React.createElement("p", null, "Roles control what each person can see. Learner accounts are managed by their school."))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Users & access"), /*#__PURE__*/React.createElement("p", null, "Roles control what each person can see. Pupil accounts are managed by their school."))), /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "filters"
@@ -1229,7 +1229,7 @@ function AUsers() {
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Permission"), /*#__PURE__*/React.createElement("th", null, "Learner"), /*#__PURE__*/React.createElement("th", null, "Parent"), /*#__PURE__*/React.createElement("th", null, "Teacher"), /*#__PURE__*/React.createElement("th", null, "School admin"), /*#__PURE__*/React.createElement("th", null, "Haaraya admin"))), /*#__PURE__*/React.createElement("tbody", null, [["Read books & complete lessons", 1, 0, 0, 0, 0], ["View own children's progress", 0, 1, 0, 0, 0], ["Assign approved content to classes", 0, 0, 1, 1, 1], ["View class reports", 0, 0, 1, 1, 1], ["Manage teachers, classes, enrolment", 0, 0, 0, 1, 1], ["Grant collections to organisations", 0, 0, 0, 0, 1], ["Create, edit or publish content", 0, 0, 0, 0, 0]].map(([p, ...v]) => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Permission"), /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Parent"), /*#__PURE__*/React.createElement("th", null, "Teacher"), /*#__PURE__*/React.createElement("th", null, "School admin"), /*#__PURE__*/React.createElement("th", null, "Haaraya admin"))), /*#__PURE__*/React.createElement("tbody", null, [["Read books & complete lessons", 1, 0, 0, 0, 0], ["View own children's progress", 0, 1, 0, 0, 0], ["Assign approved content to classes", 0, 0, 1, 1, 1], ["View class reports", 0, 0, 1, 1, 1], ["Manage teachers, classes, enrolment", 0, 0, 0, 1, 1], ["Grant collections to organisations", 0, 0, 0, 0, 1], ["Create, edit or publish content", 0, 0, 0, 0, 0]].map(([p, ...v]) => /*#__PURE__*/React.createElement("tr", {
     key: p
   }, /*#__PURE__*/React.createElement("td", null, p), v.map((x, i) => /*#__PURE__*/React.createElement("td", {
     key: i
