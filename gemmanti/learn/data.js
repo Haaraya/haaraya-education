@@ -171,8 +171,8 @@ var LESSON={
 var SECTIONS=["Learn","Read","Guided","Practice","Check","Done"];
 
 var ACHIEVEMENTS={
- "first-book":{label:"First Book",desc:"Finished your first book",glyph:"1"},
- "ten-books":{label:"Ten Books",desc:"Finished ten books",glyph:"10"},
+ "first-book":{label:"First Book",desc:"Finished your first book",glyph:"1",stamp:"assets/book-complete.png"},
+ "ten-books":{label:"Ten Books",desc:"Finished ten books",glyph:"10",stamp:"../assets/odyssey-tokens/books.png"},
  "level-3":{label:"Level 3",desc:"Completed Level 3",stamp:"assets/stamp-l3.png"},
  "order-finder":{label:"Order Finder",desc:"Passed Steps in Order",glyph:"123"},
  "level-4":{label:"Level 4",desc:"Completed Level 4",stamp:"assets/stamp-l4.png"}

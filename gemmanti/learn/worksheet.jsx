@@ -195,7 +195,24 @@ function WsItemArt({ it }) {
   if (!id || bad) return null;
   return <img className="ws-item-art" src={WSX.picUrl(code, id)} alt="" loading="lazy" onError={() => setBad(true)} />;
 }
-function WsItem({ it, n, v, set, ro, fb, teacher, showKey, need }) {
+/* Read-aloud for instructions and questions at the levels where a child
+   still needs an adult to read them (Worksheet Architecture v1_7 §10.1:
+   L1–L2 comprehension is heard aloud). Only the instruction or question is
+   spoken, never the words or options the child is being asked to read. */
+const WS_VOICE_MAX_LEVEL = 2;
+function wsSay(text) {
+  const t = String(text || "").replace(/\/([^/]+)\//g, " $1 ").replace(/\s+/g, " ").trim();
+  if (!t) return;
+  if (window.HaarayaTTS) return window.HaarayaTTS.say(t);
+  if (typeof spSay === "function") spSay(t);
+}
+function WsSpeak({ text }) {
+  const go = e => { e.preventDefault(); e.stopPropagation(); wsSay(text); };
+  return <button type="button" className="ws-speak" aria-label="Hear this" title="Hear this" onClick={go}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+  </button>;
+}
+function WsItem({ it, n, v, set, ro, fb, teacher, showKey, need, voice }) {
   const R = WS_RENDER[it.t];
   const blank = fb && fb.units.length > 0 && fb.units.every(u => u.blank);
   return <div id={"ws-" + it.id} className={wsCls("ws-item", it.challenge && "ch", it.t === "text" && "txt", need && "need", blank && !need && "blank")}>
@@ -203,7 +220,7 @@ function WsItem({ it, n, v, set, ro, fb, teacher, showKey, need }) {
     {blank && !need && <div className="ws-need-tag">Not answered</div>}
     {it.challenge && <div className="ws-ch-tag"><Icon n="star" s={16} />Challenge{teacher ? " · optional, the source of Beyond" : " · if you want to"}</div>}
     {it.h && it.t !== "text" && <div className="ws-h">{it.h}</div>}
-    {it.t !== "text" && <p className="ws-q">{n != null && <span className="ws-qn">{n}</span>}<span>{it.q}</span></p>}
+    {it.t !== "text" && <p className="ws-q">{n != null && <span className="ws-qn">{n}</span>}<span>{it.q}</span>{voice && !teacher && <WsSpeak text={it.q} />}</p>}
     <WsItemArt it={it} />
     <R it={it} v={v} set={set || (() => {})} ro={ro} fb={fb} />
     {it.say && <p className="ws-hint">Tell your teacher why.</p>}
@@ -262,7 +279,7 @@ function WorksheetSection({ w, k, L, rec, ro, setResp, onReads, teacher, showFb,
   if (k === "ra") return <ReadAgain w={w} L={L} rec={rec} ro={ro} setResp={setResp} onReads={onReads} teacher={teacher} />;
   let qn = 0;
   return <WsCodeCtx.Provider value={w.code}>{WSX.secItems(w, k).map(it => { if (k === "ta" && it.t !== "text") qn++;
-    return <WsItem key={it.id} it={it} n={k === "ta" && it.t !== "text" ? qn : null} v={rec.resp[it.id]} set={x => setResp(it.id, x)} ro={ro} teacher={teacher} showKey={showKey}
+    return <WsItem key={it.id} it={it} n={k === "ta" && it.t !== "text" ? qn : null} v={rec.resp[it.id]} set={x => setResp(it.id, x)} ro={ro} teacher={teacher} showKey={showKey} voice={w.level <= WS_VOICE_MAX_LEVEL}
       need={!!need && need.includes(it.id) && !WSX.unanswered(w, k, rec.resp).every(x => x.id !== it.id)}
       fb={showFb && it.t !== "text" ? wsKeyed(it, WSX.check(it, rec.resp[it.id])) : null} />; })}</WsCodeCtx.Provider>;
 }

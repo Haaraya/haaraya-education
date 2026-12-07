@@ -760,6 +760,49 @@ function WsItemArt({
     onError: () => setBad(true)
   });
 }
+/* Read-aloud for instructions and questions at the levels where a child
+   still needs an adult to read them (Worksheet Architecture v1_7 §10.1:
+   L1–L2 comprehension is heard aloud). Only the instruction or question is
+   spoken, never the words or options the child is being asked to read. */
+const WS_VOICE_MAX_LEVEL = 2;
+function wsSay(text) {
+  const t = String(text || "").replace(/\/([^/]+)\//g, " $1 ").replace(/\s+/g, " ").trim();
+  if (!t) return;
+  if (window.HaarayaTTS) return window.HaarayaTTS.say(t);
+  if (typeof spSay === "function") spSay(t);
+}
+function WsSpeak({
+  text
+}) {
+  const go = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    wsSay(text);
+  };
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "ws-speak",
+    "aria-label": "Hear this",
+    title: "Hear this",
+    onClick: go
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "22",
+    height: "22",
+    "aria-hidden": "true",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M11 5 6 9H2v6h4l5 4V5z"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M15.5 8.5a5 5 0 0 1 0 7"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M18.5 5.5a9 9 0 0 1 0 13"
+  })));
+}
 function WsItem({
   it,
   n,
@@ -769,7 +812,8 @@ function WsItem({
   fb,
   teacher,
   showKey,
-  need
+  need,
+  voice
 }) {
   const R = WS_RENDER[it.t];
   const blank = fb && fb.units.length > 0 && fb.units.every(u => u.blank);
@@ -791,7 +835,9 @@ function WsItem({
     className: "ws-q"
   }, n != null && /*#__PURE__*/React.createElement("span", {
     className: "ws-qn"
-  }, n), /*#__PURE__*/React.createElement("span", null, it.q)), /*#__PURE__*/React.createElement(WsItemArt, {
+  }, n), /*#__PURE__*/React.createElement("span", null, it.q), voice && !teacher && /*#__PURE__*/React.createElement(WsSpeak, {
+    text: it.q
+  })), /*#__PURE__*/React.createElement(WsItemArt, {
     it: it
   }), /*#__PURE__*/React.createElement(R, {
     it: it,
@@ -1009,6 +1055,7 @@ function WorksheetSection({
       ro: ro,
       teacher: teacher,
       showKey: showKey,
+      voice: w.level <= WS_VOICE_MAX_LEVEL,
       need: !!need && need.includes(it.id) && !WSX.unanswered(w, k, rec.resp).every(x => x.id !== it.id),
       fb: showFb && it.t !== "text" ? wsKeyed(it, WSX.check(it, rec.resp[it.id])) : null
     });

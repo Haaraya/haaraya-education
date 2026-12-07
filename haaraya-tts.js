@@ -11,6 +11,9 @@
    ============================================================ */
 (function () {
   var FN = "tts";
+  // Off until recorded clips exist: with it off, every call uses the free
+  // device voice and nothing is sent to the network.
+  var USE_CLIPS = !!window.HAARAYA_TTS_CLIPS;
   var WAIT_MS = 8000;        // give up on Gemini and use the device voice
   var MAX_CHARS = 600;       // must match the Edge Function
   var urls = {};             // spoken text -> clip URL, for this page visit
@@ -52,7 +55,7 @@
     if (!t) return;
     stop();
     var mine = turn;
-    if (t.length > MAX_CHARS) { deviceSay(t); return; }
+    if (!USE_CLIPS || t.length > MAX_CHARS) { deviceSay(t); return; }
     clipUrl(t).then(function (url) {
       if (mine !== turn) return;
       var a = new Audio(url); audio = a;

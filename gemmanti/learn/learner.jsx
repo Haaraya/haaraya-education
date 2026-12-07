@@ -33,7 +33,12 @@ function LevelPath({ level }) {
   return <div className="levelpath" aria-label={`Level ${level} of 15`}>
     {LD.LEVELS.map((lv, i) => <React.Fragment key={lv.n}>
       {i > 0 && <span className={"ln" + (lv.n <= level ? " done" : "")}></span>}
-      <span className={"lv" + (lv.n < level ? " done" : lv.n === level ? " cur" : "") + (lv.odyssey ? " ody" : "")} title={lv.odyssey ? "Odyssey level" : ""}>{lv.n}</span>
+      {(() => {
+        const st = lv.n < level ? "complete" : lv.n === level ? "in-progress" : "not-started";
+        const src = lv.odyssey ? "../assets/odyssey-tokens/odyssey.png" : `../assets/stamps2/${st}/stamp-l${lv.n}.png`;
+        const said = st === "complete" ? "completed" : st === "in-progress" ? "in progress" : "not started yet";
+        return <img className={"lv-stamp " + st + (lv.odyssey ? " ody" : "")} src={src} alt={`Level ${lv.n}${lv.odyssey ? " (Odyssey)" : ""}: ${said}`} title={`Level ${lv.n}${lv.odyssey ? " · Odyssey" : ""}: ${said}`} draggable="false" />;
+      })()}
     </React.Fragment>)}
   </div>;
 }
