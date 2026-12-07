@@ -25,7 +25,7 @@ function hlLoad() {
   if (/[?&]demo=teacher\b/.test(location.search)) {
     const v = new URLSearchParams(location.search).get("view");
     s.role = "teacher";
-    s.route = { view: ["overview", "roster", "teach", "assignments", "worksheets", "reports"].includes(v) ? v : "overview" };
+    s.route = { view: ["overview", "roster", "teach", "spag", "assignments", "worksheets", "reports"].includes(v) ? v : "overview" };
   }
   return s;
 }

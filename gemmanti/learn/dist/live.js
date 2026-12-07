@@ -195,7 +195,7 @@ function LiveStaff({
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
   const ctx = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, school ? school.name : "")), state.classes.length > 1 ? /*#__PURE__*/React.createElement("select", {
     value: cls.id,
     onChange: e => setClassId(e.target.value),
@@ -225,12 +225,15 @@ function LiveStaff({
     ctx: ctx
   }, v === "teach" && /*#__PURE__*/React.createElement(TTeach, {
     cls: cls
+  }), v === "spag" && /*#__PURE__*/React.createElement(SpagModule, {
+    key: state.route.block || "spag",
+    block: state.route.block
   }), v === "benchmarks" && /*#__PURE__*/React.createElement(LiveBenchmarks, {
     key: cls.id,
     cls: cls,
     learners: learners,
     openRecords: setDrawer
-  }), v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && /*#__PURE__*/React.createElement(TWorksheets, {
+  }), v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && /*#__PURE__*/React.createElement(TWorksheets, {
     key: cls.id,
     cls: cls,
     learners: learners,
