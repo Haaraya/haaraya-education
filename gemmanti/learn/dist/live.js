@@ -280,7 +280,6 @@ function LivePupils({
 }) {
   const [cards, setCards] = React.useState(false);
   const list = learners.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const count = (l, s) => Object.values(l.worksheets || {}).filter(r => r.status === s).length;
   if (cards) return /*#__PURE__*/React.createElement(LoginCards, {
     cls: cls,
     list: list,
@@ -307,13 +306,7 @@ function LivePupils({
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Library reading"), /*#__PURE__*/React.createElement("th", null, "Spelling this week"), /*#__PURE__*/React.createElement("th", null, "Family email"), /*#__PURE__*/React.createElement("th", {
-    className: "c"
-  }, "Working"), /*#__PURE__*/React.createElement("th", {
-    className: "c"
-  }, "To record"), /*#__PURE__*/React.createElement("th", {
-    className: "c"
-  }, "Recorded"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, list.map(l => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Working on"), /*#__PURE__*/React.createElement("th", null, "Library reading"), /*#__PURE__*/React.createElement("th", null, "Spelling this week"), /*#__PURE__*/React.createElement("th", null, "Family email"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, list.map(l => /*#__PURE__*/React.createElement("tr", {
     key: l.id
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("button", {
     className: "who linkish",
@@ -321,7 +314,9 @@ function LivePupils({
   }, /*#__PURE__*/React.createElement(Avatar, {
     name: l.name,
     size: "sm"
-  }), l.name)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(LibLine, {
+  }), l.name)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(WorkLine, {
+    L: l
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(LibLine, {
     L: l
   })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(SpagLine, {
     L: l,
@@ -329,12 +324,6 @@ function LivePupils({
   })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(FamilyEmail, {
     L: l
   })), /*#__PURE__*/React.createElement("td", {
-    className: "c"
-  }, count(l, "in_progress")), /*#__PURE__*/React.createElement("td", {
-    className: "c"
-  }, count(l, "handed_in")), /*#__PURE__*/React.createElement("td", {
-    className: "c"
-  }, count(l, "reviewed")), /*#__PURE__*/React.createElement("td", {
     className: "c"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn sm",
@@ -403,6 +392,28 @@ function SpagRecord({
       className: "num"
     }, b.best.score, " of ", b.best.total));
   }))));
+}
+
+/* What the pupil is working on now: their level and their worksheet.
+   A worksheet in progress comes first, then one handed in and waiting to be
+   recorded; otherwise the last one recorded. */
+const WS_STATE = {
+  in_progress: "Working on it",
+  handed_in: "Handed in · ready to record",
+  reviewed: "Recorded"
+};
+function WorkLine({
+  L
+}) {
+  const recs = Object.entries(L.worksheets || {});
+  const pick = ["in_progress", "handed_in", "reviewed"].map(st => recs.find(([, r]) => r.status === st)).find(Boolean);
+  const waiting = recs.filter(([, r]) => r.status === "handed_in").length;
+  const w = pick && window.HLWS && HLWS.get(pick[0]);
+  return /*#__PURE__*/React.createElement("span", {
+    className: "lib-line"
+  }, /*#__PURE__*/React.createElement("b", null, "Level ", L.level || 1), pick ? /*#__PURE__*/React.createElement("span", null, "Worksheet: ", /*#__PURE__*/React.createElement("i", null, w ? w.title : pick[0]), " \xB7 ", WS_STATE[pick[1].status] || pick[1].status, waiting > 1 ? ` (${waiting} to record)` : "") : /*#__PURE__*/React.createElement("span", {
+    className: "lib-none"
+  }, "No worksheet started"));
 }
 
 /* One line of main-library reading for the pupils table. */

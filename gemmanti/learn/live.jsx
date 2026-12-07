@@ -111,20 +111,19 @@ function LiveStaff({ openPupil }) {
 function LivePupils({ cls, learners, openPupil, openRecords }) {
   const [cards, setCards] = React.useState(false);
   const list = learners.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const count = (l, s) => Object.values(l.worksheets || {}).filter(r => r.status === s).length;
   if (cards) return <LoginCards cls={cls} list={list} back={() => setCards(false)} />;
   return <>
     <div className="ph-h"><div><h1>Pupils</h1><p>{cls.name} · {list.length} pupil{list.length === 1 ? "" : "s"}</p></div>
       {list.length > 0 && <div className="acts"><button className="hl-btn" onClick={() => setCards(true)}><Icon n="key" s={16} />Login cards</button></div>}</div>
     {!list.length ? <div className="empty">No pupils in this class yet. Add them on your Haaraya school page.</div> :
     <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
-      <thead><tr><th>Pupil</th><th>Library reading</th><th>Spelling this week</th><th>Family email</th><th className="c">Working</th><th className="c">To record</th><th className="c">Recorded</th><th></th></tr></thead>
+      <thead><tr><th>Pupil</th><th>Working on</th><th>Library reading</th><th>Spelling this week</th><th>Family email</th><th></th></tr></thead>
       <tbody>{list.map(l => <tr key={l.id}>
         <td><button className="who linkish" onClick={() => openRecords(l.id)}><Avatar name={l.name} size="sm" />{l.name}</button></td>
+        <td><WorkLine L={l} /></td>
         <td><LibLine L={l} /></td>
         <td><SpagLine L={l} cls={cls} /></td>
         <td><FamilyEmail L={l} /></td>
-        <td className="c">{count(l, "in_progress")}</td><td className="c">{count(l, "handed_in")}</td><td className="c">{count(l, "reviewed")}</td>
         <td className="c"><button className="hl-btn sm" onClick={() => openPupil(l.id)}>Open as pupil</button></td></tr>)}</tbody>
     </table></div></div>}
   </>;
@@ -157,6 +156,20 @@ function SpagRecord({ L, cls, report }) {
         <td>{[...new Set(L.spag.filter(x => x.week === id).map(x => SPAG_GAMES[x.game] || x.game))].join(", ")}</td>
         {show && <td className="num">{b.best.score} of {b.best.total}</td>}</tr>; })}</tbody></table>
   </section>;
+}
+
+/* What the pupil is working on now: their level and their worksheet.
+   A worksheet in progress comes first, then one handed in and waiting to be
+   recorded; otherwise the last one recorded. */
+const WS_STATE = { in_progress: "Working on it", handed_in: "Handed in · ready to record", reviewed: "Recorded" };
+function WorkLine({ L }) {
+  const recs = Object.entries(L.worksheets || {});
+  const pick = ["in_progress", "handed_in", "reviewed"].map(st => recs.find(([, r]) => r.status === st)).find(Boolean);
+  const waiting = recs.filter(([, r]) => r.status === "handed_in").length;
+  const w = pick && window.HLWS && HLWS.get(pick[0]);
+  return <span className="lib-line"><b>Level {L.level || 1}</b>
+    {pick ? <span>Worksheet: <i>{w ? w.title : pick[0]}</i> · {WS_STATE[pick[1].status] || pick[1].status}{waiting > 1 ? ` (${waiting} to record)` : ""}</span>
+      : <span className="lib-none">No worksheet started</span>}</span>;
 }
 
 /* One line of main-library reading for the pupils table. */
