@@ -79,6 +79,10 @@ function LiveBoot() {
 
 /* ?board=<book code> is the class screen opened by Teach > Show to class. */
 const HL_BOARD = new URLSearchParams(location.search).get("board");
-ReactDOM.createRoot(document.getElementById("root")).render(HL_BOARD ? /*#__PURE__*/React.createElement(BoardApp, {
+/* ?spag=<week id> is the pupil spelling practice opened from SPaG. */
+const HL_SPAG_PRACTICE = new URLSearchParams(location.search).get("spag");
+ReactDOM.createRoot(document.getElementById("root")).render(HL_SPAG_PRACTICE ? /*#__PURE__*/React.createElement(SpagPractice, {
+  id: HL_SPAG_PRACTICE
+}) : HL_BOARD ? /*#__PURE__*/React.createElement(BoardApp, {
   code: HL_BOARD
 }) : window.HL_LIVE_ON ? /*#__PURE__*/React.createElement(LiveBoot, null) : /*#__PURE__*/React.createElement(HLProvider, null, /*#__PURE__*/React.createElement(HLApp, null)));

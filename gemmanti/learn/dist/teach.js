@@ -398,6 +398,8 @@ function TeachLessonBody({
   const {
     go
   } = useHL();
+  /* SPaG is its own module; this opens the weeks for the block this book belongs to. */
+  const spBlock = ((window.HL_SPAG || {}).book2block || {})[code];
   const steps = tgSteps(g);
   const [si, setSi] = React.useState(0);
   const S = steps[si];
@@ -477,16 +479,26 @@ function TeachLessonBody({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "play",
     s: 16
-  }), "Show to class"))), b.tgPdf !== false && /*#__PURE__*/React.createElement("div", {
+  }), "Show to class"))), (b.tgPdf !== false || spBlock) && /*#__PURE__*/React.createElement("div", {
     className: "tg-unit"
   }, /*#__PURE__*/React.createElement("span", {
     className: "tg-unit-l"
-  }, "Also for this lesson"), ["materials", "homelink", "spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
+  }, "Also for this lesson"), b.tgPdf !== false && ["materials", "homelink"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
     key: k,
     code: code,
     kind: k,
     small: true
-  }))), /*#__PURE__*/React.createElement("nav", {
+  })), spBlock && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "hl-btn ghost sm",
+    onClick: () => go("spag", {
+      block: spBlock
+    }),
+    title: "SPaG weeks for block " + spBlock
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "pen",
+    s: 16
+  }), "SPaG link")), /*#__PURE__*/React.createElement("nav", {
     className: "tg-steps"
   }, steps.map((s, i) => /*#__PURE__*/React.createElement("button", {
     key: s.k,

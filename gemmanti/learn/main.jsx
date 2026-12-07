@@ -47,6 +47,8 @@ function LiveBoot() {
 
 /* ?board=<book code> is the class screen opened by Teach > Show to class. */
 const HL_BOARD = new URLSearchParams(location.search).get("board");
+/* ?spag=<week id> is the pupil spelling practice opened from SPaG. */
+const HL_SPAG_PRACTICE = new URLSearchParams(location.search).get("spag");
 ReactDOM.createRoot(document.getElementById("root")).render(
-  HL_BOARD ? <BoardApp code={HL_BOARD} /> : window.HL_LIVE_ON ? <LiveBoot /> : <HLProvider><HLApp /></HLProvider>
+  HL_SPAG_PRACTICE ? <SpagPractice id={HL_SPAG_PRACTICE} /> : HL_BOARD ? <BoardApp code={HL_BOARD} /> : window.HL_LIVE_ON ? <LiveBoot /> : <HLProvider><HLApp /></HLProvider>
 );

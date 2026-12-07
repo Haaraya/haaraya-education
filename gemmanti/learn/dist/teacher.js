@@ -66,7 +66,7 @@ function TeacherApp() {
       value: id
     }, c.name);
   })));
-  const nav = [["overview", "Class overview", "home"], ["roster", "Learners", "users", attention.length], ["teach", "Teach", "book"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
+  const nav = [["overview", "Class overview", "home"], ["roster", "Learners", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
   const props = {
     cls,
     learners,
@@ -77,7 +77,10 @@ function TeacherApp() {
   return /*#__PURE__*/React.createElement(AdultShell, {
     nav: nav,
     ctx: ctx
-  }, (v === "overview" || !nav.find(n => n[0] === v)) && /*#__PURE__*/React.createElement(TOverview, props), v === "roster" && /*#__PURE__*/React.createElement(TRoster, props), v === "assignments" && /*#__PURE__*/React.createElement(TAssignments, props), v === "teach" && /*#__PURE__*/React.createElement(TTeach, props), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheets, _extends({}, props, {
+  }, (v === "overview" || !nav.find(n => n[0] === v)) && /*#__PURE__*/React.createElement(TOverview, props), v === "roster" && /*#__PURE__*/React.createElement(TRoster, props), v === "assignments" && /*#__PURE__*/React.createElement(TAssignments, props), v === "teach" && /*#__PURE__*/React.createElement(TTeach, props), v === "spag" && /*#__PURE__*/React.createElement(SpagModule, {
+    key: state.route.block || "spag",
+    block: state.route.block
+  }), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheets, _extends({}, props, {
     showScores: cls.showScores !== false
   })), v === "reports" && /*#__PURE__*/React.createElement(TReports, props), v === "requests" && /*#__PURE__*/React.createElement(TRequests, {
     me: me
