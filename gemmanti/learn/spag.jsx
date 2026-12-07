@@ -43,7 +43,7 @@ function SpagModule({ block }) {
   const list = found || all.filter(w => w.y === year && (!term || w.t === term));
   const levels = [...new Set(all.filter(w => w.y === year).map(w => w.lv))];
   return <>
-    <div className="ph-h"><div><h1>SPaG</h1><p>Spelling, punctuation and grammar, week by week. It follows the same phonics order as the books, so it works with them or on its own.</p></div></div>
+    <div className="ph-h"><div><h1 className="sp-logo-h"><img className="sp-logo" src="assets/logo-spag.png" alt="SPaG" /></h1><p>Spelling, punctuation and grammar, week by week. It follows the same phonics order as the books, so it works with them or on its own.</p></div></div>
     <div className="sp-years" role="tablist" aria-label="School year">{[1, 2, 3, 4, 5, 6].map(y => <button key={y} role="tab" aria-selected={!found && y === year} className={!found && y === year ? "on" : ""} onClick={() => { setYear(y); setTerm(0); setQ(""); }}>Primary {y}</button>)}</div>
     <div className="filters">
       <select className="hl-select" value={term} onChange={e => setTerm(+e.target.value)} aria-label="Term" disabled={!!found}><option value={0}>All terms</option><option value={1}>Term 1</option><option value={2}>Term 2</option><option value={3}>Term 3</option></select>
@@ -201,7 +201,7 @@ function GramAct({ w, kind, n, items }) {
 }
 
 function SpagSheet({ w, kind }) {
-  const head = t => <div className="sh-top"><div className="sh-t">{t}</div><div className="sh-meta">Primary {w.y} · Week {w.w}</div>
+  const head = t => <div className="sh-top"><div className="sh-t">{t}</div><div className="sh-meta"><img className="sh-logo" src="assets/logo-spag.png" alt="SPaG" /><span>Primary {w.y} · Week {w.w}</span></div>
     <div className="sh-nd"><span>Name</span><i></i><span>Date</span><i className="d"></i></div></div>;
   const foot = <div className="sh-foot">Haaraya · SPaG · {w.id}</div>;
   const items = w.g.items.length ? w.g.items : w.dic;
@@ -247,6 +247,7 @@ function SpagPractice({ id }) {
     w.it.gaps.length && ["gap", "Fill the gap", "Write the missing letters"], w.it.choose.length && ["choose", "Choose the spelling", "Pick the right one"],
     w.dic.length && w.y > 1 && ["dict", "Sentence dictation", "Hear a sentence, then write it"]].filter(Boolean);
   if (!mode) return <div className="spp"><div className="spp-card">
+    <img className="spp-logo" src="assets/logo-spag.png" alt="SPaG" />
     <p className="spp-eyebrow">Spelling practice · Primary {w.y} · Week {w.w}</p>
     <h1>Choose a game</h1>
     <div className="spp-modes">{modes.map(([k, t, d]) => <button key={k} onClick={() => setMode(k)}><b>{t}</b><span>{d}</span></button>)}</div>
