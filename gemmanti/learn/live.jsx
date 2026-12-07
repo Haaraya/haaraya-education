@@ -92,7 +92,7 @@ function LiveStaff({ openPupil }) {
       <span>Library for pupils</span></label>}</>;
   return <AdultShell nav={nav} ctx={ctx}>
     {v === "teach" && <TTeach cls={cls} />}
-    {v === "spag" && <SpagModule key={state.route.block || "spag"} block={state.route.block} />}
+    {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
     {v === "benchmarks" && <LiveBenchmarks key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
     {v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && <TWorksheets key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
     {v === "reports" && <LiveReports key={cls.id} cls={cls} school={school} learners={learners} />}
@@ -100,6 +100,7 @@ function LiveStaff({ openPupil }) {
     {drawer && state.learners[drawer] && <Drawer onClose={() => setDrawer(null)}><div className="live-drawer">
       <div className="ws-rev-h"><Avatar name={state.learners[drawer].name} size="lg" /><div><h2>{state.learners[drawer].name}</h2><p>{cls.name}</p></div></div>
       <LibReading L={state.learners[drawer]} />
+      <SpagRecord L={state.learners[drawer]} cls={cls} />
       <BenchRecord L={state.learners[drawer]} cls={cls} />
       <PupilLogin L={state.learners[drawer]} />
       <WsRecordList L={state.learners[drawer]} />
@@ -117,15 +118,45 @@ function LivePupils({ cls, learners, openPupil, openRecords }) {
       {list.length > 0 && <div className="acts"><button className="hl-btn" onClick={() => setCards(true)}><Icon n="key" s={16} />Login cards</button></div>}</div>
     {!list.length ? <div className="empty">No pupils in this class yet. Add them on your Haaraya school page.</div> :
     <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
-      <thead><tr><th>Pupil</th><th>Library reading</th><th>Family email</th><th className="c">Working</th><th className="c">To record</th><th className="c">Recorded</th><th></th></tr></thead>
+      <thead><tr><th>Pupil</th><th>Library reading</th><th>Spelling this week</th><th>Family email</th><th className="c">Working</th><th className="c">To record</th><th className="c">Recorded</th><th></th></tr></thead>
       <tbody>{list.map(l => <tr key={l.id}>
         <td><button className="who linkish" onClick={() => openRecords(l.id)}><Avatar name={l.name} size="sm" />{l.name}</button></td>
         <td><LibLine L={l} /></td>
+        <td><SpagLine L={l} cls={cls} /></td>
         <td><FamilyEmail L={l} /></td>
         <td className="c">{count(l, "in_progress")}</td><td className="c">{count(l, "handed_in")}</td><td className="c">{count(l, "reviewed")}</td>
         <td className="c"><button className="hl-btn sm" onClick={() => openPupil(l.id)}>Open as pupil</button></td></tr>)}</tbody>
     </table></div></div>}
   </>;
+}
+
+/* SPaG practice for the class's current week: games finished and the best score. */
+function spagBest(L, week) {
+  const g = (L.spag || []).filter(x => x.week === week);
+  if (!g.length) return null;
+  const best = g.reduce((a, x) => x.score / x.total > a.score / a.total ? x : a, g[0]);
+  return { n: g.length, best };
+}
+function SpagLine({ L, cls }) {
+  if (!cls.spagWeek) return <span className="lib-none">No week set</span>;
+  const b = spagBest(L, cls.spagWeek);
+  if (!b) return <span className="lib-none">Not practised yet</span>;
+  return <span className="lib-line"><b>{b.n} game{b.n === 1 ? "" : "s"}</b>{cls.showScores && <span>Best {b.best.score} of {b.best.total}</span>}</span>;
+}
+const SPAG_GAMES = { lscwc: "Look, say, cover, write", listen: "Listen and spell", gap: "Fill the gap", choose: "Choose the spelling", dict: "Sentence dictation" };
+/* Every SPaG week the pupil has practised, newest first. */
+function SpagRecord({ L, cls, report }) {
+  const weeks = [...new Set((L.spag || []).map(x => x.week))];
+  if (!weeks.length) return report ? null : <section className="lib-rec"><h3>Spelling practice</h3><p className="lib-none">No spelling practice yet.</p></section>;
+  const wk = id => { const w = window.spWeek && spWeek(id); return w ? `Year ${w.y}, week ${w.w}` : id; };
+  const show = !cls || cls.showScores;
+  return <section className={report ? "rep-spag" : "lib-rec"}>
+    <h3>Spelling practice</h3>
+    <table className="rep-tbl"><thead><tr><th>Week</th><th>Games</th>{show && <th>Best score</th>}</tr></thead>
+      <tbody>{weeks.map(id => { const b = spagBest(L, id); return <tr key={id}><td><b>{wk(id)}</b></td>
+        <td>{[...new Set(L.spag.filter(x => x.week === id).map(x => SPAG_GAMES[x.game] || x.game))].join(", ")}</td>
+        {show && <td className="num">{b.best.score} of {b.best.total}</td>}</tr>; })}</tbody></table>
+  </section>;
 }
 
 /* One line of main-library reading for the pupils table. */
@@ -337,6 +368,7 @@ function LiveReport({ L, cls, school }) {
         {cls.showScores && <td className="num">{hlScoreText(hlWsScore(r, c))}</td>}
       </tr>; })}</tbody>
     </table> : <p className="rep-none">No worksheets recorded yet.</p>}
+    <SpagRecord L={L} cls={cls} report />
     <footer className="rep-f">
       <p><b>What the words mean.</b> Not Yet: cannot do it yet. Developing: partly right, or not yet reliable. Secure: does it accurately. Beyond: uses it in something new. Not observed: the teacher did not see enough of this part to judge.</p>
       <p><b>Help</b> shows the most help your child needed: Modelled (the teacher showed how), Prompted (a hint), or Independent (no help).{cls.showScores ? " The score counts every answer: right 1, partly right ½, not yet 0. ★ marks work beyond the book." : ""}</p>
@@ -346,7 +378,7 @@ function LiveReport({ L, cls, school }) {
 
 /* ---------- pupil (on a teacher's device) ---------- */
 function LivePupil({ L, onExit }) {
-  const { state, go } = useHL();
+  const { state, go, addSpag } = useHL();
   const r = state.route; const v = r.view;
   const cls = state.classes.find(c => c.id === L.classId);
   const lib = !!(cls && cls.showLibrary);
@@ -359,7 +391,8 @@ function LivePupil({ L, onExit }) {
       <button className="hl-btn ghost sm" onClick={() => { go("worksheets"); onExit(); }}><Icon n="back" s={16} />Finish</button>
     </header>
     <main className="kid">
-      {inWs ? <WorksheetPlayer key={r.code} L={L} code={r.code} />
+      {v === "spagp" && cls && cls.spagWeek ? <SpagPractice id={cls.spagWeek} childId={L.id} onExit={() => go("worksheets")} onSaved={rec => addSpag(L.id, rec)} />
+        : inWs ? <WorksheetPlayer key={r.code} L={L} code={r.code} />
         : v === "library" && lib ? <LiveLibrary L={L} from={r.from} />
         : <LiveShelf L={L} />}
     </main>
@@ -423,10 +456,13 @@ function LiveReader({ code, title, close, toWorksheet, back }) {
   </div>;
 }
 function LiveShelf({ L }) {
-  const { go } = useHL();
+  const { go, state } = useHL();
+  const cls = state.classes.find(c => c.id === L.classId);
+  const sw = cls && cls.spagWeek && window.spWeek ? spWeek(cls.spagWeek) : null;
   const label = { not_started: "", in_progress: "Not finished yet", handed_in: "Handed in", reviewed: "Your teacher has looked at it" };
   return <>
-    <div className="kid-h"><h1>Hello, {L.name.split(" ")[0]}!</h1><p>Pick a worksheet.</p></div>
+    <div className="kid-h"><h1>Hello, {L.name.split(" ")[0]}!</h1><p>Pick a worksheet{sw ? ", or practise this week's spelling" : ""}.</p></div>
+    {sw && <button className="sp-kid card" onClick={() => go("spagp")}><img src="assets/logo-spag.png" alt="SPaG" /><span><b>This week's spelling</b><span>{sw.words.slice(0, 6).join(", ")}{sw.words.length > 6 ? "…" : ""}</span></span><Icon n="next" s={20} /></button>}
     <div className="live-shelf">{HLWS.list().map(w => { const r = hlWsRec(L, w.code);
       return <button key={w.code} className="live-book" onClick={() => go("worksheet", { code: w.code })}>
         <Cover book={hlBook(w.code)} done={r.status === "reviewed" || r.status === "handed_in"} />

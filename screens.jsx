@@ -678,6 +678,36 @@ function LevelSpread({ level, cur, completedThisLevel, onNavigate, childId, seri
    CHILD DASHBOARD (full screen)
    ============================================================ */
 
+/* This week's spelling, for a school pupil signed in with their own login card. The class teacher sets the
+   week in Gemmanti > SPaG; the practice opens in Gemmanti and saves to the pupil's record. Shows nothing
+   for anyone else, or before a week is set. */
+function SpagPupilCard() {
+  const [wk, setWk] = useStateScreens(null);
+  useEffectScreens(() => {
+    let on = true;
+    const sb = window.HaarayaSupabase;
+    if (!sb) return;
+    sb.rpc("spag_my_week").then(r => {
+      const row = r && !r.error && r.data && r.data[0];
+      if (on && row && row.week_id) setWk(row.week_id);
+    }).catch(() => {});
+    return () => { on = false; };
+  }, []);
+  if (!wk) return null;
+  const m = /^SPL-P(\d)-W(\d+)$/.exec(wk);
+  return (
+    <div className="nd-continue nd-spag">
+      <div className="cov cov--img nd-spag-cov"><img src="gemmanti/assets/logo-spag.png" alt="SPaG" /></div>
+      <div className="body">
+        <div className="tag">This week's spelling</div>
+        <h3>Practise your spelling words</h3>
+        <div className="meta">{m ? "Year " + m[1] + " \u00b7 Week " + Number(m[2]) : ""}</div>
+      </div>
+      <button className="nd-btn" onClick={() => { window.location.href = "gemmanti/Gemmanti.html?spag=" + encodeURIComponent(wk); }}>Practise →</button>
+    </div>
+  );
+}
+
 function ChildDashScreen({ onNavigate, justEarned }) {
   // Single live path: the reader is the signed-in parent's first child (children
   // have no separate login).
@@ -809,6 +839,8 @@ function ChildDashScreen({ onNavigate, justEarned }) {
                 <button className="nd-btn" onClick={() => onNavigate("reader", { bookCode: feat.id })}>Keep reading →</button>
               </div>
             )}
+
+            <SpagPupilCard />
 
             {/* The level journey — chosen by the programme, in teaching order. */}
             <div className="nd-panel">

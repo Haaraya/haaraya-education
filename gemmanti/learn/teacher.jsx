@@ -38,7 +38,7 @@ function TeacherApp() {
     {v === "roster" && <TRoster {...props} />}
     {v === "assignments" && <TAssignments {...props} />}
     {v === "teach" && <TTeach {...props} />}
-    {v === "spag" && <SpagModule key={state.route.block || "spag"} block={state.route.block} />}
+    {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
     {v === "worksheets" && <TWorksheets {...props} showScores={cls.showScores !== false} />}
     {v === "reports" && <TReports {...props} />}
     {v === "requests" && <TRequests me={me} />}

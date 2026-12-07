@@ -116,7 +116,7 @@
   // ?view=benchmarks (etc.) opens that page, e.g. coming back from the benchmarks.
   function startView() {
     var v = new URLSearchParams(location.search).get("view");
-    return ["teach", "worksheets", "pupils", "reports", "benchmarks"].indexOf(v) >= 0 ? v : "worksheets";
+    return ["teach", "spag", "worksheets", "pupils", "reports", "benchmarks"].indexOf(v) >= 0 ? v : "worksheets";
   }
 
   function baseState(me, role) {
@@ -130,7 +130,8 @@
   /* show_library arrives with gemmanti_library_switch.sql; until that has run,
      load classes without it so nothing else breaks. */
   async function classRows(q) {
-    var r = await q("id,name,school_id,teacher_user_id,show_scores,show_library");
+    var r = await q("id,name,school_id,teacher_user_id,show_scores,show_library,spag_week");
+    if (r.error && /spag_week/.test(r.error.message || "")) r = await q("id,name,school_id,teacher_user_id,show_scores,show_library");
     if (r.error && /show_library/.test(r.error.message || "")) r = await q("id,name,school_id,teacher_user_id,show_scores");
     return rows(r, "classes");
   }
@@ -162,7 +163,7 @@
     s.learners = await buildPeople(Object.keys(classOf), classOf, true);
     var kidIds = Object.keys(s.learners);
     if (kidIds.length) {
-      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners)]);
+      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners), spagPractice(kidIds, s.learners)]);
       var con = await sb().from("school_pupil_contacts").select("child_id,family_email").in("child_id", kidIds);
       if (!con.error) con.data.forEach(function (c) { if (s.learners[c.child_id]) s.learners[c.child_id].familyEmail = c.family_email || ""; });
     }
@@ -170,7 +171,7 @@
     s.classes = classes.map(function (c) {
       return { id: c.id, name: c.name, schoolId: c.school_id, teacherId: c.teacher_user_id, teacherName: tName[c.teacher_user_id] || "No teacher yet",
         expected: null, size: members.filter(function (m) { return m.classroom_id === c.id; }).length,
-        showScores: c.show_scores !== false, showLibrary: c.show_library === true };
+        showScores: c.show_scores !== false, showLibrary: c.show_library === true, spagWeek: c.spag_week || null };
     });
     s.teachers = tIds.map(function (id) { return { id: id, name: tName[id] || "Teacher", classes: s.classes.filter(function (c) { return c.teacherId === id; }).map(function (c) { return c.id; }) }; });
     return s;
@@ -293,6 +294,25 @@
     return r.data[0].show_scores;
   }
 
+  /* SPaG practice: every game a pupil has finished (spag_practice.sql). Missing table: nothing shown. */
+  async function spagPractice(childIds, learners) {
+    var r = await sb().from("spag_practice").select("child_id,week_id,game,score,total,created_at").in("child_id", childIds).order("created_at", { ascending: false });
+    if (r.error) return;
+    r.data.forEach(function (x) { var L = learners[x.child_id]; if (!L) return; (L.spag = L.spag || []).push({ week: x.week_id, game: x.game, score: x.score, total: x.total, at: x.created_at }); });
+  }
+  async function setSpagWeek(classId, week) {
+    var r = await sb().from("classrooms").update({ spag_week: week || null }).eq("id", classId).select("id,spag_week");
+    if (r.error) throw r.error;
+    if (!r.data || !r.data.length) throw new Error("not allowed");
+    return r.data[0].spag_week;
+  }
+  /* Save one finished game. childId null: the signed-in pupil's own record. */
+  async function saveSpag(childId, week, game, score, total) {
+    var r = await sb().rpc("spag_save_practice", { p_child: childId || null, p_week: week, p_game: game, p_score: score, p_total: total });
+    if (r.error) throw r.error;
+    return r.data;
+  }
+
   async function setShowLibrary(classId, on) {
     var r = await sb().from("classrooms").update({ show_library: !!on }).eq("id", classId).select("id,show_library");
     if (r.error) throw r.error;
@@ -344,5 +364,5 @@
 
   async function signOut() { try { await window.HaarayaAuth.signOut(); } catch (e) {} }
 
-  window.HLLive = { demo: DEMO, load: load, saveWork: saveWork, saveReview: saveReview, setGemmanti: setGemmanti, setShowScores: setShowScores, setShowLibrary: setShowLibrary, books: books, setFamilyEmail: setFamilyEmail, emailReports: emailReports, ensureLogins: ensureLogins, resetPin: resetPin, signOut: signOut };
+  window.HLLive = { demo: DEMO, load: load, saveWork: saveWork, saveReview: saveReview, setGemmanti: setGemmanti, setShowScores: setShowScores, setShowLibrary: setShowLibrary, setSpagWeek: setSpagWeek, saveSpag: saveSpag, books: books, setFamilyEmail: setFamilyEmail, emailReports: emailReports, ensureLogins: ensureLogins, resetPin: resetPin, signOut: signOut };
 })();

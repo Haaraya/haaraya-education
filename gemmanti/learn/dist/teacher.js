@@ -78,8 +78,9 @@ function TeacherApp() {
     nav: nav,
     ctx: ctx
   }, (v === "overview" || !nav.find(n => n[0] === v)) && /*#__PURE__*/React.createElement(TOverview, props), v === "roster" && /*#__PURE__*/React.createElement(TRoster, props), v === "assignments" && /*#__PURE__*/React.createElement(TAssignments, props), v === "teach" && /*#__PURE__*/React.createElement(TTeach, props), v === "spag" && /*#__PURE__*/React.createElement(SpagModule, {
-    key: state.route.block || "spag",
-    block: state.route.block
+    key: (state.route.block || "spag") + cls.id,
+    block: state.route.block,
+    cls: cls
   }), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheets, _extends({}, props, {
     showScores: cls.showScores !== false
   })), v === "reports" && /*#__PURE__*/React.createElement(TReports, props), v === "requests" && /*#__PURE__*/React.createElement(TRequests, {

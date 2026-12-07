@@ -42,7 +42,8 @@ const spCanSay = () => "speechSynthesis" in window;
 
 /* ---------- the module ---------- */
 function SpagModule({
-  block
+  block,
+  cls
 }) {
   const all = SPAG().weeks;
   const first = block ? all.find(w => w.b === block && w.ty !== "Review and assessment") : null;
@@ -58,9 +59,11 @@ function SpagModule({
   }, "SPaG could not load. Check the connection and try again.");
   if (open) return /*#__PURE__*/React.createElement(SpagWeek, {
     w: spWeek(open),
+    cls: cls,
     onBack: () => setOpen(null),
     onOpen: setOpen
   });
+  const cur = cls && cls.spagWeek ? spWeek(cls.spagWeek) : null;
   const n = s => String(s || "").toLowerCase();
   const found = q.trim() ? all.filter(w => w.words.some(x => n(x) === n(q.trim())) || n(w.f).includes(n(q.trim()))) : null;
   const list = found || all.filter(w => w.y === year && (!term || w.t === term));
@@ -114,7 +117,12 @@ function SpagModule({
     onClick: () => setQ("")
   }, "Clear"), !found && /*#__PURE__*/React.createElement("span", {
     className: "sp-lv"
-  }, year === 6 ? "Odyssey terms: Ganowa, Hikima, Nasara" : "Levels " + levels.map(l => l.replace("L0", "").replace("L", "")).join(", "))), block && first && /*#__PURE__*/React.createElement("div", {
+  }, year === 6 ? "Odyssey terms: Ganowa, Hikima, Nasara" : "Levels " + levels.map(l => l.replace("L0", "").replace("L", "")).join(", "))), cls && /*#__PURE__*/React.createElement("div", {
+    className: "sp-now card"
+  }, cur ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "This week's spelling for ", cls.name, ":"), " Year ", cur.y, ", week ", cur.w, " \xB7 ", cur.ty === "Review and assessment" ? "Review" : spLabel(cur.f)), /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn sm",
+    onClick: () => setOpen(cur.id)
+  }, "Open")) : /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "No spelling week set for ", cls.name, "."), " Open a week and press Set as this week's spelling. Pupils then see it on their own page.")), block && first && /*#__PURE__*/React.createElement("div", {
     className: "sp-note"
   }, "Showing the weeks for block ", block, ", which supports the book you came from."), found && /*#__PURE__*/React.createElement("h2", {
     className: "tg-h2"
@@ -147,9 +155,11 @@ function SpagModule({
 }
 function SpagWeek({
   w,
+  cls,
   onBack,
   onOpen
 }) {
+  const hl = React.useContext(HLStore);
   const [print, setPrint] = React.useState(null);
   const [paper, setPaper] = React.useState(() => {
     try {
@@ -191,7 +201,20 @@ function SpagWeek({
     n: "back"
   }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, cls && hl && (cls.spagWeek === w.id ? /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost",
+    onClick: () => hl.setClassSpag(cls.id, null),
+    title: "Press to clear"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "check",
+    s: 16
+  }), "This week's spelling for ", cls.name) : /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost",
+    onClick: () => hl.setClassSpag(cls.id, w.id)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "flag",
+    s: 16
+  }), "Set as this week's spelling")), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
     onClick: practice
   }, /*#__PURE__*/React.createElement(Icon, {
@@ -750,14 +773,64 @@ function SpagSheet({
 }
 
 /* ---------- pupil practice: Gemmanti.html?spag=<week id>, full screen, no sign-in needed ---------- */
+/* Pupil practice. In the pupil's own window (Gemmanti.html?spag=<week>), a signed-in pupil's games are saved
+   to their own record. Opened by the teacher as a pupil (childId), games are saved to that pupil. */
 function SpagPractice({
-  id
+  id,
+  childId,
+  onExit,
+  onSaved
 }) {
   const w = spWeek(id);
   const [mode, setMode] = React.useState(null);
+  const [saved, setSaved] = React.useState(null);
   React.useEffect(() => {
     if (w) document.title = "Spelling practice · Gemmanti";
   }, [w]);
+  const save = async (game, score, total) => {
+    setSaved("saving");
+    try {
+      if (!window.HLLive || !window.HaarayaSupabase) throw new Error("offline");
+      if (!childId) {
+        const s = (await window.HaarayaSupabase.auth.getSession()).data.session;
+        if (!s) {
+          setSaved(null);
+          return;
+        }
+      }
+      await HLLive.saveSpag(childId || null, id, game, score, total);
+      setSaved("saved");
+      if (onSaved) onSaved({
+        week: id,
+        game,
+        score,
+        total,
+        at: new Date().toISOString()
+      });
+    } catch (e) {
+      console.warn("SPaG practice not saved", e);
+      setSaved(childId ? "failed" : null);
+    }
+  };
+  const exitBtn = onExit ? /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: onExit
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "back",
+    s: 15
+  }), "Finish") : window.opener ? /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => window.close()
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "back",
+    s: 15
+  }), "Close") : /*#__PURE__*/React.createElement("a", {
+    className: "hl-btn ghost sm",
+    href: "../Haaraya%20Home.html"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "back",
+    s: 15
+  }), "My books");
   if (!w) return /*#__PURE__*/React.createElement("div", {
     className: "spp"
   }, /*#__PURE__*/React.createElement("div", {
@@ -768,7 +841,9 @@ function SpagPractice({
     className: "spp"
   }, /*#__PURE__*/React.createElement("div", {
     className: "spp-card"
-  }, /*#__PURE__*/React.createElement("img", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "spp-top"
+  }, exitBtn, /*#__PURE__*/React.createElement("span", null)), /*#__PURE__*/React.createElement("img", {
     className: "spp-logo",
     src: "assets/logo-spag.png",
     alt: "SPaG"
@@ -778,20 +853,27 @@ function SpagPractice({
     className: "spp-modes"
   }, modes.map(([k, t, d]) => /*#__PURE__*/React.createElement("button", {
     key: k,
-    onClick: () => setMode(k)
+    onClick: () => {
+      setSaved(null);
+      setMode(k);
+    }
   }, /*#__PURE__*/React.createElement("b", null, t), /*#__PURE__*/React.createElement("span", null, d)))), !spCanSay() && /*#__PURE__*/React.createElement("p", {
     className: "spp-note"
   }, "This device cannot read words aloud. Ask your teacher to say them.")));
   return /*#__PURE__*/React.createElement(SpagGame, {
     w: w,
     mode: mode,
-    onDone: () => setMode(null)
+    onDone: () => setMode(null),
+    onFinish: (sc, tot) => save(mode, sc, tot),
+    saved: saved
   });
 }
 function SpagGame({
   w,
   mode,
-  onDone
+  onDone,
+  onFinish,
+  saved
 }) {
   const items = React.useMemo(() => {
     if (mode === "gap") return w.it.gaps.map(g => ({
@@ -817,6 +899,13 @@ function SpagGame({
   const [fb, setFb] = React.useState(null);
   const inp = React.useRef(null);
   const it = items[i];
+  const sent = React.useRef(false);
+  React.useEffect(() => {
+    if (!it && items.length && !sent.current) {
+      sent.current = true;
+      if (onFinish) onFinish(score, items.length);
+    }
+  }, [it]);
   const norm = s => String(s || "").trim().replace(/[’]/g, "'").replace(/\s+/g, " ").replace(/[.!?]$/, "").toLowerCase();
   React.useEffect(() => {
     if (it && (mode === "listen" || mode === "dict")) spSay(it.word);
@@ -828,9 +917,13 @@ function SpagGame({
     className: "spp"
   }, /*#__PURE__*/React.createElement("div", {
     className: "spp-card"
-  }, /*#__PURE__*/React.createElement("h1", null, "Well done!"), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("h1", null, score * 2 >= items.length ? "Well done!" : "Good try!"), /*#__PURE__*/React.createElement("p", {
     className: "spp-big"
-  }, score, " of ", items.length, " right first time"), /*#__PURE__*/React.createElement("div", {
+  }, score, " of ", items.length, " right first time"), saved === "saved" && /*#__PURE__*/React.createElement("p", {
+    className: "spp-note"
+  }, "Saved. Your teacher can see it."), saved === "failed" && /*#__PURE__*/React.createElement("p", {
+    className: "spp-note"
+  }, "This score could not be saved."), /*#__PURE__*/React.createElement("div", {
     className: "spp-acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",

@@ -226,8 +226,9 @@ function LiveStaff({
   }, v === "teach" && /*#__PURE__*/React.createElement(TTeach, {
     cls: cls
   }), v === "spag" && /*#__PURE__*/React.createElement(SpagModule, {
-    key: state.route.block || "spag",
-    block: state.route.block
+    key: (state.route.block || "spag") + cls.id,
+    block: state.route.block,
+    cls: cls
   }), v === "benchmarks" && /*#__PURE__*/React.createElement(LiveBenchmarks, {
     key: cls.id,
     cls: cls,
@@ -259,6 +260,9 @@ function LiveStaff({
     size: "lg"
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, state.learners[drawer].name), /*#__PURE__*/React.createElement("p", null, cls.name))), /*#__PURE__*/React.createElement(LibReading, {
     L: state.learners[drawer]
+  }), /*#__PURE__*/React.createElement(SpagRecord, {
+    L: state.learners[drawer],
+    cls: cls
   }), /*#__PURE__*/React.createElement(BenchRecord, {
     L: state.learners[drawer],
     cls: cls
@@ -303,7 +307,7 @@ function LivePupils({
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Library reading"), /*#__PURE__*/React.createElement("th", null, "Family email"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Library reading"), /*#__PURE__*/React.createElement("th", null, "Spelling this week"), /*#__PURE__*/React.createElement("th", null, "Family email"), /*#__PURE__*/React.createElement("th", {
     className: "c"
   }, "Working"), /*#__PURE__*/React.createElement("th", {
     className: "c"
@@ -319,6 +323,9 @@ function LivePupils({
     size: "sm"
   }), l.name)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(LibLine, {
     L: l
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(SpagLine, {
+    L: l,
+    cls: cls
   })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(FamilyEmail, {
     L: l
   })), /*#__PURE__*/React.createElement("td", {
@@ -333,6 +340,69 @@ function LivePupils({
     className: "hl-btn sm",
     onClick: () => openPupil(l.id)
   }, "Open as pupil")))))))));
+}
+
+/* SPaG practice for the class's current week: games finished and the best score. */
+function spagBest(L, week) {
+  const g = (L.spag || []).filter(x => x.week === week);
+  if (!g.length) return null;
+  const best = g.reduce((a, x) => x.score / x.total > a.score / a.total ? x : a, g[0]);
+  return {
+    n: g.length,
+    best
+  };
+}
+function SpagLine({
+  L,
+  cls
+}) {
+  if (!cls.spagWeek) return /*#__PURE__*/React.createElement("span", {
+    className: "lib-none"
+  }, "No week set");
+  const b = spagBest(L, cls.spagWeek);
+  if (!b) return /*#__PURE__*/React.createElement("span", {
+    className: "lib-none"
+  }, "Not practised yet");
+  return /*#__PURE__*/React.createElement("span", {
+    className: "lib-line"
+  }, /*#__PURE__*/React.createElement("b", null, b.n, " game", b.n === 1 ? "" : "s"), cls.showScores && /*#__PURE__*/React.createElement("span", null, "Best ", b.best.score, " of ", b.best.total));
+}
+const SPAG_GAMES = {
+  lscwc: "Look, say, cover, write",
+  listen: "Listen and spell",
+  gap: "Fill the gap",
+  choose: "Choose the spelling",
+  dict: "Sentence dictation"
+};
+/* Every SPaG week the pupil has practised, newest first. */
+function SpagRecord({
+  L,
+  cls,
+  report
+}) {
+  const weeks = [...new Set((L.spag || []).map(x => x.week))];
+  if (!weeks.length) return report ? null : /*#__PURE__*/React.createElement("section", {
+    className: "lib-rec"
+  }, /*#__PURE__*/React.createElement("h3", null, "Spelling practice"), /*#__PURE__*/React.createElement("p", {
+    className: "lib-none"
+  }, "No spelling practice yet."));
+  const wk = id => {
+    const w = window.spWeek && spWeek(id);
+    return w ? `Year ${w.y}, week ${w.w}` : id;
+  };
+  const show = !cls || cls.showScores;
+  return /*#__PURE__*/React.createElement("section", {
+    className: report ? "rep-spag" : "lib-rec"
+  }, /*#__PURE__*/React.createElement("h3", null, "Spelling practice"), /*#__PURE__*/React.createElement("table", {
+    className: "rep-tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Week"), /*#__PURE__*/React.createElement("th", null, "Games"), show && /*#__PURE__*/React.createElement("th", null, "Best score"))), /*#__PURE__*/React.createElement("tbody", null, weeks.map(id => {
+    const b = spagBest(L, id);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: id
+    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, wk(id))), /*#__PURE__*/React.createElement("td", null, [...new Set(L.spag.filter(x => x.week === id).map(x => SPAG_GAMES[x.game] || x.game))].join(", ")), show && /*#__PURE__*/React.createElement("td", {
+      className: "num"
+    }, b.best.score, " of ", b.best.total));
+  }))));
 }
 
 /* One line of main-library reading for the pupils table. */
@@ -787,7 +857,11 @@ function LiveReport({
     }, hlScoreText(hlWsScore(r, c))));
   }))) : /*#__PURE__*/React.createElement("p", {
     className: "rep-none"
-  }, "No worksheets recorded yet."), /*#__PURE__*/React.createElement("footer", {
+  }, "No worksheets recorded yet."), /*#__PURE__*/React.createElement(SpagRecord, {
+    L: L,
+    cls: cls,
+    report: true
+  }), /*#__PURE__*/React.createElement("footer", {
     className: "rep-f"
   }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, "What the words mean."), " Not Yet: cannot do it yet. Developing: partly right, or not yet reliable. Secure: does it accurately. Beyond: uses it in something new. Not observed: the teacher did not see enough of this part to judge."), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, "Help"), " shows the most help your child needed: Modelled (the teacher showed how), Prompted (a hint), or Independent (no help).", cls.showScores ? " The score counts every answer: right 1, partly right ½, not yet 0. ★ marks work beyond the book." : "")));
 }
@@ -799,7 +873,8 @@ function LivePupil({
 }) {
   const {
     state,
-    go
+    go,
+    addSpag
   } = useHL();
   const r = state.route;
   const v = r.view;
@@ -835,7 +910,12 @@ function LivePupil({
     s: 16
   }), "Finish")), /*#__PURE__*/React.createElement("main", {
     className: "kid"
-  }, inWs ? /*#__PURE__*/React.createElement(WorksheetPlayer, {
+  }, v === "spagp" && cls && cls.spagWeek ? /*#__PURE__*/React.createElement(SpagPractice, {
+    id: cls.spagWeek,
+    childId: L.id,
+    onExit: () => go("worksheets"),
+    onSaved: rec => addSpag(L.id, rec)
+  }) : inWs ? /*#__PURE__*/React.createElement(WorksheetPlayer, {
     key: r.code,
     L: L,
     code: r.code
@@ -1010,8 +1090,11 @@ function LiveShelf({
   L
 }) {
   const {
-    go
+    go,
+    state
   } = useHL();
+  const cls = state.classes.find(c => c.id === L.classId);
+  const sw = cls && cls.spagWeek && window.spWeek ? spWeek(cls.spagWeek) : null;
   const label = {
     not_started: "",
     in_progress: "Not finished yet",
@@ -1020,7 +1103,16 @@ function LiveShelf({
   };
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "kid-h"
-  }, /*#__PURE__*/React.createElement("h1", null, "Hello, ", L.name.split(" ")[0], "!"), /*#__PURE__*/React.createElement("p", null, "Pick a worksheet.")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("h1", null, "Hello, ", L.name.split(" ")[0], "!"), /*#__PURE__*/React.createElement("p", null, "Pick a worksheet", sw ? ", or practise this week's spelling" : "", ".")), sw && /*#__PURE__*/React.createElement("button", {
+    className: "sp-kid card",
+    onClick: () => go("spagp")
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/logo-spag.png",
+    alt: "SPaG"
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "This week's spelling"), /*#__PURE__*/React.createElement("span", null, sw.words.slice(0, 6).join(", "), sw.words.length > 6 ? "…" : "")), /*#__PURE__*/React.createElement(Icon, {
+    n: "next",
+    s: 20
+  })), /*#__PURE__*/React.createElement("div", {
     className: "live-shelf"
   }, HLWS.list().map(w => {
     const r = hlWsRec(L, w.code);
