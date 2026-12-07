@@ -765,6 +765,7 @@ function WsItemArt({
    L1–L2 comprehension is heard aloud). Only the instruction or question is
    spoken, never the words or options the child is being asked to read. */
 const WS_VOICE_MAX_LEVEL = 2;
+const WS_WF_INTRO = "The first line of each task comes from our book. The next lines are new. Can you still do them?";
 function wsSay(text) {
   const t = String(text || "").replace(/\/([^/]+)\//g, " $1 ").replace(/\s+/g, " ").trim();
   if (!t) return;
@@ -1204,14 +1205,16 @@ function WorksheetPlayer({
     className: "ws-sec"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ws-sec-h"
-  }, /*#__PURE__*/React.createElement("h2", null, S.i, ". ", S.n), withTeacher(S.k) && /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("h2", null, S.i, ". ", S.n), w.level <= WS_VOICE_MAX_LEVEL && /*#__PURE__*/React.createElement(WsSpeak, {
+    text: [S.n + ".", S.k === "wf" ? WS_WF_INTRO : "", S.k === "ra" ? w.ra.reads === 2 ? "Read this twice to your teacher." : "Read this to your teacher." : "", withTeacher(S.k) ? "Do this with your teacher." : ""].join(" ")
+  }), withTeacher(S.k) && /*#__PURE__*/React.createElement("span", {
     className: "ws-with"
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "users",
     s: 16
   }), "Do this with your teacher")), S.k === "wf" && /*#__PURE__*/React.createElement("p", {
     className: "ws-intro"
-  }, "The first line of each task comes from our book. The next lines are new. Can you still do them?"), /*#__PURE__*/React.createElement(WorksheetSection, {
+  }, WS_WF_INTRO), /*#__PURE__*/React.createElement(WorksheetSection, {
     w: w,
     k: S.k,
     L: L,

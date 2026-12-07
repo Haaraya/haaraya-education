@@ -200,6 +200,7 @@ function WsItemArt({ it }) {
    L1–L2 comprehension is heard aloud). Only the instruction or question is
    spoken, never the words or options the child is being asked to read. */
 const WS_VOICE_MAX_LEVEL = 2;
+const WS_WF_INTRO = "The first line of each task comes from our book. The next lines are new. Can you still do them?";
 function wsSay(text) {
   const t = String(text || "").replace(/\/([^/]+)\//g, " $1 ").replace(/\s+/g, " ").trim();
   if (!t) return;
@@ -327,8 +328,8 @@ function WorksheetPlayer({ L, code }) {
     <nav className="ws-steps" aria-label="Worksheet parts">{WSX.SECS.map((s, i) => <button key={s.k} className={wsCls(i === sec && "on", wsAnswered(w, s.k, rec) && "done")} onClick={() => setSec(i)} aria-current={i === sec ? "step" : undefined}>
       <span className="n">{wsAnswered(w, s.k, rec) && i !== sec ? <Icon n="check" s={14} w={3} /> : s.i}</span><span className="l">{s.n}</span></button>)}</nav>
     <section className="ws-sec">
-      <div className="ws-sec-h"><h2>{S.i}. {S.n}</h2>{withTeacher(S.k) && <span className="ws-with"><Icon n="users" s={16} />Do this with your teacher</span>}</div>
-      {S.k === "wf" && <p className="ws-intro">The first line of each task comes from our book. The next lines are new. Can you still do them?</p>}
+      <div className="ws-sec-h"><h2>{S.i}. {S.n}</h2>{w.level <= WS_VOICE_MAX_LEVEL && <WsSpeak text={[S.n + ".", S.k === "wf" ? WS_WF_INTRO : "", S.k === "ra" ? (w.ra.reads === 2 ? "Read this twice to your teacher." : "Read this to your teacher.") : "", withTeacher(S.k) ? "Do this with your teacher." : ""].join(" ")} />}{withTeacher(S.k) && <span className="ws-with"><Icon n="users" s={16} />Do this with your teacher</span>}</div>
+      {S.k === "wf" && <p className="ws-intro">{WS_WF_INTRO}</p>}
       <WorksheetSection w={w} k={S.k} L={L} rec={rec} ro={ro} need={need} setResp={(id, x) => wsResp(L.id, code, id, x)} onReads={r => wsReads(L.id, code, r)} />
     </section>
     <div className="ws-foot">
