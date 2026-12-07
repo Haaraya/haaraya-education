@@ -450,9 +450,11 @@ function TfrRichText({ text }) {
 }
 function tfrSpeakText(raw, cue) {
   try {
-    if (!window.speechSynthesis) return;
+    if (!window.speechSynthesis && !window.HaarayaTTS) return;
     let t = tfrSpokenText(raw, cue);
     if (!t) return;
+    // Programme voice (Gemini, cached) first; falls back to the device voice.
+    if (window.HaarayaTTS) { window.HaarayaTTS.say(t); return; }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t);
     u.rate = 0.82; u.pitch = 1.05; u.lang = "en-GB";
@@ -480,6 +482,7 @@ function TfrReadAloudToggle() {
     e.stopPropagation();
     const nv = !on; setOn(nv);
     if (nv) tfrSpeakText("Reading aloud is on.");
+    else if (window.HaarayaTTS) window.HaarayaTTS.stop();
     else if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (er) { /* ignore */ } }
   };
   return (

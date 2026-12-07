@@ -23,6 +23,10 @@ const spLabel = f => f.replace(/\s*\/[^/]*\//g, "").replace(/\s+/g, " ").trim();
 
 /* Say a word or sentence aloud in British English, where the device can. */
 function spSay(text) {
+  if (window.HaarayaTTS) {
+    window.HaarayaTTS.say(text);
+    return true;
+  }
   try {
     const s = window.speechSynthesis;
     if (!s) return false;
