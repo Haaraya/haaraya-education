@@ -163,7 +163,8 @@
     s.learners = await buildPeople(Object.keys(classOf), classOf, true);
     var kidIds = Object.keys(s.learners);
     if (kidIds.length) {
-      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners), spagPractice(kidIds, s.learners)]);
+      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners), spagPractice(kidIds, s.learners), spagOwnWeeks(kidIds, s.learners)]);
+      s.assignments = await bookAssignments(kidIds, s.learners);
       var con = await sb().from("school_pupil_contacts").select("child_id,family_email").in("child_id", kidIds);
       if (!con.error) con.data.forEach(function (c) { if (s.learners[c.child_id]) s.learners[c.child_id].familyEmail = c.family_email || ""; });
     }
@@ -312,6 +313,72 @@
     return r.data;
   }
 
+  /* A pupil's own spelling week, when the teacher has given them one (spag_pupil_weeks.sql).
+     Missing table: every pupil follows the class week. */
+  async function spagOwnWeeks(childIds, learners) {
+    var r = await sb().from("spag_pupil_weeks").select("child_id,week_id").in("child_id", childIds);
+    if (r.error) return;
+    r.data.forEach(function (x) { if (learners[x.child_id]) learners[x.child_id].spagOwn = x.week_id; });
+  }
+  /* Give pupils their own week (a week id), or put them back on the class week (empty). */
+  async function setPupilSpag(childIds, week) {
+    var r = await sb().rpc("spag_set_pupil_weeks", { p_children: childIds, p_week: week || "" });
+    if (r.error) throw r.error;
+    return r.data;
+  }
+
+  /* Book assignments: the same "assignments" table the Haaraya website uses for
+     "read this next". A book's worksheet comes with the book. One row per pupil. */
+  async function bookAssignments(childIds, learners) {
+    var r = await sb().from("assignments").select("id,child_id,status,due_date,assigned_at,assignment_type,book:books(book_code,title,level)")
+      .in("child_id", childIds).eq("status", "assigned").order("assigned_at", { ascending: false });
+    if (r.error) { console.warn("[Gemmanti] assignments", r.error); return []; }
+    return (r.data || []).filter(function (x) { return x.book && x.book.book_code && learners[x.child_id]; }).map(function (x) {
+      var L = learners[x.child_id];
+      return { id: x.id, live: true, classId: L.classId, type: "book", ref: x.book.book_code, title: x.book.title || x.book.book_code,
+        level: parseInt(String(x.book.level || "").replace(/\D+/g, ""), 10) || 0,
+        due: x.due_date || null, created: day(x.assigned_at), at: Date.parse(x.assigned_at || "") || 0, to: [x.child_id] };
+    });
+  }
+  var bookIds = {};
+  async function bookIdByCode(code) {
+    if (bookIds[code]) return bookIds[code];
+    var r = await sb().from("books").select("id").eq("book_code", code).limit(1).maybeSingle();
+    if (r.error || !r.data) throw new Error("That book could not be found.");
+    return (bookIds[code] = r.data.id);
+  }
+  /* Assign a book (and its worksheet) to pupils. An existing row for the same
+     pupil and book is refreshed (new due date), never duplicated, as the website does. */
+  async function assignBook(childIds, code, due, meId) {
+    var bookId = await bookIdByCode(code);
+    var nowIso = new Date().toISOString(), out = [];
+    for (var i = 0; i < childIds.length; i++) {
+      var kid = childIds[i];
+      var ex = await sb().from("assignments").select("id").eq("child_id", kid).eq("book_id", bookId).limit(1).maybeSingle();
+      if (ex.error) throw ex.error;
+      var res;
+      if (ex.data && ex.data.id) {
+        res = await sb().from("assignments").update({ status: "assigned", assignment_type: "teacher", assigned_at: nowIso, due_date: due || null })
+          .eq("id", ex.data.id).select("id").maybeSingle();
+      } else {
+        res = await sb().from("assignments").insert({ child_id: kid, book_id: bookId, assigned_by_user_id: meId || null,
+          assignment_type: "teacher", status: "assigned", assigned_at: nowIso, due_date: due || null }).select("id").maybeSingle();
+      }
+      if (res.error) throw res.error;
+      if (!res.data) throw new Error("not allowed");
+      out.push(res.data.id);
+    }
+    return out;
+  }
+  async function unassign(ids) {
+    var r = await sb().from("assignments").delete().in("id", ids).select("id");
+    if (r.error) throw r.error;
+    if (!r.data || r.data.length < ids.length) throw new Error("not allowed");
+    return r.data.length;
+  }
+  /* Fresh assignments for a class's pupils, after a change. */
+  async function reloadAssignments(learners) { return bookAssignments(Object.keys(learners), learners); }
+
   async function setShowLibrary(classId, on) {
     var r = await sb().from("classrooms").update({ show_library: !!on }).eq("id", classId).select("id,show_library");
     if (r.error) throw r.error;
@@ -363,5 +430,5 @@
 
   async function signOut() { try { await window.HaarayaAuth.signOut(); } catch (e) {} }
 
-  window.HLLive = { demo: DEMO, load: load, saveWork: saveWork, saveReview: saveReview, setGemmanti: setGemmanti, setShowScores: setShowScores, setShowLibrary: setShowLibrary, setSpagWeek: setSpagWeek, saveSpag: saveSpag, books: books, setFamilyEmail: setFamilyEmail, emailReports: emailReports, ensureLogins: ensureLogins, resetPin: resetPin, signOut: signOut };
+  window.HLLive = { demo: DEMO, load: load, saveWork: saveWork, saveReview: saveReview, setGemmanti: setGemmanti, setShowScores: setShowScores, setShowLibrary: setShowLibrary, setSpagWeek: setSpagWeek, saveSpag: saveSpag, setPupilSpag: setPupilSpag, assignBook: assignBook, unassign: unassign, reloadAssignments: reloadAssignments, books: books, setFamilyEmail: setFamilyEmail, emailReports: emailReports, ensureLogins: ensureLogins, resetPin: resetPin, signOut: signOut };
 })();

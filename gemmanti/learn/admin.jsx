@@ -85,24 +85,24 @@ function SOverview() {
   return <>
     <div className="ph-h"><div><h1>Greenfield Primary School</h1><p>Term 1 · week 10 · Lagos</p></div></div>
     <div className="kpis">
-      <Kpi label="Enrolled learners" value={all.length} note={`${state.classes.length} classes`} />
+      <Kpi label="Enrolled pupils" value={all.length} note={`${state.classes.length} classes`} />
       <Kpi label="Teachers" value={state.teachers.length} note={`${state.teachers.filter(t => !t.classes.length).length} without a class`} />
-      <Kpi label="Active this week" value={Math.round(active / all.length * 100) + "%"} note={`${active} learners`} dir="up" />
+      <Kpi label="Active this week" value={Math.round(active / all.length * 100) + "%"} note={`${active} pupils`} dir="up" />
       <Kpi label="At or above level" value={Math.round(stats.reduce((s, x) => s + x.at * x.n, 0) / all.length) + "%"} note="vs. expected for grade" />
-      <Kpi label="Books per learner" value={(all.reduce((s, l) => s + l.booksDone.length, 0) / all.length).toFixed(1)} note="finished this term" />
+      <Kpi label="Books per pupil" value={(all.reduce((s, l) => s + l.booksDone.length, 0) / all.length).toFixed(1)} note="finished this term" />
     </div>
     <div className="grid2">
-      <div className="card"><div className="card-h"><div><h3>Reading-level distribution</h3><p>All learners, L1–L12</p></div></div><Bars data={dist} labels={AD.LEVELS.slice(0, 12).map(l => "L" + l.n)} h={190} /></div>
+      <div className="card"><div className="card-h"><div><h3>Reading-level distribution</h3><p>All pupils, L1–L12</p></div></div><Bars data={dist} labels={AD.LEVELS.slice(0, 12).map(l => "L" + l.n)} h={190} /></div>
       <div className="card"><div className="card-h"><div><h3>Level vs. expectation by class</h3></div><div className="legend"><span><i style={{ background: "var(--warn)" }}></i>Below</span><span><i style={{ background: "var(--forest)" }}></i>At</span><span><i style={{ background: "var(--forest-dk)", opacity: .55 }}></i>Above</span></div></div>
         <div className="hbars">{stats.map(s => <div className="r" key={s.c.id} style={{ gridTemplateColumns: "130px minmax(0,1fr) 44px" }}><span>{s.c.name.replace("Primary", "P")}</span><div className="tr"><i style={{ width: s.below / (s.n || 1) * 100 + "%", background: "var(--warn)" }}></i><i style={{ width: s.atExact / (s.n || 1) * 100 + "%", background: "var(--forest)" }}></i><i style={{ width: s.above / (s.n || 1) * 100 + "%", background: "var(--forest-dk)", opacity: .55 }}></i></div><span className="v">{s.below}</span></div>)}</div>
-        <p style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700, marginTop: 8 }}>Number on the right = learners below expected level</p></div>
+        <p style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700, marginTop: 8 }}>Number on the right = pupils below expected level</p></div>
     </div>
     <div className="grid2" style={{ marginTop: 16 }}>
-      <div className="card"><div className="card-h"><div><h3>Completion trend</h3><p>Average activities per learner per week</p></div></div><LineChart labels={AD.TERM_WEEKS} series={[{ name: "Activities", color: "#1A6E1A", data: act }]} h={190} /></div>
+      <div className="card"><div className="card-h"><div><h3>Completion trend</h3><p>Average activities per pupil per week</p></div></div><LineChart labels={AD.TERM_WEEKS} series={[{ name: "Activities", color: "#1A6E1A", data: act }]} h={190} /></div>
       <div className="card"><div className="card-h"><div><h3>Assessment trend</h3><p>Average check score, all classes</p></div></div><LineChart labels={AD.TERM_WEEKS} series={[{ name: "Score", color: "#C24400", data: scoreTrend }]} max={100} unit="%" h={190} /></div>
     </div>
     <div className="card" style={{ marginTop: 16 }}><div className="card-h"><div><h3>Class comparison</h3><p>Click a column to sort</p></div></div>
-      <div className="tbl-wrap"><table className="tbl"><thead><tr><th className="sort" onClick={() => setSort({ k: "grade", d: sort.k === "grade" ? -sort.d : 1 })}>Class</th><th>Teacher</th><Th k="n">Learners</Th><Th k="at">At/above level</Th><Th k="active">Active</Th><Th k="score">Avg score</Th><Th k="books">Books/learner</Th></tr></thead>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th className="sort" onClick={() => setSort({ k: "grade", d: sort.k === "grade" ? -sort.d : 1 })}>Class</th><th>Teacher</th><Th k="n">Pupils</Th><Th k="at">At/above level</Th><Th k="active">Active</Th><Th k="score">Avg score</Th><Th k="books">Books/pupil</Th></tr></thead>
         <tbody>{rows.map(s => <tr key={s.c.id}><td><b>{s.c.name}</b><div style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700 }}>Expected L{s.c.expected}</div></td><td>{s.teacher ? s.teacher.name : <span className="flag">Unassigned</span>}</td><td className="num">{s.n}</td><td className="num"><b style={{ color: s.at < 60 ? "var(--warn)" : "inherit" }}>{s.at}%</b></td><td className="num">{s.active}%</td><td className="num">{s.score != null ? s.score + "%" : "—"}</td><td className="num">{s.books}</td></tr>)}</tbody></table></div></div>
   </>;
 }
@@ -113,7 +113,7 @@ function SClasses() {
     <div className="ph-h"><div><h1>Classes & teachers</h1><p>{state.classes.length} classes · {state.teachers.length} teachers</p></div>
       <div className="acts"><button className="hl-btn ghost" onClick={() => { setF({ name: "", email: "" }); setM("t"); }}><Icon n="plus" s={16} />Invite teacher</button><button className="hl-btn" onClick={() => { setF({ name: "", grade: 1 }); setM("c"); }}><Icon n="plus" s={16} />New class</button></div></div>
     <div className="stack">
-      <div className="card"><div className="card-h"><h3>Classes</h3></div><div className="tbl-wrap"><table className="tbl"><thead><tr><th>Class</th><th>Expected level</th><th className="num">Learners</th><th>Teacher</th></tr></thead>
+      <div className="card"><div className="card-h"><h3>Classes</h3></div><div className="tbl-wrap"><table className="tbl"><thead><tr><th>Class</th><th>Expected level</th><th className="num">Pupils</th><th>Teacher</th></tr></thead>
         <tbody>{state.classes.map(c => <tr key={c.id}><td><b>{c.name}</b></td><td><LevelTag l={c.expected} /></td><td className="num">{hlClassLearners(state, c.id).length}</td><td><select className="hl-select" value={c.teacherId || ""} onChange={e => assignTeacher(c.id, e.target.value)} aria-label={`Teacher for ${c.name}`}><option value="">Unassigned</option>{state.teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></td></tr>)}</tbody></table></div></div>
       <div className="card"><div className="card-h"><h3>Teachers</h3></div><div className="tbl-wrap"><table className="tbl"><thead><tr><th>Teacher</th><th>Email</th><th>Classes</th><th>Status</th></tr></thead>
         <tbody>{state.teachers.map(t => <tr key={t.id}><td><span className="who"><Avatar name={t.name} size="sm" />{t.name}</span></td><td>{t.email}</td><td>{t.classes.map(id => state.classes.find(c => c.id === id)?.name).filter(Boolean).join(", ") || "—"}</td><td><Status s={t.invited ? "in_progress" : "complete"} label={t.invited ? "Invite sent" : "Active"} /></td></tr>)}</tbody></table></div></div>
@@ -136,13 +136,13 @@ function SLearners() {
   ls.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || a.name.localeCompare(b.name));
   return <>
     <div className="ph-h"><div><h1>Enrolment</h1><p>{Object.values(state.learners).filter(l => l.schoolId === "gf").length} learners enrolled</p></div></div>
-    <div className="card" style={{ marginBottom: 16 }}><div className="card-h"><h3>Enrol a learner</h3></div>
-      <div className="filters" style={{ margin: 0 }}><input className="hl-input" style={{ minWidth: 240 }} placeholder="Learner's full name" value={name} onChange={e => setName(e.target.value)} />
+    <div className="card" style={{ marginBottom: 16 }}><div className="card-h"><h3>Enrol a pupil</h3></div>
+      <div className="filters" style={{ margin: 0 }}><input className="hl-input" style={{ minWidth: 240 }} placeholder="Pupil's full name" value={name} onChange={e => setName(e.target.value)} />
         <select className="hl-select" value={cid} onChange={e => setCid(e.target.value)}>{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <button className="hl-btn" disabled={!name.trim()} onClick={() => { enroll(name.trim(), cid); setName(""); }}>Enrol</button>
         <span style={{ fontSize: 13, color: "var(--ink-soft)", fontWeight: 600 }}>Starts at the class's expected level until a placement check is taken.</span></div></div>
-    <div className="card"><div className="filters"><input className="hl-input s" placeholder="Search learners" value={q} onChange={e => setQ(e.target.value)} /><select className="hl-select" value={fc} onChange={e => setFc(e.target.value)}><option value="all">All classes</option>{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><span style={{ marginLeft: "auto", fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>{ls.length} shown</span></div>
-      <div className="tbl-wrap" style={{ maxHeight: 520, overflowY: "auto" }}><table className="tbl"><thead><tr><th>Learner</th><th>Class</th><th>Level</th><th className="num">Books</th><th>Last active</th></tr></thead>
+    <div className="card"><div className="filters"><input className="hl-input s" placeholder="Search pupils" value={q} onChange={e => setQ(e.target.value)} /><select className="hl-select" value={fc} onChange={e => setFc(e.target.value)}><option value="all">All classes</option>{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><span style={{ marginLeft: "auto", fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>{ls.length} shown</span></div>
+      <div className="tbl-wrap" style={{ maxHeight: 520, overflowY: "auto" }}><table className="tbl"><thead><tr><th>Pupil</th><th>Class</th><th>Level</th><th className="num">Books</th><th>Last active</th></tr></thead>
         <tbody>{ls.map(l => <tr key={l.id} className={l.isNew ? "live" : ""}><td><span className="who"><Avatar name={l.name} size="sm" />{l.name}{l.isNew && <Status s="in_progress" label="New" />}</span></td><td>{state.classes.find(c => c.id === l.classId)?.name}</td><td><LevelTag l={l.level} /></td><td className="num">{l.booksDone.length}</td><td>{dayLabel(l.lastActive)}</td></tr>)}</tbody></table></div></div>
   </>;
 }
@@ -151,13 +151,13 @@ function SReports() {
   const [type, setType] = React.useState("summary"); const [cid, setCid] = React.useState("all");
   const classes = state.classes.filter(c => cid === "all" || c.id === cid);
   let head, body;
-  if (type === "summary") { head = ["Class", "Teacher", "Learners", "At/above level %", "Active %", "Avg score %", "Books/learner"]; body = classes.map(c => { const s = classStats(state, c); return [c.name, s.teacher?.name || "Unassigned", s.n, s.at, s.active, s.score ?? "", s.books]; }); }
+  if (type === "summary") { head = ["Class", "Teacher", "Pupils", "At/above level %", "Active %", "Avg score %", "Books/pupil"]; body = classes.map(c => { const s = classStats(state, c); return [c.name, s.teacher?.name || "Unassigned", s.n, s.at, s.active, s.score ?? "", s.books]; }); }
   else { const ls = classes.flatMap(c => hlClassLearners(state, c.id).map(l => [l, c]));
-    if (type === "learners") { head = ["Learner", "Class", "Level", "Level %", "Books finished", "Last active", "Flags"]; body = ls.map(([l, c]) => [l.name, c.name, "L" + l.level, l.levelPct, l.booksDone.length, dayLabel(l.lastActive), hlFlags(l, c).join("; ")]); }
+    if (type === "learners") { head = ["Pupil", "Class", "Level", "Level %", "Books finished", "Last active", "Flags"]; body = ls.map(([l, c]) => [l.name, c.name, "L" + l.level, l.levelPct, l.booksDone.length, dayLabel(l.lastActive), hlFlags(l, c).join("; ")]); }
     else if (type === "levels") { head = ["Class", ...AD.LEVELS.slice(0, 12).map(l => "L" + l.n)]; body = classes.map(c => [c.name, ...AD.LEVELS.slice(0, 12).map(lv => hlClassLearners(state, c.id).filter(l => l.level === lv.n).length)]); }
-    else { head = ["Learner", "Class", "Lesson", "Attempts", "Latest score", "Result"]; body = ls.filter(([l]) => l.lessons[AD.LESSON_ID] && l.lessons[AD.LESSON_ID].attempts.length).map(([l, c]) => { const r = l.lessons[AD.LESSON_ID]; const a = hlLastAttempt(r); return [l.name, c.name, AD.LESSON.title, r.attempts.length, `${a.score}/${a.total}`, a.pass ? "Pass" : "Fail"]; }); }
+    else { head = ["Pupil", "Class", "Lesson", "Attempts", "Latest score", "Result"]; body = ls.filter(([l]) => l.lessons[AD.LESSON_ID] && l.lessons[AD.LESSON_ID].attempts.length).map(([l, c]) => { const r = l.lessons[AD.LESSON_ID]; const a = hlLastAttempt(r); return [l.name, c.name, AD.LESSON.title, r.attempts.length, `${a.score}/${a.total}`, a.pass ? "Pass" : "Fail"]; }); }
   }
-  const names = { summary: "Class summary", learners: "Learner progress", levels: "Reading levels", assessment: "Assessment results" };
+  const names = { summary: "Class summary", learners: "Pupil progress", levels: "Reading levels", assessment: "Assessment results" };
   return <>
     <div className="ph-h"><div><h1>Reports</h1><p>Preview, then download as CSV for spreadsheets or governors' reports</p></div></div>
     <div className="card"><div className="filters">
@@ -186,19 +186,19 @@ function AOverview() {
     <div className="ph-h"><div><h1>Platform overview</h1><p>All organisations · Term 1</p></div></div>
     <div className="kpis">
       <Kpi label="Organisations" value={AD.SCHOOLS.length} note={`${live.length} live · ${AD.SCHOOLS.length - live.length} onboarding`} />
-      <Kpi label="Learners" value={tot("learners").toLocaleString()} note="enrolled" />
+      <Kpi label="Pupils" value={tot("learners").toLocaleString()} note="enrolled" />
       <Kpi label="Teachers" value={tot("teachers")} />
       <Kpi label="Weekly active" value={AD.PLATFORM_WEEKLY[9]} note="+5% vs last week" dir="up" />
       <Kpi label="Books opened" value={AD.PLATFORM_BOOKS[9].toLocaleString()} note="this week" />
     </div>
     <div className="grid2">
-      <div className="card"><div className="card-h"><div><h3>Weekly active learners</h3></div></div><LineChart labels={AD.TERM_WEEKS} series={[{ name: "Active", color: "#1A6E1A", data: AD.PLATFORM_WEEKLY }]} h={190} /></div>
+      <div className="card"><div className="card-h"><div><h3>Weekly active pupils</h3></div></div><LineChart labels={AD.TERM_WEEKS} series={[{ name: "Active", color: "#1A6E1A", data: AD.PLATFORM_WEEKLY }]} h={190} /></div>
       <div className="card"><div className="card-h"><div><h3>Books opened per week</h3></div></div><LineChart labels={AD.TERM_WEEKS} series={[{ name: "Books", color: "#1565C0", data: AD.PLATFORM_BOOKS }]} h={190} /></div>
     </div>
     <div className="grid2" style={{ marginTop: 16 }}>
-      <div className="card"><div className="card-h"><div><h3>Outcomes: average level gain this term</h3><p>Levels gained per learner</p></div></div>
+      <div className="card"><div className="card-h"><div><h3>Outcomes: average level gain this term</h3><p>Levels gained per pupil</p></div></div>
         <div className="hbars">{live.map(s => { const g = AD.ORG_STATS[s.id].avgGain; return <div className="r" key={s.id} style={{ gridTemplateColumns: "170px minmax(0,1fr) 44px" }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name}</span><div className="tr"><i style={{ width: g / 1.5 * 100 + "%", background: "var(--forest)" }}></i></div><span className="v">+{g}</span></div>; })}</div></div>
-      <div className="card"><div className="card-h"><div><h3>Active rate by organisation</h3><p>Learners active in the last 7 days</p></div></div>
+      <div className="card"><div className="card-h"><div><h3>Active rate by organisation</h3><p>Pupils active in the last 7 days</p></div></div>
         <div className="hbars">{live.map(s => { const a = AD.ORG_STATS[s.id].active; return <div className="r" key={s.id} style={{ gridTemplateColumns: "170px minmax(0,1fr) 44px" }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name}</span><div className="tr"><i style={{ width: a + "%", background: a < 70 ? "var(--yellow-dk)" : "var(--forest)" }}></i></div><span className="v">{a}%</span></div>; })}</div></div>
     </div>
   </>;
@@ -211,11 +211,11 @@ function AOrgs() {
   return <>
     <div className="ph-h"><div><h1>Organisations</h1><p>Schools, libraries, community groups and government cohorts</p></div></div>
     <div className="card"><div className="filters"><input className="hl-input s" placeholder="Search name or city" value={q} onChange={e => setQ(e.target.value)} /><div className="seg">{["all", "Active", "Pilot", "Onboarding"].map(k => <button key={k} className={t === k ? "on" : ""} onClick={() => setT(k)}>{k === "all" ? "All" : k}</button>)}</div></div>
-      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Organisation</th><th>Type</th><th>Location</th><th className="num">Learners</th><th className="num">Teachers</th><th className="num">Active</th><th className="num">Collections</th><th>Status</th></tr></thead>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Organisation</th><th>Type</th><th>Location</th><th className="num">Pupils</th><th className="num">Teachers</th><th className="num">Active</th><th className="num">Collections</th><th>Status</th></tr></thead>
         <tbody>{rows.map(s => { const st = AD.ORG_STATS[s.id]; return <tr key={s.id} className="click" onClick={() => setOpen(s.id)}><td><b>{s.name}</b><div style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700 }}>Since {s.since}</div></td><td>{s.type}</td><td>{s.city}</td><td className="num">{st.learners.toLocaleString()}</td><td className="num">{st.teachers}</td><td className="num">{st.active ? st.active + "%" : "—"}</td><td className="num">{state.orgCollections[s.id].length}</td><td><Status s={s.status === "Active" ? "complete" : s.status === "Pilot" ? "in_progress" : "not_started"} label={s.status} /></td></tr>; })}</tbody></table></div></div>
     {o && <Drawer onClose={() => setOpen(null)}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 16 }}><div><h2 style={{ fontSize: 22, fontWeight: 900 }}>{o.name}</h2><p style={{ color: "var(--ink-soft)", fontWeight: 700, fontSize: 14 }}>{o.type} · {o.city} · since {o.since}</p></div><button className="x-btn" onClick={() => setOpen(null)}><Icon n="x" /></button></div>
-      <div className="kpis" style={{ gridTemplateColumns: "repeat(3,1fr)" }}><Kpi label="Learners" value={os.learners.toLocaleString()} /><Kpi label="Classes" value={os.classes} /><Kpi label="Active" value={os.active ? os.active + "%" : "—"} /></div>
+      <div className="kpis" style={{ gridTemplateColumns: "repeat(3,1fr)" }}><Kpi label="Pupils" value={os.learners.toLocaleString()} /><Kpi label="Classes" value={os.classes} /><Kpi label="Active" value={os.active ? os.active + "%" : "—"} /></div>
       <div className="card"><div className="card-h"><h3>Assigned collections</h3></div>{state.orgCollections[o.id].length ? <div className="feed">{state.orgCollections[o.id].map(id => { const c = AD.COLLECTIONS.find(c => c.id === id); return <div key={id}><span><b>{c.name}</b> · {c.levels}</span><span style={{ fontSize: 13, color: "var(--ink-soft)", fontWeight: 700 }}>{c.titles} items</span></div>; })}</div> : <p className="note">No content assigned yet. Use Content access to grant collections.</p>}</div>
     </Drawer>}
   </>;
@@ -233,14 +233,14 @@ function AUsers() {
   const [q, setQ] = React.useState(""); const [r, setR] = React.useState("all");
   const rows = state.adminUsers.filter(u => (r === "all" || u.role === r) && (!q || (u.name + u.email + u.org).toLowerCase().includes(q.toLowerCase())));
   return <>
-    <div className="ph-h"><div><h1>Users & access</h1><p>Roles control what each person can see. Learner accounts are managed by their school.</p></div></div>
+    <div className="ph-h"><div><h1>Users & access</h1><p>Roles control what each person can see. Pupil accounts are managed by their school.</p></div></div>
     <div className="card"><div className="filters"><input className="hl-input s" placeholder="Search people or organisations" value={q} onChange={e => setQ(e.target.value)} /><select className="hl-select" value={r} onChange={e => setR(e.target.value)}><option value="all">All roles</option>{["Teacher", "School admin", "Parent", "Haaraya admin"].map(x => <option key={x}>{x}</option>)}</select></div>
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Person</th><th>Organisation</th><th>Role</th><th>Access</th></tr></thead>
         <tbody>{rows.map(u => <tr key={u.id} style={u.active ? null : { opacity: .6 }}><td><span className="who"><Avatar name={u.name} size="sm" /><span>{u.name}<div style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 600 }}>{u.email}</div></span></span></td><td>{u.org}</td>
           <td><select className="hl-select" value={u.role} onChange={e => setUserRole(u.id, e.target.value)}>{["Teacher", "School admin", "Parent", "Haaraya admin"].map(x => <option key={x}>{x}</option>)}</select></td>
           <td><div style={{ display: "flex", gap: 10, alignItems: "center" }}><button className={"toggle" + (u.active ? " on" : "")} onClick={() => toggleUser(u.id)} aria-pressed={u.active} aria-label="Access"></button><span style={{ fontSize: 13, fontWeight: 700 }}>{u.active ? "Enabled" : "Suspended"}</span></div></td></tr>)}</tbody></table></div>
       <div style={{ marginTop: 16 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Role permissions</div>
-        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Permission</th><th>Learner</th><th>Parent</th><th>Teacher</th><th>School admin</th><th>Haaraya admin</th></tr></thead><tbody>
+        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Permission</th><th>Pupil</th><th>Parent</th><th>Teacher</th><th>School admin</th><th>Haaraya admin</th></tr></thead><tbody>
           {[["Read books & complete lessons", 1, 0, 0, 0, 0], ["View own children's progress", 0, 1, 0, 0, 0], ["Assign approved content to classes", 0, 0, 1, 1, 1], ["View class reports", 0, 0, 1, 1, 1], ["Manage teachers, classes, enrolment", 0, 0, 0, 1, 1], ["Grant collections to organisations", 0, 0, 0, 0, 1], ["Create, edit or publish content", 0, 0, 0, 0, 0]].map(([p, ...v]) => <tr key={p}><td>{p}</td>{v.map((x, i) => <td key={i}>{x ? <Icon n="check" s={16} w={3} /> : <span style={{ color: "var(--ink-soft)" }}>—</span>}</td>)}</tr>)}
         </tbody></table></div>
         <p style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700, marginTop: 8 }}>Content creation is limited to Haaraya Studio's internal authors.</p></div>

@@ -416,6 +416,79 @@ function HLProvider({
         toast("Couldn’t set it. Try again.");
       });else toast(week ? "This week's spelling is set" : "This week's spelling is cleared");
     },
+    /* A pupil's own spelling week (week id), or back to the class week (null). */
+    setPupilSpag: (ids, week) => {
+      const was = {};
+      ids.forEach(id => {
+        const L = latest.current.learners[id];
+        was[id] = L ? L.spagOwn || null : null;
+      });
+      const flip = f => up(s => {
+        ids.forEach(id => {
+          const L = s.learners[id];
+          if (L) L.spagOwn = f(id);
+        });
+      });
+      flip(() => week);
+      const msg = week ? ids.length === 1 ? "Own spelling list set" : `Own spelling list set for ${ids.length} pupils` : ids.length === 1 ? "Back on the class spelling list" : `${ids.length} pupils back on the class spelling list`;
+      if (latest.current.live && window.HLLive) HLLive.setPupilSpag(ids, week).then(() => toast(msg)).catch(e => {
+        console.warn(e);
+        flip(id => was[id]);
+        toast("Couldn’t change it. Try again.");
+      });else toast(msg);
+    },
+    /* Assign a book (its worksheet comes with it) to pupils: one assignment per pupil. */
+    assignBook: async (classId, ids, code, title, due) => {
+      const S = latest.current;
+      if (S.live && window.HLLive) {
+        try {
+          await HLLive.assignBook(ids, code, due, S.me && S.me.id);
+          const fresh = await HLLive.reloadAssignments(S.learners);
+          up(s => {
+            s.assignments = fresh;
+          });
+          toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} pupils`);
+          return true;
+        } catch (e) {
+          console.warn(e);
+          toast("Couldn’t assign it. Try again.");
+          return false;
+        }
+      }
+      up(s => {
+        s.assignments = s.assignments.filter(a => !(a.type === "book" && a.ref === code && Array.isArray(a.to) && a.to.length === 1 && ids.includes(a.to[0])));
+        ids.forEach((id, i) => s.assignments.unshift({
+          id: "a" + Date.now() + i,
+          classId,
+          type: "book",
+          ref: code,
+          title,
+          due: due || null,
+          created: hlToday(),
+          at: Date.now(),
+          to: [id]
+        }));
+      });
+      toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} pupils`);
+      return true;
+    },
+    unassign: async ids => {
+      const S = latest.current;
+      if (S.live && window.HLLive) {
+        try {
+          await HLLive.unassign(ids);
+        } catch (e) {
+          console.warn(e);
+          toast("Couldn’t remove it. Try again.");
+          return false;
+        }
+      }
+      up(s => {
+        s.assignments = s.assignments.filter(a => !ids.includes(a.id));
+      });
+      toast("Assignment removed");
+      return true;
+    },
     addSpag: (lid, rec) => up(s => {
       const L = s.learners[lid];
       if (L) (L.spag = L.spag || []).unshift(rec);

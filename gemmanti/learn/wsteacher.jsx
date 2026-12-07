@@ -9,15 +9,15 @@ function HelpChip({ h }) { return h ? <span className="rate help" title={WT.HELP
 const WS_STATUS = { not_started: ["not_started", "Not started"], in_progress: ["in_progress", "Working on it"], handed_in: ["handed", "Handed in"], reviewed: ["complete", "Recorded"] };
 function WsStatus({ s }) { const [c, l] = WS_STATUS[s] || WS_STATUS.not_started; return <span className={"hl-status " + c}>{l}</span>; }
 
-function TWorksheets({ cls, learners, openAssign, showScores }) {
+function TWorksheets({ cls, learners, openAssign, showScores, initial, onBack }) {
   const { state } = useHL();
   const asg = state.assignments.filter(a => a.classId === cls.id && a.type === "worksheet");
   const toRecord = ref => learners.filter(l => hlWsRec(l, ref).status === "handed_in").length;
   const firstDue = asg.find(x => toRecord(x.ref) > 0);
-  const [code, setCode] = React.useState(firstDue ? firstDue.ref : asg[0] ? asg[0].ref : WT.list()[0].code);
+  const [code, setCode] = React.useState(initial && WT.get(initial) ? initial : firstDue ? firstDue.ref : asg[0] ? asg[0].ref : WT.list()[0].code);
   const [open, setOpen] = React.useState(null); const [guide, setGuide] = React.useState(false); const [f, setF] = React.useState("all");
   const w = WT.get(code); const a = asg.find(x => x.ref === code);
-  const tgt = learners.filter(l => !a || a.to === "all" || a.to.includes(l.id)).sort((x, y) => x.name.localeCompare(y.name));
+  const tgt = learners.filter(l => onBack || !a || a.to === "all" || a.to.includes(l.id)).sort((x, y) => x.name.localeCompare(y.name));
   const recs = tgt.map(l => [l, hlWsRec(l, code)]);
   const cnt = s => recs.filter(([, r]) => r.status === s).length;
   const [q, setQ] = React.useState("");
@@ -26,7 +26,7 @@ function TWorksheets({ cls, learners, openAssign, showScores }) {
   const rows = recs.filter(([l, r]) => (f === "all" || r.status === f) && (!q.trim() || l.name.toLowerCase().includes(q.trim().toLowerCase())));
   const dist = k => RATE_ORDER.map(r => [r, recs.filter(([, x]) => x.ratings && x.ratings[k] === r).length]);
   return <>
-    <div className="ph-h"><div><h1>Worksheets</h1><p>{cls.name} · ratings follow the Haaraya teacher guide</p></div>
+    <div className="ph-h"><div>{onBack && <button className="back" onClick={onBack}><Icon n="back" />All reading groups</button>}<h1>{onBack ? "Marking" : "Worksheets"}</h1><p>{cls.name}{onBack ? ` · ${learners.length} pupil${learners.length === 1 ? "" : "s"} in this reading group` : ""} · ratings follow the Haaraya teacher guide</p></div>
       <div className="acts"><a className="hl-btn ghost" href={"../Haaraya%20Print.html?book=" + encodeURIComponent(code)} target="_blank" rel="noopener"><Icon n="dl" s={16} />Print book</a><PaperPick /><MaterialDownload code={code} kind="worksheet" /><MaterialDownload code={code} kind="guide" /><button className="hl-btn ghost" onClick={() => setGuide(true)}><Icon n="book" s={16} />Teacher’s Answers and Progress Guidance</button>{openAssign && <button className="hl-btn" onClick={() => openAssign({ type: "worksheet" })}><Icon n="plus" s={16} />Assign a worksheet</button>}</div></div>
     <div className="filters">
       <WsPicker code={code} setCode={setCode} asg={asg} toRecord={toRecord} />
@@ -34,17 +34,17 @@ function TWorksheets({ cls, learners, openAssign, showScores }) {
       <div className="seg">{[["all", "All", tgt.length], ["handed_in", "To record", cnt("handed_in")], ["reviewed", "Recorded", cnt("reviewed")], ["in_progress", "Working", cnt("in_progress")], ["not_started", "Not started", tgt.length - cnt("handed_in") - cnt("reviewed") - cnt("in_progress")]].map(([k, l, n]) => <button key={k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{l} · {n}</button>)}</div>
     </div>
     <div className="card ws-sum">
-      <div className="ws-sum-b"><div className="th"><Cover book={hlBook(code)} /></div><div><div className="eyebrow">Level {w.level} · {w.strand} · {w.code}</div><h3>{w.title}</h3><p>{w.blurb}</p>{a ? <p className="meta">Due {new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {a.to === "all" ? "whole class" : a.to.length === 1 && state.learners[a.to[0]] ? state.learners[a.to[0]].name : a.to.length + " learners"}</p> : !window.HL_LIVE_ON && <p className="meta">Not assigned to this class</p>}</div></div>
+      <div className="ws-sum-b"><div className="th"><Cover book={hlBook(code)} /></div><div><div className="eyebrow">Level {w.level} · {w.strand} · {w.code}</div><h3>{w.title}</h3><p>{w.blurb}</p>{a ? <p className="meta">Due {new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {a.to === "all" ? "whole class" : a.to.length === 1 && state.learners[a.to[0]] ? state.learners[a.to[0]].name : a.to.length + " pupils"}</p> : !window.HL_LIVE_ON && <p className="meta">Not assigned to this class</p>}</div></div>
       <div className="ws-dist">{WT.SECS.map(s => <div key={s.k}><span>{s.n}</span><div className="ws-dist-r">{dist(s.k).map(([r, n]) => <span key={r} className={"ws-dist-c r-" + r} title={`${WT.RATINGS[r]}: ${n}`}><b>{r}</b>{n}</span>)}</div></div>)}</div>
     </div>
-    <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl ws-grid"><thead><tr><th>Learner</th><th>Status</th>{WT.SECS.map(s => <th key={s.k} className="c" title={s.n}>{s.n.split(" ").map(x => x[0]).join("")}</th>)}<th className="c" title="Overall help">Help</th>{showScores && <th className="c">Score</th>}<th></th></tr></thead>
+    <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl ws-grid"><thead><tr><th>Pupil</th><th>Status</th>{WT.SECS.map(s => <th key={s.k} className="c" title={s.n}>{s.n.split(" ").map(x => x[0]).join("")}</th>)}<th className="c" title="Overall help">Help</th>{showScores && <th className="c">Score</th>}<th></th></tr></thead>
       <tbody>{rows.map(([l, r]) => <tr key={l.id} className={r.status === "handed_in" ? "live" : ""}>
         <td><button className="who linkish" onClick={() => setOpen(l.id)}><Avatar name={l.name} size="sm" />{l.name}</button></td>
         <td><WsStatus s={r.status} /></td>
         {WT.SECS.map(s => <td key={s.k} className="c"><RateChip r={r.ratings && r.ratings[s.k]} /></td>)}
         <td className="c"><HelpChip h={r.help} /></td>{showScores && <td className="c num">{hlScoreText(hlWsScore(r, code))}</td>}
         <td className="c"><button className={"hl-btn sm " + (r.status === "handed_in" ? "" : "ghost")} onClick={() => setOpen(l.id)}>{r.status === "handed_in" ? "Record" : r.status === "reviewed" ? "Open" : "Record"}</button></td></tr>)}
-        {!rows.length && <tr><td colSpan={showScores ? 9 : 8}><div className="empty" style={{ border: 0 }}>No learners here.</div></td></tr>}</tbody></table></div>
+        {!rows.length && <tr><td colSpan={showScores ? 9 : 8}><div className="empty" style={{ border: 0 }}>No pupils here.</div></td></tr>}</tbody></table></div>
       <p className="ws-legend">WF Word Focus · RIA Read It Again · TAI Think About It · SWYK Show What You Know · NY Not Yet · D Developing · S Secure · B Beyond · – not observed · A absent · blank not yet recorded · Help: M Modelled, P Prompted, I Independent</p></div>
     {open && <WsReview L={state.learners[open]} code={code} onClose={() => setOpen(null)} />}
     {guide && <WsGuide w={w} onClose={() => setGuide(false)} />}

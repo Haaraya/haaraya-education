@@ -71,6 +71,7 @@ function SpagModule({ block, cls }) {
 function SpagWeek({ w, cls, onBack, onOpen }) {
   const hl = React.useContext(HLStore);
   const [print, setPrint] = React.useState(null);
+  const [own, setOwn] = React.useState(false);
   const [paper, setPaper] = React.useState(() => { try { return localStorage.getItem("haaraya:print-paper") === "letter" ? "letter" : "a4"; } catch (e) { return "a4"; } });
   React.useEffect(() => {
     if (!print) return;
@@ -88,12 +89,14 @@ function SpagWeek({ w, cls, onBack, onOpen }) {
   return <>
     <style>{`@page{size:${paper === "letter" ? "letter" : "A4"};margin:14mm}`}</style>
     <div className="no-print">
+      {own && cls && hl && <OwnSpellingModal cls={cls} learners={hlClassLearners(hl.state, cls.id)} preset={{ ids: [], week: w.id }} onClose={() => setOwn(false)} />}
       <div className="ph-h"><div><button className="back" onClick={onBack}><Icon n="back" />All weeks</button>
         <h1>Year {w.y}, week {w.w}</h1><p>Term {w.t} · {w.lv} · block {w.b} · {w.ty}{w.od ? " · " + w.od : ""}</p></div>
         <div className="acts">
           {cls && hl && (cls.spagWeek === w.id
             ? <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, null)} title="Press to clear"><Icon n="check" s={16} />This week's spelling for {cls.name}</button>
             : <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, w.id)}><Icon n="flag" s={16} />Set as this week's spelling</button>)}
+          {cls && hl && window.OwnSpellingModal && <button className="hl-btn ghost" onClick={() => setOwn(true)}><Icon n="users" s={16} />Set for pupils</button>}
           <button className="hl-btn" onClick={practice}><Icon n="play" s={16} />Pupil practice</button></div></div>
       <div className="sp-print card">
         <span className="tg-unit-l">Print for the children</span>

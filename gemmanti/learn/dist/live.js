@@ -234,7 +234,7 @@ function LiveStaff({
     cls: cls,
     learners: learners,
     openRecords: setDrawer
-  }), v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && /*#__PURE__*/React.createElement(TWorksheets, {
+  }), v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && /*#__PURE__*/React.createElement(TWorksheetGroups, {
     key: cls.id,
     cls: cls,
     learners: learners,
@@ -345,16 +345,22 @@ function SpagLine({
   L,
   cls
 }) {
-  if (!cls.spagWeek) return /*#__PURE__*/React.createElement("span", {
+  const wk = L.spagOwn || cls.spagWeek;
+  const own = L.spagOwn ? /*#__PURE__*/React.createElement("span", {
+    className: "wg-own"
+  }, "Own list \xB7 ", window.wgSpagLabel ? wgSpagLabel(L.spagOwn) : L.spagOwn) : null;
+  if (!wk) return /*#__PURE__*/React.createElement("span", {
     className: "lib-none"
   }, "No week set");
-  const b = spagBest(L, cls.spagWeek);
+  const b = spagBest(L, wk);
   if (!b) return /*#__PURE__*/React.createElement("span", {
+    className: "lib-line"
+  }, own, /*#__PURE__*/React.createElement("span", {
     className: "lib-none"
-  }, "Not practised yet");
+  }, "Not practised yet"));
   return /*#__PURE__*/React.createElement("span", {
     className: "lib-line"
-  }, /*#__PURE__*/React.createElement("b", null, b.n, " game", b.n === 1 ? "" : "s"), cls.showScores && /*#__PURE__*/React.createElement("span", null, "Best ", b.best.score, " of ", b.best.total));
+  }, own, /*#__PURE__*/React.createElement("b", null, b.n, " game", b.n === 1 ? "" : "s"), cls.showScores && /*#__PURE__*/React.createElement("span", null, "Best ", b.best.score, " of ", b.best.total));
 }
 const SPAG_GAMES = {
   lscwc: "Look, say, cover, write",
@@ -921,8 +927,8 @@ function LivePupil({
     s: 16
   }), "Finish")), /*#__PURE__*/React.createElement("main", {
     className: "kid"
-  }, v === "spagp" && cls && cls.spagWeek ? /*#__PURE__*/React.createElement(SpagPractice, {
-    id: cls.spagWeek,
+  }, v === "spagp" && cls && (L.spagOwn || cls.spagWeek) ? /*#__PURE__*/React.createElement(SpagPractice, {
+    id: L.spagOwn || cls.spagWeek,
     childId: L.id,
     onExit: () => go("worksheets"),
     onSaved: rec => addSpag(L.id, rec)
@@ -1105,27 +1111,56 @@ function LiveShelf({
     state
   } = useHL();
   const cls = state.classes.find(c => c.id === L.classId);
-  const sw = cls && cls.spagWeek && window.spWeek ? spWeek(cls.spagWeek) : null;
+  const wkId = L.spagOwn || cls && cls.spagWeek;
+  const sw = wkId && window.spWeek ? spWeek(wkId) : null;
   const label = {
     not_started: "",
     in_progress: "Not finished yet",
     handed_in: "Handed in",
     reviewed: "Your teacher has looked at it"
   };
+  const set = hlAssignedFor(state, L).filter(a => (a.type === "book" || a.type === "worksheet") && HLWS.get(a.ref));
+  const setCodes = [...new Set(set.map(a => a.ref))];
+  const due = c => {
+    const a = set.find(x => x.ref === c && x.due);
+    return a ? " · by " + new Date(a.due).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short"
+    }) : "";
+  };
+  const card = (w, from) => {
+    const r = hlWsRec(L, w.code);
+    return /*#__PURE__*/React.createElement("button", {
+      key: w.code,
+      className: "live-book",
+      onClick: () => go("worksheet", {
+        code: w.code
+      })
+    }, /*#__PURE__*/React.createElement(Cover, {
+      book: hlBook(w.code),
+      done: r.status === "reviewed" || r.status === "handed_in"
+    }), /*#__PURE__*/React.createElement("b", null, w.title), /*#__PURE__*/React.createElement("span", null, "Level ", w.level, label[r.status] ? " · " + label[r.status] : from ? due(w.code) : ""));
+  };
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "kid-h"
-  }, /*#__PURE__*/React.createElement("h1", null, "Hello, ", L.name.split(" ")[0], "!"), /*#__PURE__*/React.createElement("p", null, "Pick a worksheet", sw ? ", or practise this week's spelling" : "", ".")), sw && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("h1", null, "Hello, ", L.name.split(" ")[0], "!"), /*#__PURE__*/React.createElement("p", null, "Pick a worksheet", sw ? ", or practise " + (L.spagOwn ? "your own spelling" : "this week's spelling") : "", ".")), sw && /*#__PURE__*/React.createElement("button", {
     className: "sp-kid card",
     onClick: () => go("spagp")
   }, /*#__PURE__*/React.createElement("img", {
     src: "assets/logo-spag.png",
     alt: "SPaG"
-  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "This week's spelling"), /*#__PURE__*/React.createElement("span", null, sw.words.slice(0, 6).join(", "), sw.words.length > 6 ? "…" : "")), /*#__PURE__*/React.createElement(Icon, {
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, L.spagOwn ? "Your spelling" : "This week's spelling"), /*#__PURE__*/React.createElement("span", null, sw.words.slice(0, 6).join(", "), sw.words.length > 6 ? "…" : "")), /*#__PURE__*/React.createElement(Icon, {
     n: "next",
     s: 20
-  })), /*#__PURE__*/React.createElement("div", {
+  })), setCodes.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h2", {
+    className: "kid-sub"
+  }, "From your teacher"), /*#__PURE__*/React.createElement("div", {
     className: "live-shelf"
-  }, HLWS.list().map(w => {
+  }, setCodes.map(c => card(HLWS.get(c), true))), /*#__PURE__*/React.createElement("h2", {
+    className: "kid-sub"
+  }, "More worksheets")), /*#__PURE__*/React.createElement("div", {
+    className: "live-shelf"
+  }, HLWS.list().filter(w => !setCodes.includes(w.code)).map(w => {
     const r = hlWsRec(L, w.code);
     return /*#__PURE__*/React.createElement("button", {
       key: w.code,

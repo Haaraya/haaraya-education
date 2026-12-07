@@ -165,6 +165,7 @@ function SpagWeek({
 }) {
   const hl = React.useContext(HLStore);
   const [print, setPrint] = React.useState(null);
+  const [own, setOwn] = React.useState(false);
   const [paper, setPaper] = React.useState(() => {
     try {
       return localStorage.getItem("haaraya:print-paper") === "letter" ? "letter" : "a4";
@@ -196,7 +197,15 @@ function SpagWeek({
   const showcase = spShow(w);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, `@page{size:${paper === "letter" ? "letter" : "A4"};margin:14mm}`), /*#__PURE__*/React.createElement("div", {
     className: "no-print"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, own && cls && hl && /*#__PURE__*/React.createElement(OwnSpellingModal, {
+    cls: cls,
+    learners: hlClassLearners(hl.state, cls.id),
+    preset: {
+      ids: [],
+      week: w.id
+    },
+    onClose: () => setOwn(false)
+  }), /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
     className: "back",
@@ -218,7 +227,13 @@ function SpagWeek({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "flag",
     s: 16
-  }), "Set as this week's spelling")), /*#__PURE__*/React.createElement("button", {
+  }), "Set as this week's spelling")), cls && hl && window.OwnSpellingModal && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost",
+    onClick: () => setOwn(true)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "users",
+    s: 16
+  }), "Set for pupils"), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
     onClick: practice
   }, /*#__PURE__*/React.createElement(Icon, {
