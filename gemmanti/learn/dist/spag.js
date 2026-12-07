@@ -67,7 +67,13 @@ function SpagModule({
   const levels = [...new Set(all.filter(w => w.y === year).map(w => w.lv))];
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "SPaG"), /*#__PURE__*/React.createElement("p", null, "Spelling, punctuation and grammar, week by week. It follows the same phonics order as the books, so it works with them or on its own."))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
+    className: "sp-logo-h"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "sp-logo",
+    src: "assets/logo-spag.png",
+    alt: "SPaG"
+  })), /*#__PURE__*/React.createElement("p", null, "Spelling, punctuation and grammar, week by week. It follows the same phonics order as the books, so it works with them or on its own."))), /*#__PURE__*/React.createElement("div", {
     className: "sp-years",
     role: "tablist",
     "aria-label": "School year"
@@ -613,7 +619,11 @@ function SpagSheet({
     className: "sh-t"
   }, t), /*#__PURE__*/React.createElement("div", {
     className: "sh-meta"
-  }, "Primary ", w.y, " \xB7 Week ", w.w), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "sh-logo",
+    src: "assets/logo-spag.png",
+    alt: "SPaG"
+  }), /*#__PURE__*/React.createElement("span", null, "Primary ", w.y, " \xB7 Week ", w.w)), /*#__PURE__*/React.createElement("div", {
     className: "sh-nd"
   }, /*#__PURE__*/React.createElement("span", null, "Name"), /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("span", null, "Date"), /*#__PURE__*/React.createElement("i", {
     className: "d"
@@ -758,7 +768,11 @@ function SpagPractice({
     className: "spp"
   }, /*#__PURE__*/React.createElement("div", {
     className: "spp-card"
-  }, /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "spp-logo",
+    src: "assets/logo-spag.png",
+    alt: "SPaG"
+  }), /*#__PURE__*/React.createElement("p", {
     className: "spp-eyebrow"
   }, "Spelling practice \xB7 Primary ", w.y, " \xB7 Week ", w.w), /*#__PURE__*/React.createElement("h1", null, "Choose a game"), /*#__PURE__*/React.createElement("div", {
     className: "spp-modes"

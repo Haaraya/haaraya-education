@@ -1053,3 +1053,10 @@ a.hl-brand{text-decoration:none;color:inherit}
 .spp-fb.ok{color:var(--forest-dk)}.spp-fb.no{color:#8a2c0d}
 .spp-big{font-size:26px;font-weight:800}
 .spp-note{color:var(--ink-soft);font-size:14px;margin-top:14px}
+
+/* SPaG wordmark */
+.sp-logo-h{margin:0 0 4px;line-height:0}
+.sp-logo{height:64px;width:auto;display:block}
+.spp-logo{height:56px;width:auto;display:block;margin:0 auto 6px}
+.sh-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.sh-logo{height:34px;width:auto;display:block}
