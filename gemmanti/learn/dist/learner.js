@@ -112,6 +112,54 @@ function BookCard({
     s: book.s
   })));
 }
+
+/* Demo SPaG for a pupil: the week the demo teacher set for the class, or else the showcase week for the
+   pupil's level. Scores are kept in this browser, like the rest of the demo. */
+function demoSpagWeek(state, L) {
+  const cls = state.classes.find(c => c.id === L.classId);
+  if (cls && cls.spagWeek) return cls.spagWeek;
+  const lv = "L" + String(L.level).padStart(2, "0");
+  const ws = ((window.HL_SPAG || {}).weeks || []).filter(w => w.lv === lv && w.ty !== "Review and assessment");
+  const w = ws.find(x => x.sc) || ws[0];
+  return w ? w.id : null;
+}
+function DemoSpagCard({
+  L
+}) {
+  const {
+    state,
+    go
+  } = useHL();
+  const id = demoSpagWeek(state, L);
+  const w = id && window.spWeek ? spWeek(id) : null;
+  if (!w) return null;
+  return /*#__PURE__*/React.createElement("button", {
+    className: "sp-kid card",
+    onClick: () => go("spagp")
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/logo-spag.png",
+    alt: "SPaG"
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "This week's spelling"), /*#__PURE__*/React.createElement("span", null, w.words.slice(0, 6).join(", "), w.words.length > 6 ? "…" : "")), /*#__PURE__*/React.createElement(Icon, {
+    n: "next",
+    s: 20
+  }));
+}
+function DemoSpagPractice({
+  L
+}) {
+  const {
+    state,
+    go,
+    addSpag
+  } = useHL();
+  const id = demoSpagWeek(state, L);
+  return id ? /*#__PURE__*/React.createElement(SpagPractice, {
+    id: id,
+    local: true,
+    onExit: () => go("home"),
+    onSaved: rec => addSpag(L.id, rec)
+  }) : null;
+}
 function LearnerHome({
   L
 }) {
@@ -158,7 +206,9 @@ function LearnerHome({
     cls: "thick y"
   }), /*#__PURE__*/React.createElement("div", {
     className: "meta"
-  }, L.levelPct, "% of Level ", L.level, " complete")))), /*#__PURE__*/React.createElement("div", {
+  }, L.levelPct, "% of Level ", L.level, " complete")))), /*#__PURE__*/React.createElement(DemoSpagCard, {
+    L: L
+  }), /*#__PURE__*/React.createElement("div", {
     className: "kid-hero"
   }, wsA && /*#__PURE__*/React.createElement("button", {
     className: "kid-cont",
@@ -998,6 +1048,8 @@ function LearnerApp() {
     key: r.code,
     L: L,
     code: r.code
+  }), r.view === "spagp" && /*#__PURE__*/React.createElement(DemoSpagPractice, {
+    L: L
   }), r.view === "lesson" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Journey, {
     L: L
   }), /*#__PURE__*/React.createElement(LessonPlayer, {

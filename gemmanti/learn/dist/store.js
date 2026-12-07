@@ -402,6 +402,24 @@ function HLProvider({
         toast("Couldn’t change it. Try again.");
       });
     },
+    setClassSpag: (classId, week) => {
+      const c0 = (latest.current.classes || []).find(c => c.id === classId);
+      const was = c0 ? c0.spagWeek || null : null;
+      const flip = v => up(s => {
+        const c = s.classes.find(c => c.id === classId);
+        if (c) c.spagWeek = v;
+      });
+      flip(week);
+      if (latest.current.live && window.HLLive) HLLive.setSpagWeek(classId, week).then(() => toast(week ? "This week's spelling is set" : "This week's spelling is cleared")).catch(e => {
+        console.warn(e);
+        flip(was);
+        toast("Couldn’t set it. Try again.");
+      });else toast(week ? "This week's spelling is set" : "This week's spelling is cleared");
+    },
+    addSpag: (lid, rec) => up(s => {
+      const L = s.learners[lid];
+      if (L) (L.spag = L.spag || []).unshift(rec);
+    }),
     setClassScores: (classId, on) => {
       const flip = v => up(s => {
         const c = s.classes.find(c => c.id === classId);

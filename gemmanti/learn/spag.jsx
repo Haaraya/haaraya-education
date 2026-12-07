@@ -28,7 +28,7 @@ function spSay(text) {
 const spCanSay = () => "speechSynthesis" in window;
 
 /* ---------- the module ---------- */
-function SpagModule({ block }) {
+function SpagModule({ block, cls }) {
   const all = SPAG().weeks;
   const first = block ? all.find(w => w.b === block && w.ty !== "Review and assessment") : null;
   const [year, setYear] = React.useState(first ? first.y : 1);
@@ -37,7 +37,8 @@ function SpagModule({ block }) {
   const [q, setQ] = React.useState("");
   React.useEffect(() => { window.scrollTo(0, 0); }, [open]);
   if (!all.length) return <div className="empty">SPaG could not load. Check the connection and try again.</div>;
-  if (open) return <SpagWeek w={spWeek(open)} onBack={() => setOpen(null)} onOpen={setOpen} />;
+  if (open) return <SpagWeek w={spWeek(open)} cls={cls} onBack={() => setOpen(null)} onOpen={setOpen} />;
+  const cur = cls && cls.spagWeek ? spWeek(cls.spagWeek) : null;
   const n = s => String(s || "").toLowerCase();
   const found = q.trim() ? all.filter(w => w.words.some(x => n(x) === n(q.trim())) || n(w.f).includes(n(q.trim()))) : null;
   const list = found || all.filter(w => w.y === year && (!term || w.t === term));
@@ -51,6 +52,9 @@ function SpagModule({ block }) {
       {q && <button className="hl-btn ghost sm" onClick={() => setQ("")}>Clear</button>}
       {!found && <span className="sp-lv">{year === 6 ? "Odyssey terms: Ganowa, Hikima, Nasara" : "Levels " + levels.map(l => l.replace("L0", "").replace("L", "")).join(", ")}</span>}
     </div>
+    {cls && <div className="sp-now card">{cur
+      ? <><span><b>This week's spelling for {cls.name}:</b> Year {cur.y}, week {cur.w} · {cur.ty === "Review and assessment" ? "Review" : spLabel(cur.f)}</span><button className="hl-btn sm" onClick={() => setOpen(cur.id)}>Open</button></>
+      : <span><b>No spelling week set for {cls.name}.</b> Open a week and press Set as this week's spelling. Pupils then see it on their own page.</span>}</div>}
     {block && first && <div className="sp-note">Showing the weeks for block {block}, which supports the book you came from.</div>}
     {found && <h2 className="tg-h2">Found <span>{found.length} week{found.length === 1 ? "" : "s"}</span></h2>}
     {list.length ? <div className="card sp-list">{list.map(w => <button key={w.id} className={"sp-row" + (block && w.b === block ? " hi" : "")} onClick={() => setOpen(w.id)}>
@@ -63,7 +67,8 @@ function SpagModule({ block }) {
   </>;
 }
 
-function SpagWeek({ w, onBack, onOpen }) {
+function SpagWeek({ w, cls, onBack, onOpen }) {
+  const hl = React.useContext(HLStore);
   const [print, setPrint] = React.useState(null);
   const [paper, setPaper] = React.useState(() => { try { return localStorage.getItem("haaraya:print-paper") === "letter" ? "letter" : "a4"; } catch (e) { return "a4"; } });
   React.useEffect(() => {
@@ -84,7 +89,11 @@ function SpagWeek({ w, onBack, onOpen }) {
     <div className="no-print">
       <div className="ph-h"><div><button className="back" onClick={onBack}><Icon n="back" />All weeks</button>
         <h1>Year {w.y}, week {w.w}</h1><p>Term {w.t} · {w.lv} · block {w.b} · {w.ty}{w.od ? " · " + w.od : ""}</p></div>
-        <div className="acts"><button className="hl-btn" onClick={practice}><Icon n="play" s={16} />Pupil practice</button></div></div>
+        <div className="acts">
+          {cls && hl && (cls.spagWeek === w.id
+            ? <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, null)} title="Press to clear"><Icon n="check" s={16} />This week's spelling for {cls.name}</button>
+            : <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, w.id)}><Icon n="flag" s={16} />Set as this week's spelling</button>)}
+          <button className="hl-btn" onClick={practice}><Icon n="play" s={16} />Pupil practice</button></div></div>
       <div className="sp-print card">
         <span className="tg-unit-l">Print for the children</span>
         <span className="paper-pick" role="group" aria-label="Paper size"><span className="paper-pick-l">Paper</span>
@@ -238,25 +247,43 @@ function SpagSheet({ w, kind }) {
 }
 
 /* ---------- pupil practice: Gemmanti.html?spag=<week id>, full screen, no sign-in needed ---------- */
-function SpagPractice({ id }) {
+/* Pupil practice. In the pupil's own window (Gemmanti.html?spag=<week>), a signed-in pupil's games are saved
+   to their own record. Opened by the teacher as a pupil (childId), games are saved to that pupil. */
+function SpagPractice({ id, childId, onExit, onSaved, local }) {
   const w = spWeek(id);
   const [mode, setMode] = React.useState(null);
+  const [saved, setSaved] = React.useState(null);
   React.useEffect(() => { if (w) document.title = "Spelling practice · Gemmanti"; }, [w]);
+  const save = async (game, score, total) => {
+    if (local) { setSaved("saved"); if (onSaved) onSaved({ week: id, game, score, total, at: new Date().toISOString() }); return; }
+    setSaved("saving");
+    try {
+      if (!window.HLLive || !window.HaarayaSupabase) throw new Error("offline");
+      if (!childId) { const s = (await window.HaarayaSupabase.auth.getSession()).data.session; if (!s) { setSaved(null); return; } }
+      await HLLive.saveSpag(childId || null, id, game, score, total);
+      setSaved("saved");
+      if (onSaved) onSaved({ week: id, game, score, total, at: new Date().toISOString() });
+    } catch (e) { console.warn("SPaG practice not saved", e); setSaved(childId ? "failed" : null); }
+  };
+  const exitBtn = onExit ? <button className="hl-btn ghost sm" onClick={onExit}><Icon n="back" s={15} />Finish</button>
+    : window.opener ? <button className="hl-btn ghost sm" onClick={() => window.close()}><Icon n="back" s={15} />Close</button>
+    : <a className="hl-btn ghost sm" href="../Haaraya%20Home.html"><Icon n="back" s={15} />My books</a>;
   if (!w) return <div className="spp"><div className="spp-card"><h1>Practice not found</h1><p>Ask your teacher to open it again.</p></div></div>;
   const modes = [["lscwc", "Look, say, cover, write", "Learn each word"], ["listen", "Listen and spell", "Hear a word, then spell it"],
     w.it.gaps.length && ["gap", "Fill the gap", "Write the missing letters"], w.it.choose.length && ["choose", "Choose the spelling", "Pick the right one"],
     w.dic.length && w.y > 1 && ["dict", "Sentence dictation", "Hear a sentence, then write it"]].filter(Boolean);
   if (!mode) return <div className="spp"><div className="spp-card">
+    <div className="spp-top">{exitBtn}<span></span></div>
     <img className="spp-logo" src="assets/logo-spag.png" alt="SPaG" />
     <p className="spp-eyebrow">Spelling practice · Year {w.y} · Week {w.w}</p>
     <h1>Choose a game</h1>
-    <div className="spp-modes">{modes.map(([k, t, d]) => <button key={k} onClick={() => setMode(k)}><b>{t}</b><span>{d}</span></button>)}</div>
+    <div className="spp-modes">{modes.map(([k, t, d]) => <button key={k} onClick={() => { setSaved(null); setMode(k); }}><b>{t}</b><span>{d}</span></button>)}</div>
     {!spCanSay() && <p className="spp-note">This device cannot read words aloud. Ask your teacher to say them.</p>}
   </div></div>;
-  return <SpagGame w={w} mode={mode} onDone={() => setMode(null)} />;
+  return <SpagGame w={w} mode={mode} onDone={() => setMode(null)} onFinish={(sc, tot) => save(mode, sc, tot)} saved={saved} />;
 }
 
-function SpagGame({ w, mode, onDone }) {
+function SpagGame({ w, mode, onDone, onFinish, saved }) {
   const items = React.useMemo(() => {
     if (mode === "gap") return w.it.gaps.map(g => ({ word: g[0], g }));
     if (mode === "choose") return w.it.choose.map(([word, o]) => ({ word, o }));
@@ -271,10 +298,13 @@ function SpagGame({ w, mode, onDone }) {
   const [fb, setFb] = React.useState(null);
   const inp = React.useRef(null);
   const it = items[i];
+  const sent = React.useRef(false);
+  React.useEffect(() => { if (!it && items.length && !sent.current) { sent.current = true; if (onFinish) onFinish(score, items.length); } }, [it]);
   const norm = s => String(s || "").trim().replace(/[’]/g, "'").replace(/\s+/g, " ").replace(/[.!?]$/, "").toLowerCase();
   React.useEffect(() => { if (it && (mode === "listen" || mode === "dict")) spSay(it.word); }, [i, mode]);
   React.useEffect(() => { if (inp.current) inp.current.focus(); }, [i, phase]);
-  if (!it) return <div className="spp"><div className="spp-card"><h1>Well done!</h1><p className="spp-big">{score} of {items.length} right first time</p>
+  if (!it) return <div className="spp"><div className="spp-card"><h1>{score * 2 >= items.length ? "Well done!" : "Good try!"}</h1><p className="spp-big">{score} of {items.length} right first time</p>
+    {saved === "saved" && <p className="spp-note">Saved. Your teacher can see it.</p>}{saved === "failed" && <p className="spp-note">This score could not be saved.</p>}
     <div className="spp-acts"><button className="hl-btn" onClick={onDone}>Choose another game</button></div></div></div>;
   const answer = mode === "gap" ? it.g[2] : it.word;
   const nextItem = () => { setI(i + 1); setVal(""); setTries(0); setFb(null); setPhase(mode === "lscwc" ? "look" : "ask"); };

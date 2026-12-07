@@ -678,6 +678,43 @@ function LevelSpread({ level, cur, completedThisLevel, onNavigate, childId, seri
    CHILD DASHBOARD (full screen)
    ============================================================ */
 
+/* This week's spelling, for a school pupil signed in with their own login card, or a child reading under a
+   parent's sign-in (as the demo reader does) whose class has a week set. The class teacher sets the week in
+   Gemmanti > SPaG; the practice opens in Gemmanti and saves to the child's record. Shows nothing otherwise. */
+function SpagPupilCard({ childId }) {
+  const [wk, setWk] = useStateScreens(null);
+  const [forChild, setForChild] = useStateScreens(null);
+  useEffectScreens(() => {
+    let on = true;
+    const sb = window.HaarayaSupabase;
+    if (!sb) return;
+    (async () => {
+      try {
+        const r = await sb.rpc("spag_my_week");
+        const row = r && !r.error && r.data && r.data[0];
+        if (row && row.week_id) { if (on) { setWk(row.week_id); setForChild(null); } return; }
+        if (!childId) return;
+        const c = await sb.rpc("spag_child_week", { p_child: childId });
+        if (on && c && !c.error && c.data) { setWk(c.data); setForChild(childId); }
+      } catch (e) { /* no SPaG card */ }
+    })();
+    return () => { on = false; };
+  }, [childId]);
+  if (!wk) return null;
+  const m = /^SPL-P(\d)-W(\d+)$/.exec(wk);
+  return (
+    <div className="nd-continue nd-spag">
+      <div className="cov cov--img nd-spag-cov"><img src="gemmanti/assets/logo-spag.png" alt="SPaG" /></div>
+      <div className="body">
+        <div className="tag">This week's spelling</div>
+        <h3>Practise your spelling words</h3>
+        <div className="meta">{m ? "Year " + m[1] + " \u00b7 Week " + Number(m[2]) : ""}</div>
+      </div>
+      <button className="nd-btn" onClick={() => { window.location.href = "gemmanti/Gemmanti.html?spag=" + encodeURIComponent(wk) + (forChild ? "&child=" + encodeURIComponent(forChild) : ""); }}>Practise →</button>
+    </div>
+  );
+}
+
 function ChildDashScreen({ onNavigate, justEarned }) {
   // Single live path: the reader is the signed-in parent's first child (children
   // have no separate login).
@@ -809,6 +846,8 @@ function ChildDashScreen({ onNavigate, justEarned }) {
                 <button className="nd-btn" onClick={() => onNavigate("reader", { bookCode: feat.id })}>Keep reading →</button>
               </div>
             )}
+
+            <SpagPupilCard childId={CHILD_ID} />
 
             {/* The level journey — chosen by the programme, in teaching order. */}
             <div className="nd-panel">

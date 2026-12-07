@@ -78,8 +78,9 @@ function TeacherApp() {
     nav: nav,
     ctx: ctx
   }, (v === "overview" || !nav.find(n => n[0] === v)) && /*#__PURE__*/React.createElement(TOverview, props), v === "roster" && /*#__PURE__*/React.createElement(TRoster, props), v === "assignments" && /*#__PURE__*/React.createElement(TAssignments, props), v === "teach" && /*#__PURE__*/React.createElement(TTeach, props), v === "spag" && /*#__PURE__*/React.createElement(SpagModule, {
-    key: state.route.block || "spag",
-    block: state.route.block
+    key: (state.route.block || "spag") + cls.id,
+    block: state.route.block,
+    cls: cls
   }), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheets, _extends({}, props, {
     showScores: cls.showScores !== false
   })), v === "reports" && /*#__PURE__*/React.createElement(TReports, props), v === "requests" && /*#__PURE__*/React.createElement(TRequests, {
@@ -608,6 +609,11 @@ function LearnerDrawer({
     className: "card-h"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Worksheets"), /*#__PURE__*/React.createElement("p", null, "Ratings per section \xB7 NY D S B"))), /*#__PURE__*/React.createElement(WsRecordList, {
     L: L
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement(SpagRecord, {
+    L: L,
+    cls: cls
   })), (L.lessons[TD.LESSON_ID] || rec.attempts.length > 0) && /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {

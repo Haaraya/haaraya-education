@@ -46,6 +46,28 @@ function BookCard({ book, L, onOpen }) {
   </button>;
 }
 
+/* Demo SPaG for a pupil: the week the demo teacher set for the class, or else the showcase week for the
+   pupil's level. Scores are kept in this browser, like the rest of the demo. */
+function demoSpagWeek(state, L) {
+  const cls = state.classes.find(c => c.id === L.classId);
+  if (cls && cls.spagWeek) return cls.spagWeek;
+  const lv = "L" + String(L.level).padStart(2, "0");
+  const ws = ((window.HL_SPAG || {}).weeks || []).filter(w => w.lv === lv && w.ty !== "Review and assessment");
+  const w = ws.find(x => x.sc) || ws[0];
+  return w ? w.id : null;
+}
+function DemoSpagCard({ L }) {
+  const { state, go } = useHL();
+  const id = demoSpagWeek(state, L); const w = id && window.spWeek ? spWeek(id) : null;
+  if (!w) return null;
+  return <button className="sp-kid card" onClick={() => go("spagp")}><img src="assets/logo-spag.png" alt="SPaG" /><span><b>This week's spelling</b><span>{w.words.slice(0, 6).join(", ")}{w.words.length > 6 ? "…" : ""}</span></span><Icon n="next" s={20} /></button>;
+}
+function DemoSpagPractice({ L }) {
+  const { state, go, addSpag } = useHL();
+  const id = demoSpagWeek(state, L);
+  return id ? <SpagPractice id={id} local onExit={() => go("home")} onSaved={rec => addSpag(L.id, rec)} /> : null;
+}
+
 function LearnerHome({ L }) {
   const { state, go } = useHL();
   const rec = hlLessonRec(L);
@@ -68,6 +90,7 @@ function LearnerHome({ L }) {
         <div style={{ flex: 1 }}><b>Level {L.level}</b><Bar v={L.levelPct} cls="thick y" /><div className="meta">{L.levelPct}% of Level {L.level} complete</div></div>
       </button>
     </div>
+    <DemoSpagCard L={L} />
     <div className="kid-hero">
       {wsA && <button className="kid-cont" onClick={() => go("worksheet", { code: wsA.ref })}>
         <div style={{ width: "100%" }}><Cover book={hlBook(wsA.ref)} /></div>
@@ -324,6 +347,7 @@ function LearnerApp() {
       {r.view === "me" && <MyProgress L={L} />}
       {r.view === "lessoninfo" && <LessonInfo id={r.id} />}
       {r.view === "worksheet" && <WorksheetPlayer key={r.code} L={L} code={r.code} />}
+      {r.view === "spagp" && <DemoSpagPractice L={L} />}
       {r.view === "lesson" && <><Journey L={L} /><LessonPlayer L={L} jump={r.jump} /></>}
     </main>
     {r.view === "reader" && <Reader L={L} id={r.id} restart={r.restart} />}

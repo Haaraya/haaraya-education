@@ -3459,3 +3459,8 @@ body[data-hero-variant="journey"] .hero-subject .passport-card { display: none; 
 .pp-ok { color: var(--forest-dark); }
 .pp-miss { color: #B3261E; }
 .pp-write { font-size: 13px; margin-top: 6px; line-height: 1.45; }
+
+/* This week's spelling card on the pupil's page (SPaG) */
+.nd-spag{margin-bottom:16px}
+.nd-spag .nd-spag-cov{background:#fff;display:grid;place-items:center;padding:8px}
+.nd-spag .nd-spag-cov img{width:100%;height:auto;object-fit:contain}
