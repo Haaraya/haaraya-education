@@ -779,7 +779,8 @@ function SpagPractice({
   id,
   childId,
   onExit,
-  onSaved
+  onSaved,
+  local
 }) {
   const w = spWeek(id);
   const [mode, setMode] = React.useState(null);
@@ -788,6 +789,17 @@ function SpagPractice({
     if (w) document.title = "Spelling practice · Gemmanti";
   }, [w]);
   const save = async (game, score, total) => {
+    if (local) {
+      setSaved("saved");
+      if (onSaved) onSaved({
+        week: id,
+        game,
+        score,
+        total,
+        at: new Date().toISOString()
+      });
+      return;
+    }
     setSaved("saving");
     try {
       if (!window.HLLive || !window.HaarayaSupabase) throw new Error("offline");

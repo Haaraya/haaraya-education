@@ -249,12 +249,13 @@ function SpagSheet({ w, kind }) {
 /* ---------- pupil practice: Gemmanti.html?spag=<week id>, full screen, no sign-in needed ---------- */
 /* Pupil practice. In the pupil's own window (Gemmanti.html?spag=<week>), a signed-in pupil's games are saved
    to their own record. Opened by the teacher as a pupil (childId), games are saved to that pupil. */
-function SpagPractice({ id, childId, onExit, onSaved }) {
+function SpagPractice({ id, childId, onExit, onSaved, local }) {
   const w = spWeek(id);
   const [mode, setMode] = React.useState(null);
   const [saved, setSaved] = React.useState(null);
   React.useEffect(() => { if (w) document.title = "Spelling practice · Gemmanti"; }, [w]);
   const save = async (game, score, total) => {
+    if (local) { setSaved("saved"); if (onSaved) onSaved({ week: id, game, score, total, at: new Date().toISOString() }); return; }
     setSaved("saving");
     try {
       if (!window.HLLive || !window.HaarayaSupabase) throw new Error("offline");

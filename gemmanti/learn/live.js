@@ -301,10 +301,9 @@
     r.data.forEach(function (x) { var L = learners[x.child_id]; if (!L) return; (L.spag = L.spag || []).push({ week: x.week_id, game: x.game, score: x.score, total: x.total, at: x.created_at }); });
   }
   async function setSpagWeek(classId, week) {
-    var r = await sb().from("classrooms").update({ spag_week: week || null }).eq("id", classId).select("id,spag_week");
+    var r = await sb().rpc("spag_set_class_week", { p_class: classId, p_week: week || "" });
     if (r.error) throw r.error;
-    if (!r.data || !r.data.length) throw new Error("not allowed");
-    return r.data[0].spag_week;
+    return r.data;
   }
   /* Save one finished game. childId null: the signed-in pupil's own record. */
   async function saveSpag(childId, week, game, score, total) {

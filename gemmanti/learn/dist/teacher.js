@@ -609,6 +609,11 @@ function LearnerDrawer({
     className: "card-h"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Worksheets"), /*#__PURE__*/React.createElement("p", null, "Ratings per section \xB7 NY D S B"))), /*#__PURE__*/React.createElement(WsRecordList, {
     L: L
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement(SpagRecord, {
+    L: L,
+    cls: cls
   })), (L.lessons[TD.LESSON_ID] || rec.attempts.length > 0) && /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
