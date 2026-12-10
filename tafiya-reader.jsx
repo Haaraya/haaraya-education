@@ -1766,7 +1766,7 @@ function LibraryScreen({ onNavigate, initialLevel }) {
                       : null}
                     <span className="tfl-thumb-ph" style={(b.thumbnail_image_path || b.cover_image_path) ? { display: "none" } : undefined}>{code}</span>
                     {done && <span className="tfl-tag tfl-tag--done" title="You finished this book">✓ Read</span>}
-                    {showcase && !done && <span className="tfl-tag tfl-tag--showcase" title="Open in the demo">Showcase</span>}
+                    {showcase && !done && <span className="tfl-tag tfl-tag--showcase" title="Open in the demo">Demo</span>}
                     {locked && <span className="tfl-lock" aria-label="Subscriber only">🔒</span>}
                     {!locked && Lib && (
                       <button
