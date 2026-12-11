@@ -23,6 +23,7 @@ const cors = (req: Request) => {
 const KINDS: Record<string, string> = {
   worksheet: "Student Worksheet", guide: "Teacher's Lesson Guide", materials: "Lesson Materials", homelink: "Home Link Sheet",
   spelling: "Spelling Week", "spelling-homework": "Spelling Homework", grammar: "Grammar Week", "grammar-homework": "Grammar Homework",
+  "spag-guide": "SPaG Teacher's Guide",
 };
 const json = (req: Request, body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 

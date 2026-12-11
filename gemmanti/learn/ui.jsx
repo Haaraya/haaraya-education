@@ -154,7 +154,8 @@ function PaperPick() {
   </span>;
 }
 const MAT_LABELS = { worksheet: "Student Worksheet", guide: "Teacher’s Lesson Guide", materials: "Lesson Materials", homelink: "Home Link Sheet",
-  spelling: "Spelling Week", "spelling-homework": "Spelling Homework", grammar: "Grammar Week", "grammar-homework": "Grammar Homework" };
+  spelling: "Spelling Week", "spelling-homework": "Spelling Homework", grammar: "Grammar Week", "grammar-homework": "Grammar Homework",
+  "spag-guide": "SPaG Teacher’s Guide" };
 function MaterialDownload({ code, kind, small }) {
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState("");

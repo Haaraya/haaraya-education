@@ -285,7 +285,7 @@ function SpagWeek({
       display: "block",
       margin: "2px 0 6px"
     }
-  }, "Supports block ", w.b, spBook(w.sc) ? /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("i", null, spBook(w.sc)), ")") : null), ["spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
+  }, "Supports block ", w.b, spBook(w.sc) ? /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("i", null, spBook(w.sc)), ")") : null), ["spag-guide", "spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
     key: k,
     code: w.sc,
     kind: k,

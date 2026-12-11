@@ -1013,7 +1013,7 @@ function AdminPrints() {
       <td><b>{r.code}</b></td>
       <td>{r.school ? r.school.name : "Haaraya Education"}<div style={{ fontSize: 12, color: "var(--ink-soft)" }}>School code {r.school_code}</div></td>
       <td>{r.user ? (r.user.full_name || r.user.email) : "—"}<div style={{ fontSize: 12, color: "var(--ink-soft)" }}>{r.user ? `${r.user.email || ""}${r.user.role ? " · " + r.user.role.replace("_", " ") : ""}` : ""}</div></td>
-      <td>{r.book_code}</td><td>{({ letter: "Book, US Letter", a4: "Book, A4", "ws-pdf": "Worksheet PDF", "tg-pdf": "Teacher guide PDF" })[r.paper] || r.paper}</td><td style={{ whiteSpace: "nowrap" }}>{when(r.created_at)}</td>
+      <td>{r.book_code}</td><td>{({ letter: "Book, US Letter", a4: "Book, A4", "ws-pdf": "Worksheet PDF", "tg-pdf": "Teacher guide PDF", "lm-pdf": "Lesson Materials PDF", "hl-pdf": "Home Link PDF", "sw-pdf": "Spelling PDF", "shw-pdf": "Spelling homework PDF", "gw-pdf": "Grammar PDF", "ghw-pdf": "Grammar homework PDF", "sg-pdf": "SPaG teacher guide PDF" })[r.paper] || r.paper}</td><td style={{ whiteSpace: "nowrap" }}>{when(r.created_at)}</td>
     </tr>)}</tbody></table>;
   return <div>
     <div className="adash-card" style={{ marginBottom: 16 }}>
