@@ -465,7 +465,8 @@ const MAT_LABELS = {
   spelling: "Spelling Week",
   "spelling-homework": "Spelling Homework",
   grammar: "Grammar Week",
-  "grammar-homework": "Grammar Homework"
+  "grammar-homework": "Grammar Homework",
+  "spag-guide": "SPaG Teacher’s Guide"
 };
 function MaterialDownload({
   code,
