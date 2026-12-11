@@ -6,9 +6,44 @@ Object.assign(ICONS, {
   pen: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
   vol: "M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"
 });
-const SPAG = () => window.HL_SPAG || {
-  weeks: [],
-  book2block: {}
+/* Demo weeks: the page, the teacher's guide and pupil practice use what the demo sheets really contain
+   (learn/spag-demo.js), so a teacher never sees two versions of the same week. */
+let spDemoDone = false;
+function spApplyDemo() {
+  if (spDemoDone || !window.HL_SPAG || !window.HL_SPAG_DEMO) return;
+  spDemoDone = true;
+  for (const w of window.HL_SPAG.weeks) {
+    const d = window.HL_SPAG_DEMO[w.id];
+    if (!d) continue;
+    const on = x => d.word_list.includes(x);
+    w.demo = d;
+    w.words = d.word_list.slice();
+    w.dic = [d.sentence];
+    w.f = d.spell_title;
+    w.ob = (w.ob || []).filter(on);
+    w.tw = [];
+    const gr = {};
+    Object.keys(w.it.groups || {}).forEach(k => {
+      const v = w.it.groups[k].filter(on);
+      if (v.length) gr[k] = v;
+    });
+    w.it = {
+      ...w.it,
+      groups: gr,
+      gaps: w.it.gaps.filter(x => on(x[0])),
+      choose: w.it.choose.filter(x => on(x[0])),
+      halves: w.it.halves.filter(x => on(x[0] + x[1])),
+      build: w.it.build.filter(x => on(x[0])),
+      cloze: w.it.cloze.filter(x => on(x[2].toLowerCase()))
+    };
+  }
+}
+const SPAG = () => {
+  spApplyDemo();
+  return window.HL_SPAG || {
+    weeks: [],
+    book2block: {}
+  };
 };
 const spWeek = id => SPAG().weeks.find(w => w.id === id);
 const ACT_NAME = a => (a || "").replace(/^ACT-\d+ /, "");
@@ -200,9 +235,7 @@ function SpagWeek({
   const i = all.indexOf(w);
   const prev = all[i - 1] && all[i - 1].y === w.y ? all[i - 1] : null,
     next = all[i + 1] && all[i + 1].y === w.y ? all[i + 1] : null;
-  const review = w.ty === "Review and assessment";
   const practice = () => window.open("Gemmanti.html?spag=" + encodeURIComponent(w.id), "gemmanti-spag", "width=1100,height=820");
-  const showcase = spShow(w);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, `@page{size:${paper === "letter" ? "letter" : "A4"};margin:14mm}`), /*#__PURE__*/React.createElement("div", {
     className: "no-print"
   }, own && cls && hl && /*#__PURE__*/React.createElement(OwnSpellingModal, {
@@ -220,7 +253,7 @@ function SpagWeek({
     onClick: onBack
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "back"
-  }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.ty === "Showcase week" ? "Demo week" : w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
+  }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.demo || w.ty === "Showcase week" ? "Demo week" : w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, cls && hl && (cls.spagWeek === w.id ? /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
@@ -251,7 +284,23 @@ function SpagWeek({
     className: "sp-print card"
   }, /*#__PURE__*/React.createElement("span", {
     className: "tg-unit-l"
-  }, "Print for the children"), /*#__PURE__*/React.createElement("span", {
+  }, "For the teacher"), /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => setPrint("tg")
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "dl",
+    s: 15
+  }), "Print teacher's guide"), w.demo && /*#__PURE__*/React.createElement(MaterialDownload, {
+    code: w.sc,
+    kind: "spag-guide",
+    small: true
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => spShowToClass(w)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "play",
+    s: 15
+  }), "Show to class"), /*#__PURE__*/React.createElement("span", {
     className: "paper-pick",
     role: "group",
     "aria-label": "Paper size"
@@ -268,85 +317,32 @@ function SpagWeek({
         localStorage.setItem("haaraya:print-paper", v);
       } catch (e) {}
     }
-  }, l))), [["sw", "Spelling sheet"], ["shw", "Spelling homework"], ["gw", "Grammar sheet"], ["ghw", "Grammar homework"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+  }, l))), /*#__PURE__*/React.createElement("div", {
+    className: "sp-sc"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tg-unit-l"
+  }, "Print for the children"), w.demo ? /*#__PURE__*/React.createElement(React.Fragment, null, ["spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
+    key: k,
+    code: w.sc,
+    kind: k,
+    small: true
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "sp-dim sp-sup",
+    style: {
+      display: "block",
+      width: "100%",
+      margin: "2px 0 0"
+    }
+  }, "Demo sheets \xB7 Supports block ", w.b, spBook(w.sc) ? /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("i", null, spBook(w.sc)), ")") : null)) : [["sw", "Spelling sheet"], ["shw", "Spelling homework"], ["gw", "Grammar sheet"], ["ghw", "Grammar homework"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: "hl-btn ghost sm",
     onClick: () => setPrint(k)
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "dl",
     s: 15
-  }), l)), w.sc && /*#__PURE__*/React.createElement("div", {
-    className: "sp-sc"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "tg-unit-l"
-  }, "Demo sheets"), /*#__PURE__*/React.createElement("span", {
-    className: "sp-dim sp-sup",
-    style: {
-      display: "block",
-      margin: "2px 0 6px"
-    }
-  }, "Supports block ", w.b, spBook(w.sc) ? /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("i", null, spBook(w.sc)), ")") : null), ["spag-guide", "spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
-    key: k,
-    code: w.sc,
-    kind: k,
-    small: true
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "sp-grid"
-  }, /*#__PURE__*/React.createElement("section", {
-    className: "card sp-card"
-  }, /*#__PURE__*/React.createElement("h2", null, "Spelling"), /*#__PURE__*/React.createElement("p", {
-    className: "sp-focus"
-  }, review ? w.f : spLabel(w.f)), w.rv && /*#__PURE__*/React.createElement("p", {
-    className: "sp-dim"
-  }, "Also revisits: ", spLabel(w.rv)), /*#__PURE__*/React.createElement("h3", null, "Words (", w.words.length, ")"), /*#__PURE__*/React.createElement("div", {
-    className: "sp-words"
-  }, w.words.map(x => /*#__PURE__*/React.createElement("button", {
-    key: x,
-    className: "sp-word" + (w.ob.includes(x) ? " ob" : w.tw.includes(x) ? " tw" : ""),
-    onClick: () => spSay(x),
-    title: "Say it"
-  }, x))), !review && w.y < 6 && /*#__PURE__*/React.createElement("p", {
-    className: "sp-key"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "sp-word ob"
-  }, "word"), " in our books ", /*#__PURE__*/React.createElement("span", {
-    className: "sp-word"
-  }, "word"), " new vocabulary"), w.y === 6 && w.tw.length > 0 && /*#__PURE__*/React.createElement("p", {
-    className: "sp-key"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "sp-word tw"
-  }, "word"), " topic word from ", w.od), /*#__PURE__*/React.createElement("h3", null, "The week"), /*#__PURE__*/React.createElement("ol", {
-    className: "sp-days"
-  }, w.acts.map((a, j) => /*#__PURE__*/React.createElement("li", {
-    key: j
-  }, /*#__PURE__*/React.createElement("b", null, j === 0 ? "Monday" : j === 4 ? "Friday" : spDays[j]), j === 0 ? "Pre-test, then " + ACT_NAME(a) + ": look, say, cover, write, check" : j === 4 ? ACT_NAME(a) + ": this week's words and review words" : ACT_NAME(a)))), w.dic.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h3", null, "Dictation sentences"), /*#__PURE__*/React.createElement("ol", {
-    className: "sp-dic"
-  }, w.dic.map((s, j) => /*#__PURE__*/React.createElement("li", {
-    key: j
-  }, /*#__PURE__*/React.createElement("span", null, s), spCanSay() && /*#__PURE__*/React.createElement("button", {
-    className: "hl-btn ghost sm",
-    onClick: () => spSay(s),
-    "aria-label": "Read aloud"
-  }, /*#__PURE__*/React.createElement(Icon, {
-    n: "vol",
-    s: 15
-  })))))), /*#__PURE__*/React.createElement("p", {
-    className: "sp-dim"
-  }, "Every word is checked against the phonics reached by this week", w.seq && /^\d+$/.test(w.seq) ? ` (programme position ${w.seq})` : "", ".")), /*#__PURE__*/React.createElement("section", {
-    className: "card sp-card"
-  }, /*#__PURE__*/React.createElement("h2", null, "Grammar, punctuation and vocabulary"), showcase && /*#__PURE__*/React.createElement("p", {
-    className: "sp-dim"
-  }, "Demo week: ", showcase), /*#__PURE__*/React.createElement("p", {
-    className: "sp-focus"
-  }, review ? "Cumulative check" : spGFocus(w)), /*#__PURE__*/React.createElement("dl", {
-    className: "sp-dl"
-  }, /*#__PURE__*/React.createElement("dt", null, "Codes"), /*#__PURE__*/React.createElement("dd", null, w.g.c), /*#__PURE__*/React.createElement("dt", null, "How"), /*#__PURE__*/React.createElement("dd", null, w.g.m === "oral" ? "Oral, with the teacher" : w.g.m === "teacher-supported" ? "With the teacher" : "On their own"), /*#__PURE__*/React.createElement("dt", null, "Practice"), /*#__PURE__*/React.createElement("dd", null, w.g.p.map(ACT_NAME).join(", then ")), /*#__PURE__*/React.createElement("dt", null, "Friday check"), /*#__PURE__*/React.createElement("dd", null, ACT_NAME(w.g.k))), w.g.ex && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h3", null, "Example"), /*#__PURE__*/React.createElement("p", {
-    className: "sp-ex"
-  }, w.g.ex.replace(/ \([^)]*\)$/, ""), /*#__PURE__*/React.createElement("span", null, /\(([^)]*)\)$/.test(w.g.ex) ? /\(([^)]*)\)$/.exec(w.g.ex)[1] : ""))), w.g.items.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h3", null, "Sentences from the readers"), /*#__PURE__*/React.createElement("ul", {
-    className: "sp-items"
-  }, w.g.items.map((s, j) => /*#__PURE__*/React.createElement("li", {
-    key: j
-  }, s)))))), /*#__PURE__*/React.createElement("div", {
+  }), l)))), /*#__PURE__*/React.createElement(SpagGuideScreen, {
+    w: w
+  }), /*#__PURE__*/React.createElement("div", {
     className: "tg-foot"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
@@ -363,7 +359,9 @@ function SpagWeek({
     s: 16
   })))), print && /*#__PURE__*/React.createElement("div", {
     className: "sp-sheet-wrap"
-  }, /*#__PURE__*/React.createElement(SpagSheet, {
+  }, print === "tg" ? /*#__PURE__*/React.createElement(SpagGuidePrint, {
+    w: w
+  }) : /*#__PURE__*/React.createElement(SpagSheet, {
     w: w,
     kind: print
   })));
@@ -393,52 +391,114 @@ function Gap({
     }
   }), g[3]);
 }
+
+/* One place for what each spelling activity is on the sheet, so the sheet, the teacher's guide and its answers
+   can never disagree. k = how it is drawn; t, i = title and instruction; ans = the answer for the teacher. */
+function spellInfo(w, a) {
+  const it = w.it;
+  const id = actId(a);
+  const words = w.words;
+  if (id === "ACT-005") return {
+    k: "lscwc",
+    t: "Look, say, cover, write, check",
+    i: "Look at each word and say it. Cover it, write it, then check.",
+    ans: "Each word written from memory and checked: " + words.join(", ") + "."
+  };
+  if (id === "ACT-006") return {
+    k: "dict",
+    t: "Dictation",
+    i: "Listen to your teacher. Write each sentence.",
+    ans: w.dic.length ? w.dic.map((s, j) => j + 1 + ". " + s).join("  ") : "The sentences you say, spelt correctly, with capital letters and full stops."
+  };
+  if (id === "ACT-001" && Object.keys(it.groups).length) return {
+    k: "sort",
+    t: "Sort it",
+    i: "Write each word under its spelling pattern.",
+    ans: Object.keys(it.groups).map(k => k.replace("-e", "_e") + ": " + it.groups[k].join(", ")).join(". ") + "."
+  };
+  if (id === "ACT-008" && it.choose.length) return {
+    k: "choose",
+    t: "Choose it",
+    i: "Tick the right spelling.",
+    ans: "Tick " + it.choose.slice(0, 6).map(c => c[0]).join(", ") + "."
+  };
+  if (id === "ACT-009" && it.cloze.length) return {
+    k: "cloze",
+    t: "Complete it",
+    i: "Write the missing word from the box.",
+    ans: it.cloze.map((c, j) => j + 1 + ". " + c[0] + c[2] + c[1]).join("  ")
+  };
+  if (id === "ACT-012" && it.build.length) return {
+    k: "build",
+    t: "Build it",
+    i: "Put the parts together and write the word.",
+    ans: it.build.slice(0, 6).map(b => b[0]).join(", ") + "."
+  };
+  if ((id === "ACT-004" || id === "ACT-014") && it.halves.length) return {
+    k: "match",
+    t: id === "ACT-004" ? "Match it" : "Connect it",
+    i: "Join the two halves to make a word. Write the word.",
+    ans: it.halves.slice(0, 6).map(h => h[0] + h[1]).join(", ") + "."
+  };
+  if (id === "ACT-018") return {
+    k: "invest",
+    t: "Investigate it",
+    i: "Find each word in a dictionary. Write what it means.",
+    ans: "A correct meaning for each word: " + words.slice().sort((x, y) => y.length - x.length).slice(0, 4).join(", ") + "."
+  };
+  if (id === "ACT-020") return {
+    k: "log",
+    t: "My word log",
+    i: "Choose three words you find tricky. Write each one, then use it in a sentence.",
+    ans: "Any three of this week's words, spelt correctly, each in a sentence that makes sense."
+  };
+  if (id === "ACT-003") return {
+    k: "change",
+    t: "Change one letter",
+    i: "Change one letter to make a new word. Write it.",
+    ans: "Any real word made by changing one letter, spelt correctly."
+  };
+  return {
+    k: "gap",
+    t: "Fill the gap",
+    i: "Write the missing letters.",
+    ans: it.gaps.length ? it.gaps.slice(0, 8).map(g => g[0] + " (" + g[2] + ")").join(", ") + "." : ""
+  };
+}
 function SpellAct({
   w,
   a,
   n
 }) {
   const it = w.it;
-  const id = actId(a);
   const words = w.words;
-  const H = ({
-    t,
-    i
-  }) => /*#__PURE__*/React.createElement("h3", {
+  const s = spellInfo(w, a);
+  const H = () => /*#__PURE__*/React.createElement("h3", {
     className: "sh-h"
-  }, "Activity ", n, ": ", t, /*#__PURE__*/React.createElement("span", null, i));
-  if (id === "ACT-005") return /*#__PURE__*/React.createElement("div", {
+  }, "Activity ", n, ": ", s.t, /*#__PURE__*/React.createElement("span", null, s.i));
+  if (s.k === "lscwc") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Look, say, cover, write, check",
-    i: "Look at each word and say it. Cover it, write it, then check."
-  }), /*#__PURE__*/React.createElement("table", {
+  }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("table", {
     className: "sh-lscwc"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Look and say"), /*#__PURE__*/React.createElement("th", null, "Cover and write"), /*#__PURE__*/React.createElement("th", null, "Check"), /*#__PURE__*/React.createElement("th", null, "Write again"))), /*#__PURE__*/React.createElement("tbody", null, words.map(x => /*#__PURE__*/React.createElement("tr", {
     key: x
   }, /*#__PURE__*/React.createElement("td", null, x), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", {
     className: "c"
   }, "\u2610"), /*#__PURE__*/React.createElement("td", null))))));
-  if (id === "ACT-006") return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "dict") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Dictation",
-    i: "Listen to your teacher. Write each sentence."
-  }), (w.dic.length ? w.dic : [0, 1]).map((_, j) => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), (w.dic.length ? w.dic : [0, 1]).map((_, j) => /*#__PURE__*/React.createElement("div", {
     key: j,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, j + 1), /*#__PURE__*/React.createElement(Lines, {
     n: w.y <= 1 ? 1 : 2
   }))));
-  if (id === "ACT-001" && Object.keys(it.groups).length) {
+  if (s.k === "sort") {
     const g = it.groups;
     const bank = Object.values(g).flat().sort();
     return /*#__PURE__*/React.createElement("div", {
       className: "sh-act"
-    }, /*#__PURE__*/React.createElement(H, {
-      t: "Sort it",
-      i: "Write each word under its spelling pattern."
-    }), /*#__PURE__*/React.createElement("p", {
+    }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("p", {
       className: "sh-bank"
     }, bank.join("    ")), /*#__PURE__*/React.createElement("div", {
       className: "sh-cols"
@@ -448,24 +508,18 @@ function SpellAct({
       n: g[k].length
     })))));
   }
-  if (id === "ACT-008" && it.choose.length) return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "choose") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Choose it",
-    i: "Tick the right spelling."
-  }), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("div", {
     className: "sh-choose"
   }, it.choose.slice(0, 6).map(([x, o]) => /*#__PURE__*/React.createElement("div", {
     key: x
   }, o.map(y => /*#__PURE__*/React.createElement("span", {
     key: y
   }, "\u2610 ", y))))));
-  if (id === "ACT-009" && it.cloze.length) return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "cloze") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Complete it",
-    i: "Write the missing word from the box."
-  }), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("p", {
     className: "sh-bank"
   }, it.cloze.map(c => c[2].toLowerCase()).sort().join("    ")), it.cloze.map((c, j) => /*#__PURE__*/React.createElement("p", {
     key: j,
@@ -476,29 +530,23 @@ function SpellAct({
       minWidth: "6em"
     }
   }), c[1])));
-  if (id === "ACT-012" && it.build.length) return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "build") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Build it",
-    i: "Put the parts together and write the word."
-  }), it.build.slice(0, 6).map(([x, p, r, s]) => /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement(H, null), it.build.slice(0, 6).map(([x, p, r, sf]) => /*#__PURE__*/React.createElement("p", {
     key: x,
     className: "sh-build"
-  }, [p, r, s].filter(Boolean).join(" + "), " = ", /*#__PURE__*/React.createElement("span", {
+  }, [p, r, sf].filter(Boolean).join(" + "), " = ", /*#__PURE__*/React.createElement("span", {
     className: "sh-gap",
     style: {
       minWidth: "8em"
     }
   }))));
-  if ((id === "ACT-004" || id === "ACT-014") && it.halves.length) {
+  if (s.k === "match") {
     const h = it.halves.slice(0, 6);
     const right = h.map(x => x[1]).slice().sort();
     return /*#__PURE__*/React.createElement("div", {
       className: "sh-act"
-    }, /*#__PURE__*/React.createElement(H, {
-      t: id === "ACT-004" ? "Match it" : "Connect it",
-      i: "Join the two halves to make a word. Write the word."
-    }), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("div", {
       className: "sh-match"
     }, h.map((x, j) => /*#__PURE__*/React.createElement("div", {
       key: j
@@ -509,32 +557,23 @@ function SpellAct({
       }
     })))));
   }
-  if (id === "ACT-018") return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "invest") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Investigate it",
-    i: "Find each word in a dictionary. Write what it means."
-  }), words.slice().sort((a, b) => b.length - a.length).slice(0, 4).map(x => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), words.slice().sort((a, b) => b.length - a.length).slice(0, 4).map(x => /*#__PURE__*/React.createElement("div", {
     key: x,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, x), /*#__PURE__*/React.createElement(Lines, null))));
-  if (id === "ACT-020") return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "log") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "My word log",
-    i: "Choose three words you find tricky. Write each one, then use it in a sentence."
-  }), [1, 2, 3].map(j => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), [1, 2, 3].map(j => /*#__PURE__*/React.createElement("div", {
     key: j,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, j), /*#__PURE__*/React.createElement(Lines, {
     n: 2
   }))));
-  if (id === "ACT-003") return /*#__PURE__*/React.createElement("div", {
+  if (s.k === "change") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Change one letter",
-    i: "Change one letter to make a new word. Write it."
-  }), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("div", {
     className: "sh-match"
   }, words.filter(x => x.length <= 5 && !/'/.test(x)).slice(0, 5).map(x => /*#__PURE__*/React.createElement("div", {
     key: x
@@ -547,10 +586,7 @@ function SpellAct({
   /* Fill the gap, and the fallback for any activity without items */
   return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Fill the gap",
-    i: "Write the missing letters."
-  }), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement("div", {
     className: "sh-gaps"
   }, it.gaps.slice(0, 8).map(g => /*#__PURE__*/React.createElement("span", {
     key: g[0]
@@ -596,28 +632,20 @@ function GramAct({
   items
 }) {
   const look = w.g.look[0];
-  const H = ({
-    t,
-    i
-  }) => /*#__PURE__*/React.createElement("h3", {
+  const gi = gramInfo(w, kind, items);
+  const H = () => /*#__PURE__*/React.createElement("h3", {
     className: "sh-h"
-  }, "Activity ", n, ": ", t, /*#__PURE__*/React.createElement("span", null, i));
+  }, "Activity ", n, ": ", gi.t, /*#__PURE__*/React.createElement("span", null, gi.i));
   const list = items.slice(0, 3);
   if (kind === "spot") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Spot it",
-    i: look ? `Underline ${look}.` : "Read each sentence. Underline the part your teacher shows you."
-  }), list.map((s, j) => /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement(H, null), list.map((s, j) => /*#__PURE__*/React.createElement("p", {
     key: j,
     className: "sh-sent"
   }, j + 1, ". ", s)));
   if (kind === "arrange") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Arrange it",
-    i: "Put the words in order to make a sentence. Write it."
-  }), w.g.arr.filter(t => t.length <= 10).slice(0, 2).map((t, j) => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), w.g.arr.filter(t => t.length <= 10).slice(0, 2).map((t, j) => /*#__PURE__*/React.createElement("div", {
     key: j,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, j + 1), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
@@ -625,10 +653,7 @@ function GramAct({
   }, t.join("  /  ")), /*#__PURE__*/React.createElement(Lines, null)))));
   if (kind === "fix") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Fix it",
-    i: "Write each sentence correctly, with a capital letter and the right punctuation."
-  }), list.slice(0, 2).map((s, j) => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), list.slice(0, 2).map((s, j) => /*#__PURE__*/React.createElement("div", {
     key: j,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, j + 1), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
@@ -636,10 +661,7 @@ function GramAct({
   }, s.charAt(0).toLowerCase() + s.slice(1).replace(/[.!?]["”]?$/, "")), /*#__PURE__*/React.createElement(Lines, null)))));
   if (kind === "combine") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Combine it",
-    i: "Write two short sentences. Then join them into one with and, but, so or because."
-  }), [1, 2].map(j => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), [1, 2].map(j => /*#__PURE__*/React.createElement("div", {
     key: j,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, j), /*#__PURE__*/React.createElement(Lines, {
@@ -647,18 +669,12 @@ function GramAct({
   }))));
   if (kind === "explain") return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Explain it",
-    i: "Say what this week's rule is, in your own words. Give one example."
-  }), /*#__PURE__*/React.createElement(Lines, {
+  }, /*#__PURE__*/React.createElement(H, null), /*#__PURE__*/React.createElement(Lines, {
     n: 4
   }));
   return /*#__PURE__*/React.createElement("div", {
     className: "sh-act"
-  }, /*#__PURE__*/React.createElement(H, {
-    t: "Write it",
-    i: "Write two sentences of your own" + (look ? ` that use ${look}.` : " like the example.")
-  }), [1, 2].map(j => /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(H, null), [1, 2].map(j => /*#__PURE__*/React.createElement("div", {
     key: j,
     className: "sh-num"
   }, /*#__PURE__*/React.createElement("b", null, j), /*#__PURE__*/React.createElement(Lines, {
@@ -803,6 +819,302 @@ function SpagSheet({
   }, "Activity 3: Find it", /*#__PURE__*/React.createElement("span", null, "Find one sentence like this in a book you are reading. Copy it.")), /*#__PURE__*/React.createElement(Lines, {
     n: 2
   }))), foot);
+}
+
+/* ---------- the teacher's guide for a week: on screen, printed, and Show to class ----------
+   Same four steps as the SPaG Teacher's Guide PDF: 1 Plan, 2 Spelling week, 3 Grammar week, 4 Answers.
+   Demo weeks use the guide written for their demo sheets (learn/spag-demo.js); every other week's guide is made
+   from the same data as its printed sheets, with spellInfo() and gramInfo(), so the answers always match. */
+const spWords = s => String(s || "").toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
+function gramInfo(w, kind, items) {
+  const look = w.g.look[0];
+  const list = items.slice(0, 3);
+  if (kind === "spot") return {
+    t: "Spot it",
+    i: look ? `Underline ${look}.` : "Read each sentence. Underline the part your teacher shows you.",
+    ans: (look ? `Underline ${look} in: ` : "Underline the part you showed the class in: ") + list.map((s, j) => j + 1 + ". " + s).join("  ")
+  };
+  if (kind === "arrange") {
+    const pool = w.g.items.concat(w.dic);
+    const sol = w.g.arr.filter(t => t.length <= 10).slice(0, 2).map(t => pool.find(s => spWords(s) === spWords(t.join(" "))) || "Any order that makes a correct sentence from: " + t.join(" / "));
+    return {
+      t: "Arrange it",
+      i: "Put the words in order to make a sentence. Write it.",
+      ans: sol.map((s, j) => j + 1 + ". " + s).join("  ")
+    };
+  }
+  if (kind === "fix") return {
+    t: "Fix it",
+    i: "Write each sentence correctly, with a capital letter and the right punctuation.",
+    ans: list.slice(0, 2).map((s, j) => j + 1 + ". " + s).join("  ")
+  };
+  if (kind === "combine") return {
+    t: "Combine it",
+    i: "Write two short sentences. Then join them into one with and, but, so or because.",
+    ans: "Two short sentences, then one joined sentence that makes sense, with a capital letter and a full stop."
+  };
+  if (kind === "explain") return {
+    t: "Explain it",
+    i: "Say what this week's rule is, in your own words. Give one example.",
+    ans: "The rule in the child's own words, with one correct example."
+  };
+  return {
+    t: "Write it",
+    i: "Write two sentences of your own" + (look ? ` that use ${look}.` : " like the example."),
+    ans: "Two sentences of the child's own" + (look ? ` that use ${look}` : " like the example") + ", with capital letters and the right punctuation."
+  };
+}
+function spSupports(w) {
+  if (w.y === 6) return `Year 6 has no reading books. ${w.od ? "Its words come from " + w.od + "." : ""}`.trim();
+  const b2b = SPAG().book2block || {};
+  const T = window.HL_SPAG_TITLES || {};
+  const titles = Object.keys(b2b).filter(c => b2b[c] === w.b).map(c => T[c] || spBook(c)).filter(Boolean);
+  const list = titles.length > 3 ? titles.slice(0, 3).join(", ") + " and " + (titles.length - 3) + " more" : titles.length > 1 ? titles.slice(0, -1).join(", ") + " and " + titles[titles.length - 1] : titles.join("");
+  return `Block ${w.b}${list ? ", which includes " + list : ""}. The week can be taught without the books.`;
+}
+function spGuide(w) {
+  if (w.demo) {
+    const d = w.demo;
+    return {
+      focus: d.spell_focus,
+      gfocus: d.gram_focus,
+      words: d.word_list,
+      gwords: d.gram_words,
+      supports: d.supports,
+      need: d.you_need,
+      how: d.how,
+      sdays: d.spell_days,
+      dic: [d.sentence],
+      gdays: d.gram_days,
+      answers: d.answers,
+      example: ""
+    };
+  }
+  const review = w.ty === "Review and assessment";
+  const lv = parseInt(String(w.lv).replace(/\D/g, "") || "0", 10);
+  const sheet = w.acts.map(a => spellInfo(w, a));
+  const sdays = sheet.map((s, j) => [j === 0 ? "Monday" : spDays[Math.min(j, 4)], (j === 0 ? "Pre-test of the words. Then " : "") + `Activity ${j + 1}, ${s.t}: ${s.i}`]);
+  const items = w.g.items.length ? w.g.items : w.dic;
+  const kinds = gKinds(w, items);
+  const gsheet = kinds.map((k, j) => gramInfo(w, k, j === 0 ? items : items.slice(1).concat(items.slice(0, 1)))).concat([gramInfo(w, "write", items)]);
+  const gdays = [["Monday", "Read the focus and the Look box together. Talk about the example, then say more like it."]].concat(gsheet.map((g, j) => [spDays[j + 1], `Activity ${j + 1}, ${g.t}: ${g.i}`])).concat([["Friday", `Quick check: ${ACT_NAME(w.g.k)}, with this week's example.`]]);
+  const extra = ["ACT-008", "ACT-002", "ACT-009", "ACT-004"].find(x => !w.acts.some(a => actId(a) === x)) || "ACT-002";
+  const hw2 = spellInfo(w, extra);
+  const row = (n, s) => [n + "  " + s.t, s.ans || "Check each answer against the word list."];
+  return {
+    focus: review ? w.f : spLabel(w.f),
+    gfocus: review ? "Cumulative check" : spGFocus(w),
+    words: w.words,
+    gwords: "",
+    supports: spSupports(w),
+    need: "Spelling sheet and spelling homework; grammar sheet and grammar homework (print them from this page).",
+    how: lv >= 6 ? "Children read the instructions themselves. Do Monday's pre-test and Friday's dictation together." : "Read each instruction aloud, then children work on their own. Do Monday's pre-test and Friday's dictation together.",
+    sdays,
+    dic: w.dic,
+    gdays,
+    example: w.g.ex ? w.g.ex.replace(/ \([^)]*\)$/, "") : "",
+    answers: [["Spelling sheet", sheet.map((s, j) => row(j + 1, s))], ["Spelling homework", [["1", "Each word written from memory and checked.", ""], ["2", hw2.ans || "Check each answer against the word list.", ""], ["3", "Three sentences, each using one of this week's words correctly.", ""], ["4", "Any three of this week's words, spelt correctly, each in a sentence.", ""]]], ["Grammar sheet", gsheet.map((g, j) => row(j + 1, g))], ["Grammar homework", [["1", w.g.ex ? "The Look sentence copied correctly: " + w.g.ex.replace(/ \([^)]*\)$/, "") : "The Look sentence copied correctly.", ""], ["2", gsheet[gsheet.length - 1].ans, ""], ["3", "Any sentence like this week's example, copied correctly from a book.", ""]]]]
+  };
+}
+function SpagGuideScreen({
+  w
+}) {
+  const g = spGuide(w);
+  const [si, setSi] = React.useState(0);
+  const [show, setShow] = React.useState(false);
+  React.useEffect(() => {
+    setSi(0);
+    setShow(false);
+  }, [w.id]);
+  const steps = ["Plan", "Spelling week", "Grammar week", "Answers"];
+  const Days = ({
+    d
+  }) => /*#__PURE__*/React.createElement("ol", {
+    className: "sp-days"
+  }, d.map(([day, t], j) => /*#__PURE__*/React.createElement("li", {
+    key: j
+  }, /*#__PURE__*/React.createElement("b", null, day), t)));
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("nav", {
+    className: "tg-steps"
+  }, steps.map((s, i) => /*#__PURE__*/React.createElement("button", {
+    key: s,
+    className: i === si ? "on" : i < si ? "done" : "",
+    onClick: () => setSi(i)
+  }, /*#__PURE__*/React.createElement("span", null, i + 1), s))), /*#__PURE__*/React.createElement("div", {
+    className: "card tg-card sp-guide"
+  }, /*#__PURE__*/React.createElement("h2", null, steps[si]), si === 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "Spelling words"), /*#__PURE__*/React.createElement("div", {
+    className: "sp-words"
+  }, g.words.map(x => /*#__PURE__*/React.createElement("button", {
+    key: x,
+    className: "sp-word" + (w.ob.includes(x) ? " ob" : w.tw.includes(x) ? " tw" : ""),
+    onClick: () => spSay(x),
+    title: "Say it"
+  }, x))), w.y < 6 && w.ob.length > 0 && /*#__PURE__*/React.createElement("p", {
+    className: "sp-key"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sp-word ob"
+  }, "word"), " in our books ", /*#__PURE__*/React.createElement("span", {
+    className: "sp-word"
+  }, "word"), " new vocabulary"), w.y === 6 && w.tw.length > 0 && /*#__PURE__*/React.createElement("p", {
+    className: "sp-key"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sp-word tw"
+  }, "word"), " topic word from ", w.od)), g.gwords && /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "Grammar words"), /*#__PURE__*/React.createElement("p", null, g.gwords)), /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "Supports the reading"), /*#__PURE__*/React.createElement("p", null, g.supports)), /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "You need"), /*#__PURE__*/React.createElement("p", null, g.need)), /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "How"), /*#__PURE__*/React.createElement("p", null, g.how)), /*#__PURE__*/React.createElement("p", {
+    className: "sp-dim"
+  }, "Every word is checked against the phonics reached by this week", w.seq && /^\d+$/.test(w.seq) ? ` (programme position ${w.seq})` : "", ".")), si === 1 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "sp-focus"
+  }, g.focus), /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "The week"), /*#__PURE__*/React.createElement(Days, {
+    d: g.sdays
+  })), g.dic.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "Dictation"), /*#__PURE__*/React.createElement("ol", {
+    className: "sp-dic"
+  }, g.dic.map((s, j) => /*#__PURE__*/React.createElement("li", {
+    key: j
+  }, /*#__PURE__*/React.createElement("span", null, s), spCanSay() && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => spSay(s),
+    "aria-label": "Read aloud"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "vol",
+    s: 14
+  }))))))), si === 2 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "sp-focus"
+  }, g.gfocus), g.example && /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "Example"), /*#__PURE__*/React.createElement("p", {
+    className: "sp-ex"
+  }, g.example)), /*#__PURE__*/React.createElement("div", {
+    className: "tg-f"
+  }, /*#__PURE__*/React.createElement("h4", null, "The week"), /*#__PURE__*/React.createElement(Days, {
+    d: g.gdays
+  })), !w.demo && w.g.c && /*#__PURE__*/React.createElement("p", {
+    className: "sp-dim"
+  }, "Curriculum codes: ", w.g.c)), si === 3 && (!show ? /*#__PURE__*/React.createElement("div", {
+    className: "sp-ans-hide"
+  }, /*#__PURE__*/React.createElement("p", null, "The answers to the four sheets. Keep them off the board while children are working."), /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn",
+    onClick: () => setShow(true)
+  }, "Show answers")) : /*#__PURE__*/React.createElement(React.Fragment, null, g.answers.map(([name, rows]) => /*#__PURE__*/React.createElement("div", {
+    className: "tg-f",
+    key: name
+  }, /*#__PURE__*/React.createElement("h4", null, name), /*#__PURE__*/React.createElement("table", {
+    className: "sp-ans"
+  }, /*#__PURE__*/React.createElement("tbody", null, rows.map((r, j) => /*#__PURE__*/React.createElement("tr", {
+    key: j
+  }, /*#__PURE__*/React.createElement("th", null, r[0]), /*#__PURE__*/React.createElement("td", null, r[1]), r[2] ? /*#__PURE__*/React.createElement("td", {
+    className: "m"
+  }, r[2]) : null)))))), /*#__PURE__*/React.createElement("p", {
+    className: "sp-dim"
+  }, "Mark only the homework activities you set. The stretch can only add marks."), /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => setShow(false)
+  }, "Hide answers"))), /*#__PURE__*/React.createElement("div", {
+    className: "tg-foot sp-steps-foot"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost",
+    disabled: si === 0,
+    onClick: () => setSi(si - 1)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "back",
+    s: 16
+  }), "Back"), si < 3 && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn",
+    onClick: () => setSi(si + 1)
+  }, steps[si + 1], /*#__PURE__*/React.createElement(Icon, {
+    n: "next",
+    s: 16
+  })))));
+}
+
+/* The printed teacher's guide: two pages, black and white, Andika, like the SPaG Teacher's Guide PDF. */
+function SpagGuidePrint({
+  w
+}) {
+  const g = spGuide(w);
+  const Days = ({
+    d
+  }) => /*#__PURE__*/React.createElement("table", {
+    className: "tgp-days"
+  }, /*#__PURE__*/React.createElement("tbody", null, d.map(([day, t], j) => /*#__PURE__*/React.createElement("tr", {
+    key: j
+  }, /*#__PURE__*/React.createElement("th", null, day), /*#__PURE__*/React.createElement("td", null, t)))));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "sh-page tgp"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tgp-top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tgp-t"
+  }, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("div", {
+    className: "tgp-m"
+  }, "Year ", w.y, "  |  Term ", w.t, "  |  ", w.demo ? "Demo week  |  " : "", "SPaG Teacher's Guide")), /*#__PURE__*/React.createElement("div", {
+    className: "tgp-cols"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tgp-l"
+  }, /*#__PURE__*/React.createElement("h3", null, "1  Plan"), /*#__PURE__*/React.createElement("b", null, "Spelling words"), /*#__PURE__*/React.createElement("p", null, g.words.join(", ")), g.gwords && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, "Grammar words"), /*#__PURE__*/React.createElement("p", null, g.gwords)), /*#__PURE__*/React.createElement("b", null, "Supports the reading"), /*#__PURE__*/React.createElement("p", null, g.supports), /*#__PURE__*/React.createElement("b", null, "You need"), /*#__PURE__*/React.createElement("p", null, g.need), /*#__PURE__*/React.createElement("b", null, "How"), /*#__PURE__*/React.createElement("p", null, g.how)), /*#__PURE__*/React.createElement("div", {
+    className: "tgp-r"
+  }, /*#__PURE__*/React.createElement("h3", null, "2  Spelling week"), /*#__PURE__*/React.createElement("p", {
+    className: "tgp-f"
+  }, g.focus), /*#__PURE__*/React.createElement(Days, {
+    d: g.sdays
+  }), g.dic.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, "Dictation"), /*#__PURE__*/React.createElement("p", null, g.dic.join("  "))), /*#__PURE__*/React.createElement("h3", null, "3  Grammar week"), /*#__PURE__*/React.createElement("p", {
+    className: "tgp-f"
+  }, g.gfocus), g.example && /*#__PURE__*/React.createElement("p", {
+    className: "tgp-ex"
+  }, g.example), /*#__PURE__*/React.createElement(Days, {
+    d: g.gdays
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "tgp-ans"
+  }, /*#__PURE__*/React.createElement("h3", null, "4  Answers"), g.answers.map(([name, rows]) => /*#__PURE__*/React.createElement("div", {
+    key: name,
+    className: "tgp-a"
+  }, /*#__PURE__*/React.createElement("b", null, name), /*#__PURE__*/React.createElement("table", null, /*#__PURE__*/React.createElement("tbody", null, rows.map((r, j) => /*#__PURE__*/React.createElement("tr", {
+    key: j
+  }, /*#__PURE__*/React.createElement("th", null, r[0]), /*#__PURE__*/React.createElement("td", null, r[1]), r[2] ? /*#__PURE__*/React.createElement("td", {
+    className: "m"
+  }, r[2]) : null)))))), /*#__PURE__*/React.createElement("p", null, "Mark only the homework activities you set. The stretch can only add marks.")), /*#__PURE__*/React.createElement("div", {
+    className: "sh-foot"
+  }, "Haaraya \xB7 SPaG Teacher's Guide \xB7 Year ", w.y, ", week ", w.w));
+}
+
+/* Show to class: a projector window with the words, the grammar example and the dictation, one at a time. */
+function spShowToClass(w) {
+  const g = spGuide(w);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;"
+  })[c]);
+  const slides = [`<h2>This week's words</h2><div class="ws">${g.words.map(x => `<span>${esc(x)}</span>`).join("")}</div>`].concat(g.example ? [`<h2>Grammar</h2><p class="f">${esc(g.gfocus)}</p><p class="ex">${esc(g.example)}</p>`] : [`<h2>Grammar</h2><p class="ex">${esc(g.gfocus)}</p>`]).concat(g.dic.map((s, j) => `<h2>Dictation ${j + 1}</h2><p class="f">Listen. Write the sentence. Then check it.</p><p class="ex hid" id="d">${esc(s)}</p><button onclick="document.getElementById('d').classList.remove('hid')">Show the sentence</button>`));
+  const win = window.open("", "spag-board", "width=1200,height=800");
+  if (!win) return;
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Year ${w.y}, week ${w.w} · SPaG</title><style>
+    body{margin:0;font-family:Andika,Arial,sans-serif;background:#fff;color:#14281a;display:flex;flex-direction:column;height:100vh}
+    main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px;text-align:center}
+    h2{font-size:42px;margin:0 0 24px}.ws{display:flex;flex-wrap:wrap;gap:18px 30px;justify-content:center;font-size:56px;max-width:1500px}
+    .f{font-size:30px;color:#4a5a4e;margin:0 0 20px}.ex{font-size:52px;margin:0 0 24px;max-width:1400px}.hid{visibility:hidden}
+    button{font:700 22px Arial,sans-serif;padding:12px 22px;border-radius:12px;border:2px solid #1f5130;background:#fff;color:#1f5130;cursor:pointer}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;font:600 20px Arial,sans-serif;color:#4a5a4e}
+  </style></head><body><main id="s"></main><nav><button id="b">Back</button><span id="n"></span><button id="x">Next</button></nav><script>
+    var S=${JSON.stringify(slides)},i=0;function go(k){i=Math.max(0,Math.min(S.length-1,k));document.getElementById("s").innerHTML=S[i];document.getElementById("n").textContent=(i+1)+" of "+S.length;}
+    document.getElementById("b").onclick=function(){go(i-1)};document.getElementById("x").onclick=function(){go(i+1)};
+    document.onkeydown=function(e){if(e.key==="ArrowRight"||e.key===" ")go(i+1);if(e.key==="ArrowLeft")go(i-1);};go(0);
+  </script></body></html>`);
+  win.document.close();
 }
 
 /* ---------- pupil practice: Gemmanti.html?spag=<week id>, full screen, no sign-in needed ---------- */
