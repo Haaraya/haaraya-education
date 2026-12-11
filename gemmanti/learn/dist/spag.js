@@ -15,6 +15,14 @@ const ACT_NAME = a => (a || "").replace(/^ACT-\d+ /, "");
 const actId = a => (a || "").slice(0, 7);
 const spDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const spGFocus = w => w.g.f.replace(/^Showcase week \(([^)]*)\): /, "").replace(/\b[GPV]\d{3} /g, "").replace(/\bP6-\d\d /g, "");
+const spBook = code => {
+  try {
+    const b = window.HLWS && window.HLWS.list().find(x => x.code === code);
+    return b ? b.title : "";
+  } catch (e) {
+    return "";
+  }
+};
 const spShow = w => {
   const m = /^Showcase week \(([^)]*)\)/.exec(w.g.f);
   return m ? m[1] : "";
@@ -148,7 +156,7 @@ function SpagModule({
     className: "tg-code"
   }, w.b), w.sc && /*#__PURE__*/React.createElement("span", {
     className: "sp-pill show"
-  }, "Showcase")), /*#__PURE__*/React.createElement(Icon, {
+  }, "Demo")), /*#__PURE__*/React.createElement(Icon, {
     n: "next",
     s: 16
   })))) : /*#__PURE__*/React.createElement("div", {
@@ -212,7 +220,7 @@ function SpagWeek({
     onClick: onBack
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "back"
-  }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
+  }), "All weeks"), /*#__PURE__*/React.createElement("h1", null, "Year ", w.y, ", week ", w.w), /*#__PURE__*/React.createElement("p", null, "Term ", w.t, " \xB7 ", w.lv, " \xB7 block ", w.b, " \xB7 ", w.ty === "Showcase week" ? "Demo week" : w.ty, w.od ? " · " + w.od : "")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, cls && hl && (cls.spagWeek === w.id ? /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
@@ -271,7 +279,13 @@ function SpagWeek({
     className: "sp-sc"
   }, /*#__PURE__*/React.createElement("span", {
     className: "tg-unit-l"
-  }, "Showcase sheets for ", w.sc), ["spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
+  }, "Demo sheets"), /*#__PURE__*/React.createElement("span", {
+    className: "sp-dim sp-sup",
+    style: {
+      display: "block",
+      margin: "2px 0 6px"
+    }
+  }, "Supports block ", w.b, spBook(w.sc) ? /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("i", null, spBook(w.sc)), ")") : null), ["spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => /*#__PURE__*/React.createElement(MaterialDownload, {
     key: k,
     code: w.sc,
     kind: k,
@@ -322,7 +336,7 @@ function SpagWeek({
     className: "card sp-card"
   }, /*#__PURE__*/React.createElement("h2", null, "Grammar, punctuation and vocabulary"), showcase && /*#__PURE__*/React.createElement("p", {
     className: "sp-dim"
-  }, "Showcase week: ", showcase), /*#__PURE__*/React.createElement("p", {
+  }, "Demo week: ", showcase), /*#__PURE__*/React.createElement("p", {
     className: "sp-focus"
   }, review ? "Cumulative check" : spGFocus(w)), /*#__PURE__*/React.createElement("dl", {
     className: "sp-dl"

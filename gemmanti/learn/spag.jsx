@@ -12,6 +12,7 @@ const ACT_NAME = a => (a || "").replace(/^ACT-\d+ /, "");
 const actId = a => (a || "").slice(0, 7);
 const spDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const spGFocus = w => w.g.f.replace(/^Showcase week \(([^)]*)\): /, "").replace(/\b[GPV]\d{3} /g, "").replace(/\bP6-\d\d /g, "");
+const spBook = code => { try { const b = window.HLWS && window.HLWS.list().find(x => x.code === code); return b ? b.title : ""; } catch (e) { return ""; } };
 const spShow = w => { const m = /^Showcase week \(([^)]*)\)/.exec(w.g.f); return m ? m[1] : ""; };
 const spLabel = f => f.replace(/\s*\/[^/]*\//g, "").replace(/\s+/g, " ").trim();
 
@@ -61,7 +62,7 @@ function SpagModule({ block, cls }) {
     {list.length ? <div className="card sp-list">{list.map(w => <button key={w.id} className={"sp-row" + (block && w.b === block ? " hi" : "")} onClick={() => setOpen(w.id)}>
       <span className="sp-row-w"><b>Week {w.w}</b><span>{found ? "Year " + w.y + " · " : ""}Term {w.t}</span></span>
       <span className="sp-row-t"><b>{w.ty === "Review and assessment" ? "Review and assessment" : spLabel(w.f)}</b><span>{w.words.slice(0, 8).join(", ")}{w.words.length > 8 ? "…" : ""}</span></span>
-      <span className="sp-row-m"><span className="sp-pill">{w.lv}</span><span className="tg-code">{w.b}</span>{w.sc && <span className="sp-pill show">Showcase</span>}</span>
+      <span className="sp-row-m"><span className="sp-pill">{w.lv}</span><span className="tg-code">{w.b}</span>{w.sc && <span className="sp-pill show">Demo</span>}</span>
       <Icon n="next" s={16} />
     </button>)}</div> : <div className="empty">No weeks match. Try another word.</div>}
     <p className="sp-draft">Draft plan v0.1, for review. Words checked against the phonics children have reached by each week.</p>
@@ -91,7 +92,7 @@ function SpagWeek({ w, cls, onBack, onOpen }) {
     <div className="no-print">
       {own && cls && hl && <OwnSpellingModal cls={cls} learners={hlClassLearners(hl.state, cls.id)} preset={{ ids: [], week: w.id }} onClose={() => setOwn(false)} />}
       <div className="ph-h"><div><button className="back" onClick={onBack}><Icon n="back" />All weeks</button>
-        <h1>Year {w.y}, week {w.w}</h1><p>Term {w.t} · {w.lv} · block {w.b} · {w.ty}{w.od ? " · " + w.od : ""}</p></div>
+        <h1>Year {w.y}, week {w.w}</h1><p>Term {w.t} · {w.lv} · block {w.b} · {w.ty === "Showcase week" ? "Demo week" : w.ty}{w.od ? " · " + w.od : ""}</p></div>
         <div className="acts">
           {cls && hl && (cls.spagWeek === w.id
             ? <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, null)} title="Press to clear"><Icon n="check" s={16} />This week's spelling for {cls.name}</button>
@@ -103,7 +104,7 @@ function SpagWeek({ w, cls, onBack, onOpen }) {
         <span className="paper-pick" role="group" aria-label="Paper size"><span className="paper-pick-l">Paper</span>
           {[["a4", "A4"], ["letter", "US Letter"]].map(([v, l]) => <button key={v} type="button" className={"hl-btn sm " + (paper === v ? "" : "ghost")} aria-pressed={paper === v} onClick={() => { setPaper(v); try { localStorage.setItem("haaraya:print-paper", v); } catch (e) {} }}>{l}</button>)}</span>
         {[["sw", "Spelling sheet"], ["shw", "Spelling homework"], ["gw", "Grammar sheet"], ["ghw", "Grammar homework"]].map(([k, l]) => <button key={k} className="hl-btn ghost sm" onClick={() => setPrint(k)}><Icon n="dl" s={15} />{l}</button>)}
-        {w.sc && <div className="sp-sc"><span className="tg-unit-l">Showcase sheets for {w.sc}</span>{["spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => <MaterialDownload key={k} code={w.sc} kind={k} small />)}</div>}
+        {w.sc && <div className="sp-sc"><span className="tg-unit-l">Demo sheets</span><span className="sp-dim sp-sup" style={{ display: "block", margin: "2px 0 6px" }}>Supports block {w.b}{spBook(w.sc) ? <> (<i>{spBook(w.sc)}</i>)</> : null}</span>{["spelling", "spelling-homework", "grammar", "grammar-homework"].map(k => <MaterialDownload key={k} code={w.sc} kind={k} small />)}</div>}
       </div>
       <div className="sp-grid">
         <section className="card sp-card">
@@ -122,7 +123,7 @@ function SpagWeek({ w, cls, onBack, onOpen }) {
         </section>
         <section className="card sp-card">
           <h2>Grammar, punctuation and vocabulary</h2>
-          {showcase && <p className="sp-dim">Showcase week: {showcase}</p>}
+          {showcase && <p className="sp-dim">Demo week: {showcase}</p>}
           <p className="sp-focus">{review ? "Cumulative check" : spGFocus(w)}</p>
           <dl className="sp-dl">
             <dt>Codes</dt><dd>{w.g.c}</dd>

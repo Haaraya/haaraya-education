@@ -136,7 +136,7 @@
     // Copy for the lock screens / banners, keyed by reason.
     message: function () {
       switch (state.reason) {
-        case "demo": return "This demonstration opens the 12 showcase books, one for each level. The whole library comes with a school subscription.";
+        case "demo": return "This demonstration opens the 12 demo books, one for each level. The whole library comes with a school subscription.";
         case "visitor": return "Sign in or start a free trial to read the whole library.";
         case "trial_expired": return "Your free trial has ended. Choose a plan to carry on reading — every stamp and Odyssey entry is still here.";
         case "lapsed": return "Your subscription has lapsed. Renew to open the full library again.";

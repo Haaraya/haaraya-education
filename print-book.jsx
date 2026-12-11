@@ -145,7 +145,7 @@ function PrintBookApp() {
 
   if (!who) return <div className="pb-msg"><p>Loading…</p></div>;
   if (who.none) return <div className="pb-msg"><h1>Sign in to print</h1><p>Printing books is for teachers and school admins. Sign in on the Haaraya website, then open this page again.</p><a className="pb-btn" href="Haaraya Home.html">Go to Haaraya</a></div>;
-  if (demoBlocked) return <div className="pb-msg"><h1>Not in the demo</h1><p>The demonstration prints the 12 showcase books, one for each level. Schools with the Print add-on can print any book in the library.</p><a className="pb-btn" href="Haaraya Home.html#library">Back to the library</a></div>;
+  if (demoBlocked) return <div className="pb-msg"><h1>Not in the demo</h1><p>The demonstration prints the 12 demo books, one for each level. Schools with the Print add-on can print any book in the library.</p><a className="pb-btn" href="Haaraya Home.html#library">Back to the library</a></div>;
   if (!allowed) return <div className="pb-msg"><h1>Printing is for schools</h1><p>Printed books are available to teachers and school admins at schools with the Print add-on.</p><a className="pb-btn" href="Haaraya Home.html">Back to Haaraya</a></div>;
   if (!code) return <div className="pb-msg"><h1>No book chosen</h1><p>Open a book in the library and press Print book.</p></div>;
   if (err && !pkg) return <div className="pb-msg"><h1>This book could not load</h1><p>{err}</p></div>;
