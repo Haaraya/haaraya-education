@@ -1114,3 +1114,35 @@ a.hl-brand{text-decoration:none;color:inherit}
 .modal .field{min-width:0}
 .modal-b{min-width:0}.modal-b>*{min-width:0;max-width:100%}
 .wg .tbl-wrap{margin:0;max-width:100%;overflow-x:auto}.wg .tbl{width:100%}
+
+/* SPaG teacher's guide, on screen (same four steps as the printed guide) */
+.sp-guide .sp-focus{margin-bottom:8px}
+.sp-ans{width:100%;border-collapse:collapse;font-size:15px}
+.sp-ans th,.sp-ans td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.sp-ans th{width:220px;font-weight:800;background:var(--cream)}
+.sp-ans td.m{width:70px;text-align:center;color:var(--ink-soft);font-weight:700}
+.sp-ans-hide{padding:18px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sp-ans-hide p{margin:0;font-size:15px;color:var(--ink-soft)}
+.sp-steps-foot{margin-top:16px}
+
+/* SPaG teacher's guide, printed */
+.tgp{font-size:10.5pt}
+.tgp-top{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.tgp-t{font-size:18pt;font-weight:700}
+.tgp-m{font-size:8.5pt}
+.tgp h3{font-size:13pt;margin:10px 0 5px;border-bottom:1px solid #000;padding-bottom:2px}
+.tgp-cols{display:grid;grid-template-columns:5.2cm 1fr;gap:0 14px}
+.tgp-l{border-right:1px solid #000;padding-right:10px}
+.tgp-l b,.tgp-r>b{display:block;margin-top:6px}
+.tgp p{margin:1px 0 4px}
+.tgp-f{font-style:italic}
+.tgp-ex{border:1px solid #000;padding:4px 8px}
+.tgp-days{border-collapse:collapse;width:100%}
+.tgp-days th{text-align:left;width:2.3cm;vertical-align:top;padding:1px 4px 3px 0}
+.tgp-days td{padding:1px 0 3px}
+.tgp-ans{break-before:page;page-break-before:always}
+.tgp-a{margin:6px 0 8px;break-inside:avoid;page-break-inside:avoid}
+.tgp-a table{width:100%;border-collapse:collapse;margin-top:3px}
+.tgp-a th,.tgp-a td{border:1px solid #808080;padding:3px 5px;text-align:left;vertical-align:top;font-weight:400}
+.tgp-a th{width:4.2cm}
+.tgp-a td.m{width:1.6cm}
