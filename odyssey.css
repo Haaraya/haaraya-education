@@ -817,7 +817,6 @@
    ODYSSEY MENU BAR — sits under the main nav on every Odyssey page
    ============================================================ */
 .ody-tabs {
-  position: relative; z-index: 5;
   background: #0f2a1c;
   border-bottom: 2px solid var(--satin-dk, #b98a3c);
 }
@@ -839,3 +838,7 @@
   .ody-tabs-inner { justify-content: flex-start; gap: 0; padding: 0 4px; }
   .ody-tab { padding: 10px 8px 8px; font-size: 13px; }
 }
+
+/* Main nav + Odyssey menu pinned together at the top of Odyssey pages. */
+.ody-sticky-head { position: sticky; top: 0; z-index: 100; }
+.ody-sticky-head > .nav { position: relative; }
