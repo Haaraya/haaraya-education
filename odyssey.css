@@ -812,3 +812,30 @@
 .btn-logo .btn-logo-literacy { height: 21px; width: auto; display: block; }
 .ody-cta h2 .gold { color: var(--satin-dk) !important; }
 .ody-cta p { color: var(--ink-warm-mid) !important; }
+
+/* ============================================================
+   ODYSSEY MENU BAR — sits under the main nav on every Odyssey page
+   ============================================================ */
+.ody-tabs {
+  position: relative; z-index: 5;
+  background: #0f2a1c;
+  border-bottom: 2px solid var(--satin-dk, #b98a3c);
+}
+.ody-tabs-inner {
+  display: flex; justify-content: center; gap: 4px;
+  max-width: 1100px; margin: 0 auto; padding: 0 12px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.ody-tabs-inner::-webkit-scrollbar { display: none; }
+.ody-tab {
+  flex: none; padding: 11px 16px 9px;
+  font-family: var(--font-body); font-weight: 800; font-size: 14px;
+  color: #f4ead2; text-decoration: none; white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.ody-tab:hover { color: #fff; border-bottom-color: rgba(233,196,106,.5); }
+.ody-tab.active { color: #e9c46a; border-bottom-color: #e9c46a; }
+@media (max-width: 520px) {
+  .ody-tabs-inner { justify-content: flex-start; gap: 0; padding: 0 4px; }
+  .ody-tab { padding: 10px 8px 8px; font-size: 13px; }
+}

@@ -524,7 +524,6 @@ function OdysseyMedals({ onNavigate }) {
     <main className="odx ody-medals-page">
       <section className="odm-head">
         <div className="odx-wrap">
-          <button className="btn btn-ghost-dark btn-sm ody-medals-back" onClick={() => onNavigate("odyssey")}>← The Odyssey</button>
           <p className="odm-eyebrow">Your Collection</p>
           <h1>My Odyssey Medals</h1>
           <p className="sub">Read 100 books. Light every book-light. Unlock every medal.</p>          <div className="odm-prog">
@@ -633,6 +632,34 @@ function OdysseyScreen({ onNavigate }) {
   );
 }
 
+/* ============================================================
+   ODYSSEY MENU — one bar on every Odyssey page (home, library,
+   medal case, Captain's Log) so a reader can move between them
+   without first finishing a book.
+   ============================================================ */
+const ODY_TABS = [
+  { key: "odyssey",         label: "Odyssey Home" },
+  { key: "odyssey-library", label: "Library" },
+  { key: "odyssey-medals",  label: "Medal Case" },
+  { key: "odyssey-log",     label: "Captain's Log" },
+];
+function OdysseyTabs({ current, onNavigate }) {
+  return (
+    <nav className="ody-tabs" aria-label="Odyssey">
+      <div className="ody-tabs-inner">
+        {ODY_TABS.map(t => (
+          <a key={t.key} href={`#${t.key}`}
+             className={"ody-tab" + (current === t.key ? " active" : "")}
+             aria-current={current === t.key ? "page" : undefined}
+             onClick={e => { e.preventDefault(); onNavigate(t.key); }}>
+            {t.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 Object.assign(window, {
-  OdysseySection, OdysseyScreen, OdysseyMedals,
+  OdysseySection, OdysseyScreen, OdysseyMedals, OdysseyTabs,
 });

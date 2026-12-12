@@ -92,16 +92,18 @@
 .odl-ov-notes::-webkit-scrollbar, .odl-ov-yarn::-webkit-scrollbar { width: 5px; }
 .odl-ov-notes::-webkit-scrollbar-thumb, .odl-ov-yarn::-webkit-scrollbar-thumb { background: rgba(120,90,40,.3); border-radius: 3px; }
 
+/* Inside the Shipmate Scribe strip, under its painted label. */
 .odl-ov-note {
-  left: 40%; top: 81.8%; width: 23%; height: 3.6%;
+  left: 41.5%; top: 85.2%; width: 27%; height: 4.8%;
   display: flex; align-items: center; justify-content: center; text-align: center;
   font-family: var(--font-display, Georgia, serif); font-style: italic;
   color: #4a3a12; font-size: clamp(7px, .85vw, 12px); line-height: 1.25;
-  white-space: nowrap; overflow: hidden;
+  white-space: normal; overflow: hidden;
 }
 
+/* Sits beside the painted quill, bottom left of the page. */
 .odl-ov-date {
-  left: 25.7%; top: 82.5%; width: 12%; height: 3%;
+  left: 25.4%; top: 87.9%; width: 13%; height: 3%;
   display: flex; align-items: center; gap: 6px;
   font-size: clamp(7px, .85vw, 12px); font-style: italic; font-weight: 700;
   color: var(--ink-warm-mid, #6b5a3c);

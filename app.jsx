@@ -720,6 +720,10 @@ function App() {
         />
       )}
 
+      {booted && ["odyssey", "odyssey-library", "odyssey-medals", "odyssey-log"].includes(screen) && typeof OdysseyTabs !== "undefined" && (
+        <OdysseyTabs current={screen} onNavigate={navigate} />
+      )}
+
       {booted && typeof DemoGuide !== "undefined" && <DemoGuide role={role} screen={screen} onNavigate={navigate} />}
       {!booted && <BootSplash />}
       {booted && screen === "home"     && <HomePage onNavigate={navigate} />}

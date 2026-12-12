@@ -105,14 +105,11 @@ function OdysseyCaptainsLog({ onNavigate, initialBook }) {
 
   return (
     <main className="odx ody-log-page">
-      <nav className="odl-nav">
-        <button className="btn btn-ghost-dark btn-sm odl-back" onClick={() => onNavigate("odyssey")}>← Odyssey dashboard</button>
-        <button className="btn btn-ghost-dark btn-sm" onClick={() => onNavigate("odyssey-library")}>Odyssey library</button>
-        <button className="btn btn-ghost-dark btn-sm" onClick={() => onNavigate("odyssey-medals")}>Medal case</button>
-        {rows && rows.length ? (
+      {rows && rows.length ? (
+        <nav className="odl-nav">
           <button className="btn btn-gold btn-sm odl-edit-btn" onClick={openBook}>Edit this entry</button>
-        ) : null}
-      </nav>
+        </nav>
+      ) : null}
 
       <section className="odl-hero">
         <img className="odl-hero-img" src="assets/captains-log-page-clean.png" alt="" />
