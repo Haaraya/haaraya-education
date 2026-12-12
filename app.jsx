@@ -475,7 +475,13 @@ function App() {
           const hash = (window.location.hash || "").replace("#", "");
           const landed = window.HaarayaSession.role();
           const dest = ROLE_HOME[landed] || "home";
-          if (dest !== "home" && (!hash || hash === "home" || !validScreens.includes(hash))) {
+          // "?go=home" marks a deliberate Home link (e.g. Gemmanti's Home
+          // button): honour it instead of sending the user to their dashboard.
+          let wantsHome = false;
+          try { wantsHome = new URLSearchParams(window.location.search).get("go") === "home"; } catch (e) { /* ignore */ }
+          if (wantsHome) {
+            try { history.replaceState(null, "", window.location.pathname + "#home"); } catch (e) { /* ignore */ }
+          } else if (dest !== "home" && (!hash || hash === "home" || !validScreens.includes(hash))) {
             setScreen(dest);
             window.location.hash = dest;
           }

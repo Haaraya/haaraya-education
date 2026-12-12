@@ -409,7 +409,7 @@ function GDemoGuide() {
 function HaarayaLinks() {
   const base = "../Haaraya%20Home.html";
   return <div className="hl-outlinks" aria-label="Haaraya Literacy">
-    <a className="hl-btn ghost sm" href={base + "#home"} title="Haaraya Literacy home"><Icon n="home" s={16} /><span>Home</span></a>
+    <a className="hl-btn ghost sm" href={base + "?go=home#home"} title="Haaraya Literacy home"><Icon n="home" s={16} /><span>Home</span></a>
     <a className="hl-btn ghost sm" href={base + "#library"} title="Haaraya Literacy library"><Icon n="book" s={16} /><span>Library</span></a>
   </div>;
 }

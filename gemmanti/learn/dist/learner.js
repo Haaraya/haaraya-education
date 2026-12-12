@@ -1167,7 +1167,7 @@ function HaarayaLinks() {
     "aria-label": "Haaraya Literacy"
   }, /*#__PURE__*/React.createElement("a", {
     className: "hl-btn ghost sm",
-    href: base + "#home",
+    href: base + "?go=home#home",
     title: "Haaraya Literacy home"
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "home",
