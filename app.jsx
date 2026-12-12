@@ -707,22 +707,29 @@ function App() {
 
   return (
     <div data-screen-label={screenLabel}>
-      {!["reader", "child", "parent", "teacher", "school", "admin"].includes(screen) && (
-        <Nav
-          current={screen}
-          onNavigate={navigate}
-          session={session}
-          navKeys={ROLE_NAV[role] || ROLE_NAV.visitor}
-          homeScreen={role === "child" ? "child" : (ROLE_HOME[role] || "home")}
-          onSignIn={() => setSignInOpen(true)}
-          onSignOut={signOut}
-          onWaitlist={() => { window.location.href = "Haaraya Registration.html"; }}
-        />
-      )}
-
-      {booted && ["odyssey", "odyssey-library", "odyssey-medals", "odyssey-log"].includes(screen) && typeof OdysseyTabs !== "undefined" && (
-        <OdysseyTabs current={screen} onNavigate={navigate} />
-      )}
+      {!["reader", "child", "parent", "teacher", "school", "admin"].includes(screen) && (() => {
+        const navEl = (
+          <Nav
+            current={screen}
+            onNavigate={navigate}
+            session={session}
+            navKeys={ROLE_NAV[role] || ROLE_NAV.visitor}
+            homeScreen={role === "child" ? "child" : (ROLE_HOME[role] || "home")}
+            onSignIn={() => setSignInOpen(true)}
+            onSignOut={signOut}
+            onWaitlist={() => { window.location.href = "Haaraya Registration.html"; }}
+          />
+        );
+        // On Odyssey pages the main nav and the Odyssey menu stay pinned
+        // together at the top, so neither scrolls away.
+        const odyScreen = booted && ["odyssey", "odyssey-library", "odyssey-medals", "odyssey-log"].includes(screen) && typeof OdysseyTabs !== "undefined";
+        return odyScreen ? (
+          <div className="ody-sticky-head">
+            {navEl}
+            <OdysseyTabs current={screen} onNavigate={navigate} />
+          </div>
+        ) : navEl;
+      })()}
 
       {booted && typeof DemoGuide !== "undefined" && <DemoGuide role={role} screen={screen} onNavigate={navigate} />}
       {!booted && <BootSplash />}
