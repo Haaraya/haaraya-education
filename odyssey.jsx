@@ -91,7 +91,7 @@ function OdysseySection({ onNavigate }) {
             {ODY_PATHWAY.map((p, i) => (
               <div key={p.k} className={`ody-path-step ${p.state}`}>
                 <div className="ody-path-node">
-                  {p.state === "next" ? (i + 1) : (p.state === "now" ? "★" : "✓")}
+                  <img src={ODY_FIT[i].token} alt="" loading="lazy" />
                 </div>
                 <div className="ody-path-label">
                   <span className="k">{p.k}</span>
