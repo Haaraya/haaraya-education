@@ -69,17 +69,19 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
+/* Starts below the painted "Captain's Notes" heading on the pinned card. */
 .odl-ov-notes {
-  left: 20.6%; top: 48.5%; width: 20.5%; height: 29%;
+  left: 21%; top: 52.4%; width: 18.6%; height: 20.4%;
   overflow-y: auto; text-align: left;
   font-family: var(--font-display, Georgia, serif); font-style: italic;
   color: #3a2f1f; font-size: clamp(8px, 1.05vw, 14.5px); line-height: 1.7;
 }
 .odl-ov-notes p { margin: 0 0 .5em; }
 
-/* Width stops short of the engraved pocket-watch in the frame's lower right. */
+/* Starts below the painted Log Yarn banner; width stops short of the
+   engraved pocket-watch in the frame's lower right. */
 .odl-ov-yarn {
-  left: 46.5%; top: 48.5%; width: 31.5%; height: 31%;
+  left: 46.8%; top: 53.4%; width: 28.5%; height: 19.6%;
   overflow-y: auto; text-align: left;
   font-family: var(--font-display, Georgia, serif);
   color: #3a2f1f; font-size: clamp(8px, 1.05vw, 14.5px); line-height: 1.65;
