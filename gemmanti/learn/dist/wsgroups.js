@@ -99,7 +99,10 @@ function TWorksheetGroups({
   const [f, setF] = React.useState("all");
   const [q, setQ] = React.useState("");
   const [assign, setAssign] = React.useState(null); // { ids, code }
-  const [marking, setMarking] = React.useState(null); // { code, ids }
+  const [marking, setMarking] = React.useState(() => state.route.mark ? {
+    code: state.route.mark,
+    ids: [state.route.who]
+  } : null); // { code, ids }; the demo tour opens one student's marking
   const [open, setOpen] = React.useState(null); // { id, code }
   const [guide, setGuide] = React.useState(null);
   const [own, setOwn] = React.useState(null);
