@@ -80,11 +80,13 @@ function WsArt({
     className: "ws-pic-art",
     "aria-hidden": "true"
   });
+  /* A picture's ID names the book it belongs to (WS-TP-04-01-04 is in TP-04-01), so homework can borrow pictures from any book. */
+  const folder = /^WS-/.test(id) ? id.slice(3).replace(/-\d+$/, "") : code;
   return /*#__PURE__*/React.createElement("span", {
     className: "ws-pic-art has-img",
     "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("img", {
-    src: WSX.picUrl(code, id),
+    src: WSX.picUrl(folder, id),
     alt: "",
     loading: "lazy",
     onError: () => setBroken(true)
@@ -570,7 +572,7 @@ function ItemTable({
     key: c
   }, c)))), /*#__PURE__*/React.createElement("tbody", null, it.rows.map((row, ri) => /*#__PURE__*/React.createElement("tr", {
     key: ri,
-    className: ri === 0 ? "given" : ""
+    className: ri === 0 && !it.allRows ? "given" : ""
   }, row.map((c, ci) => {
     if (typeof c === "string") return /*#__PURE__*/React.createElement("td", {
       key: ci

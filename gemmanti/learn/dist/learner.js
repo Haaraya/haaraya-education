@@ -216,6 +216,8 @@ function LearnerHome({
     className: "meta"
   }, L.levelPct, "% of Level ", L.level, " complete")))), /*#__PURE__*/React.createElement(DemoSpagCard, {
     L: L
+  }), typeof HwCard !== "undefined" && /*#__PURE__*/React.createElement(HwCard, {
+    L: L
   }), /*#__PURE__*/React.createElement("div", {
     className: "kid-hero"
   }, wsA && /*#__PURE__*/React.createElement("button", {
@@ -1058,6 +1060,9 @@ function LearnerApp() {
     code: r.code
   }), r.view === "spagp" && /*#__PURE__*/React.createElement(DemoSpagPractice, {
     L: L
+  }), r.view === "homework" && /*#__PURE__*/React.createElement(HomeworkPlayer, {
+    L: L,
+    code: r.code
   }), r.view === "lesson" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Journey, {
     L: L
   }), /*#__PURE__*/React.createElement(LessonPlayer, {
@@ -1101,7 +1106,7 @@ const GDG_LANDING = {
   school: ["overview"],
   admin: ["overview"]
 };
-const GDG_WORKING = ["reader", "worksheet", "lesson"];
+const GDG_WORKING = ["reader", "worksheet", "lesson", "homework"];
 function GDemoGuide() {
   const {
     state,

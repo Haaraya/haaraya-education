@@ -45,6 +45,19 @@ function hlLoad() {
       view: "pick"
     };
   }
+  /* Demo homework: Amara has her Home Link homework set, so the student side has something to show. */
+  if (!s.hwSeed && s.learners && s.learners.amara && window.HLHW && window.HLHW.get("HL-TP-04-01")) {
+    s.hwSeed = 1;
+    const A = s.learners.amara;
+    A.homework = A.homework || {};
+    if (!A.homework["HL-TP-04-01"]) A.homework["HL-TP-04-01"] = {
+      set: [1, 2, 3, 4],
+      status: "set",
+      resp: {},
+      marks: {},
+      at: new Date().toISOString().slice(0, 10)
+    };
+  }
   /* A teacher always starts on the class overview, not the page they last left. */
   if (s.role === "teacher" && !/[?&]view=/.test(location.search)) s.route = {
     view: "overview"
@@ -307,6 +320,68 @@ function HLProvider({
       });
       if (latest.current.live) save("review", lid, code);else toast("Record saved");
     },
+    /* Homework (demo): set, answer, hand in, mark. Stored on the student as L.homework[code]. */
+    hwSet: (lids, code, acts) => {
+      up(s => {
+        lids.forEach(id => {
+          const L = s.learners[id];
+          L.homework = L.homework || {};
+          const r = L.homework[code];
+          L.homework[code] = r && r.status !== "set" ? {
+            ...r,
+            set: acts
+          } : {
+            set: acts,
+            status: "set",
+            resp: {},
+            marks: {},
+            at: hlToday()
+          };
+        });
+      });
+      toast("Homework set");
+    },
+    hwResp: (lid, code, id, val) => up(s => {
+      const r = s.learners[lid].homework[code];
+      if (!r) return;
+      if (r.status === "set") r.status = "in_progress";
+      r.resp = {
+        ...r.resp,
+        [id]: val
+      };
+    }),
+    hwHandIn: (lid, code) => {
+      up(s => {
+        const L = s.learners[lid];
+        const r = L.homework[code];
+        if (!r) return;
+        r.status = "handed_in";
+        r.handedAt = hlToday();
+        s.events.unshift({
+          at: nowLabel(),
+          who: first(L.name),
+          text: `handed in the ${window.HLHW.get(code).title} homework`,
+          classId: L.classId,
+          live: true
+        });
+      });
+      toast("Homework handed in");
+    },
+    hwMark: (lid, code, marks) => {
+      up(s => {
+        const r = s.learners[lid].homework[code];
+        if (!r) return;
+        r.marks = marks;
+        r.status = "marked";
+        r.markedAt = hlToday();
+        r.seen = false;
+      });
+      toast("Marks saved");
+    },
+    hwSeen: (lid, code) => up(s => {
+      const r = s.learners[lid].homework[code];
+      if (r) r.seen = true;
+    }),
     wsSeen: (lid, code) => up(s => {
       const r = s.learners[lid].worksheets[code];
       if (r) r.seen = true;
