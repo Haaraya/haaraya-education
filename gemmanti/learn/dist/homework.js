@@ -55,6 +55,7 @@ function HomeworkPlayer({
   code
 }) {
   const {
+    state,
     go,
     hwResp,
     hwHandIn,
@@ -70,8 +71,8 @@ function HomeworkPlayer({
     className: "kid-wrap"
   }, /*#__PURE__*/React.createElement("p", null, "This homework is not set for you."), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
-    onClick: () => go("home")
-  }, "Home"));
+    onClick: () => go(state.role === "pupil" ? "hwlist" : "home")
+  }, "Back"));
   const done = r.status === "handed_in" || r.status === "marked";
   const marked = r.status === "marked";
   const sc = HWX.score(h, r.set, r.resp, r.marks);
@@ -101,10 +102,10 @@ function HomeworkPlayer({
     }
   }, /*#__PURE__*/React.createElement("button", {
     className: "back",
-    onClick: () => go("home")
+    onClick: () => go(state.role === "pupil" ? "hwlist" : "home")
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "back"
-  }), "Home"), /*#__PURE__*/React.createElement("div", {
+  }), state.role === "pupil" ? "My homework" : "Home"), /*#__PURE__*/React.createElement("div", {
     className: "hw-head"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
@@ -164,7 +165,8 @@ function THomework({
   const [mark, setMark] = React.useState(null); // { id, code }
   /* Each student: the Home Link for their book, and the spelling and grammar homework for its SPaG week. */
   const rows = learners.slice().sort((a, b) => a.level - b.level).flatMap(L => {
-    const b = (hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
+    const asg = state.live ? (state.assignments || []).filter(a => a.to && a.to.includes(L.id)).map(a => a.ref) : [(hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref];
+    const b = asg.find(x => x && HWX.allFor(x).length) || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
     const all = b ? HWX.allFor(b) : [];
     return all.length ? all.map((h, i) => ({
       L,

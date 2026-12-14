@@ -681,6 +681,35 @@ function LevelSpread({ level, cur, completedThisLevel, onNavigate, childId, seri
 /* This week's spelling, for a school pupil signed in with their own login card, or a child reading under a
    parent's sign-in (as the demo reader does) whose class has a week set. The class teacher sets the week in
    Gemmanti > SPaG; the practice opens in Gemmanti and saves to the child's record. Shows nothing otherwise. */
+/* A student signed in with their own login: homework their teacher has set in Gemmanti. */
+function HomeworkPupilCard() {
+  const [n, setN] = useStateScreens(null);
+  useEffectScreens(() => {
+    let on = true; const sb = window.HaarayaSupabase;
+    if (!sb || !window.HaarayaSession || HaarayaSession.role() !== "pupil") return;
+    (async () => {
+      try {
+        const r = await sb.rpc("homework_my");
+        if (!on || r.error || !r.data || !r.data.length) return;
+        setN({ todo: r.data.filter(x => x.status === "set" || x.status === "in_progress").length, marked: r.data.filter(x => x.status === "marked" && !x.seen).length });
+      } catch (e) { /* no homework card */ }
+    })();
+    return () => { on = false; };
+  }, []);
+  if (!n || (!n.todo && !n.marked)) return null;
+  return (
+    <div className="nd-continue nd-spag">
+      <div className="cov cov--img nd-spag-cov"><img src="gemmanti/assets/logo-gemmanti.png" alt="Gemmanti" /></div>
+      <div className="body">
+        <div className="tag">Homework</div>
+        <h3>{n.todo ? `${n.todo} to do` : "Your teacher has marked your homework"}</h3>
+        <div className="meta">{n.todo && n.marked ? `and ${n.marked} marked` : ""}</div>
+      </div>
+      <button className="nd-btn" onClick={() => { window.location.href = "gemmanti/Gemmanti.html"; }}>Open →</button>
+    </div>
+  );
+}
+
 function SpagPupilCard({ childId }) {
   const [wk, setWk] = useStateScreens(null);
   const [forChild, setForChild] = useStateScreens(null);
@@ -848,6 +877,7 @@ function ChildDashScreen({ onNavigate, justEarned }) {
             )}
 
             <SpagPupilCard childId={CHILD_ID} />
+            <HomeworkPupilCard />
 
             {/* The level journey — chosen by the programme, in teaching order. */}
             <div className="nd-panel">

@@ -25,18 +25,18 @@ function HwCard({ L }) {
 
 /* The student does the homework. */
 function HomeworkPlayer({ L, code }) {
-  const { go, hwResp, hwHandIn, hwSeen } = useHL();
+  const { state, go, hwResp, hwHandIn, hwSeen } = useHL();
   const h = HWX.get(code); const r = hwRec(L, code);
   const [need, setNeed] = React.useState([]);
   React.useEffect(() => { if (r && r.status === "marked" && !r.seen) hwSeen(L.id, code); }, []);
-  if (!h || !r) return <div className="kid-wrap"><p>This homework is not set for you.</p><button className="hl-btn" onClick={() => go("home")}>Home</button></div>;
+  if (!h || !r) return <div className="kid-wrap"><p>This homework is not set for you.</p><button className="hl-btn" onClick={() => go(state.role === "pupil" ? "hwlist" : "home")}>Back</button></div>;
   const done = r.status === "handed_in" || r.status === "marked";
   const marked = r.status === "marked";
   const sc = HWX.score(h, r.set, r.resp, r.marks);
   const acts = h.acts.filter(a => r.set.includes(a.n));
   const handIn = () => { const m = HWX.missing(h, r.set, r.resp); if (m.length) { setNeed(m); const el = document.getElementById("ws-" + m[0]); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); return; } hwHandIn(L.id, code); window.scrollTo(0, 0); };
   return <div className="kid-wrap hw-play"><WsCodeCtx.Provider value={code}><WsMarkCtx.Provider value={{ marks: r.marks || {}, edit: false }}>
-    <button className="back" onClick={() => go("home")}><Icon n="back" />Home</button>
+    <button className="back" onClick={() => go(state.role === "pupil" ? "hwlist" : "home")}><Icon n="back" />{state.role === "pupil" ? "My homework" : "Home"}</button>
     <div className="hw-head"><div><div className="eyebrow">{h.kind} · Level {h.level}</div><h1>{h.title}</h1>
       <p>{done ? (marked ? "Your teacher has marked it. Look at your marks below." : "Handed in. Your teacher will mark it.") : "Do the activities on your own. Number the stretch only if you want more."}</p></div>
       {marked && <div className="hw-score"><span>Your mark</span><b>{hlHalf(sc.got)}/{sc.max}</b>{sc.bonus > 0 && <em>+ {hlHalf(sc.bonus)} bonus</em>}</div>}</div>
@@ -57,7 +57,8 @@ function THomework({ cls, learners }) {
   const [setFor, setSetFor] = React.useState(null);   // { ids, code }
   const [mark, setMark] = React.useState(null);       // { id, code }
   /* Each student: the Home Link for their book, and the spelling and grammar homework for its SPaG week. */
-  const rows = learners.slice().sort((a, b) => a.level - b.level).flatMap(L => { const b = (hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
+  const rows = learners.slice().sort((a, b) => a.level - b.level).flatMap(L => { const asg = state.live ? (state.assignments || []).filter(a => a.to && a.to.includes(L.id)).map(a => a.ref) : [(hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref];
+    const b = asg.find(x => x && HWX.allFor(x).length) || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
     const all = b ? HWX.allFor(b) : []; return all.length ? all.map((h, i) => ({ L, code: h.code, first: i === 0 })) : [{ L, code: null, first: true }]; });
   const toMark = rows.filter(x => x.code && (hwRec(x.L, x.code) || {}).status === "handed_in").length;
   return <>

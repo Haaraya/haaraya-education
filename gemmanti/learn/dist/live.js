@@ -146,6 +146,7 @@ function LiveApp() {
     onExit: () => setPupil(null)
   });
   if (state.role === "admin") return /*#__PURE__*/React.createElement(LiveAdmin, null);
+  if (state.role === "pupil") return /*#__PURE__*/React.createElement(LiveHomeworkApp, null);
   return /*#__PURE__*/React.createElement(LiveStaff, {
     openPupil: setPupil
   });
@@ -166,6 +167,46 @@ function LiveEmpty({
     className: "hl-btn",
     href: LIVE_HOME
   }, "Back to Haaraya")))));
+}
+
+/* ---------- a student signed in with their own login: their homework ---------- */
+function LiveHomeworkApp() {
+  const {
+    state,
+    go
+  } = useHL();
+  const L = state.learners[state.personaId];
+  const v = state.route.view;
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("header", {
+    className: "hl-top"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "hl-brand"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "hl-logo",
+    src: "assets/logo-gemmanti.png",
+    alt: "Gemmanti"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "hl-spacer"
+  }), /*#__PURE__*/React.createElement("a", {
+    className: "hl-btn ghost sm",
+    href: LIVE_HOME
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "back",
+    s: 16
+  }), "Back to Haaraya")), /*#__PURE__*/React.createElement("main", {
+    className: "kid"
+  }, !L ? /*#__PURE__*/React.createElement("div", {
+    className: "kid-wrap"
+  }, /*#__PURE__*/React.createElement("h1", null, "Homework"), /*#__PURE__*/React.createElement("p", null, "We couldn\u2019t find your class. Ask your teacher.")) : v === "homework" ? /*#__PURE__*/React.createElement(HomeworkPlayer, {
+    L: L,
+    code: state.route.code
+  }) : /*#__PURE__*/React.createElement("div", {
+    className: "kid-wrap"
+  }, /*#__PURE__*/React.createElement("h1", null, "My homework"), Object.keys(L.homework || {}).length ? /*#__PURE__*/React.createElement(HwCard, {
+    L: L
+  }) : /*#__PURE__*/React.createElement("p", {
+    className: "hw-dim"
+  }, "No homework yet. When your teacher sets some, it will be here."))));
 }
 
 /* ---------- class overview: the teacher's first page ---------- */
@@ -280,7 +321,8 @@ function LiveStaff({
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
+  const hwToMark = learners.filter(l => Object.values(l.homework || {}).some(r => r.status === "handed_in")).length;
+  const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["homework", "Homework", "clip", hwToMark], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
   const ctx = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, school ? school.name : "")), state.classes.length > 1 ? /*#__PURE__*/React.createElement("select", {
     value: cls.id,
     onChange: e => setClassId(e.target.value),
@@ -329,6 +371,10 @@ function LiveStaff({
     cls: cls,
     learners: learners,
     showScores: cls.showScores
+  }), v === "homework" && /*#__PURE__*/React.createElement(THomework, {
+    key: cls.id,
+    cls: cls,
+    learners: learners
   }), v === "reports" && /*#__PURE__*/React.createElement(LiveReports, {
     key: cls.id,
     cls: cls,
