@@ -97,7 +97,7 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: "What does Haaraya cost?",
-        a: "Individual is ₦20,000 per child each month, or ₦200,000 for the year. Family is ₦40,000 a month for up to four children in one household, or ₦400,000 for the year. Schools and community groups pay ₦20,000 per child each month, dropping to ₦10,000 once there are more than a hundred pupils. Paying yearly gives you two months free.",
+        a: "Individual is ₦20,000 per child each month, or ₦200,000 for the year. Family is ₦40,000 a month for up to four children in one household, or ₦400,000 for the year. Schools and community groups pay ₦20,000 per child each month, dropping to ₦10,000 once there are more than a hundred students. Paying yearly gives you two months free.",
       },
       {
         q: "Is there a free way to read with Haaraya?",
@@ -119,11 +119,11 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: "How does Haaraya work in a school?",
-        a: "Pupils are grouped into classes, each with a teacher. The teacher sees every pupil's level and progress on one dashboard, and school leaders see the picture across all classes.",
+        a: "Students are grouped into classes, each with a teacher. The teacher sees every student's level and progress on one dashboard, and school leaders see the picture across all classes.",
       },
       {
         q: "Can a teacher set particular books?",
-        a: "Yes. A teacher can assign a book to one pupil, to several, or to a whole class, with a due date if they want one. It appears waiting on each child's own dashboard.",
+        a: "Yes. A teacher can assign a book to one student, to several, or to a whole class, with a due date if they want one. It appears waiting on each child's own dashboard.",
       },
       {
         q: "We are a church, NGO or reading club, not a school.",

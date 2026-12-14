@@ -123,14 +123,14 @@ function AssignBookModal({ Api, classroom, pupils, onClose, onDone }) {
             <label className="assign-lbl">Assign to</label>
             <div className="assign-seg">
               <button className={target === "class" ? "on" : ""} onClick={() => setTarget("class")}>Whole class</button>
-              <button className={target === "some" ? "on" : ""} onClick={() => setTarget("some")}>Selected pupils</button>
+              <button className={target === "some" ? "on" : ""} onClick={() => setTarget("some")}>Selected students</button>
             </div>
             {target === "class" && (
-              <div className="assign-note">All {roster.length} pupils in {classroom ? classroom.name : "this class"}.</div>
+              <div className="assign-note">All {roster.length} students in {classroom ? classroom.name : "this class"}.</div>
             )}
             {target === "some" && (
               <div className="assign-roster">
-                {roster.length === 0 && <div className="assign-empty">No pupils in this class yet.</div>}
+                {roster.length === 0 && <div className="assign-empty">No students in this class yet.</div>}
                 {roster.map(c => (
                   <label key={c.id} className={`assign-pupil ${selected[c.id] ? "on" : ""}`}>
                     <input type="checkbox" checked={!!selected[c.id]} onChange={() => toggle(c.id)} />
@@ -147,7 +147,7 @@ function AssignBookModal({ Api, classroom, pupils, onClose, onDone }) {
 
         <div className="assign-foot">
           {msg && <span className="assign-msg">{msg}</span>}
-          <div className="assign-picked">{picked ? <>Assigning <strong>{picked.title}</strong>{target === "some" ? ` · ${selectedIds.length} pupil${selectedIds.length === 1 ? "" : "s"}` : " · whole class"}</> : "Choose a book to continue"}</div>
+          <div className="assign-picked">{picked ? <>Assigning <strong>{picked.title}</strong>{target === "some" ? ` · ${selectedIds.length} student${selectedIds.length === 1 ? "" : "s"}` : " · whole class"}</> : "Choose a book to continue"}</div>
           <div className="assign-actions">
             <button className="btn btn-ghost-dark btn-sm" onClick={onClose}>Cancel</button>
             <button className="btn btn-primary btn-sm" disabled={!canAssign} onClick={doAssign}>{busy ? "Assigning…" : "Assign book"}</button>
@@ -186,8 +186,8 @@ function TeacherDashScreen({ onNavigate }) {
             <a onClick={() => onNavigate("home")}>Home</a>
             <a className="on">Classrooms</a>
             <a onClick={() => go("td-assignments")}>Assignments</a>
-            <a onClick={() => go("td-progress")}>Pupil progress</a>
-            <a onClick={() => go("td-logins")}>Pupil logins</a>
+            <a onClick={() => go("td-progress")}>Student progress</a>
+            <a onClick={() => go("td-logins")}>Student logins</a>
             <a href="Haaraya%20Benchmarks.html" style={{ textDecoration: "none" }}>Benchmarks</a>
             <a onClick={() => onNavigate("library")}>Library</a>
           </nav>
@@ -222,18 +222,18 @@ function TeacherDashScreen({ onNavigate }) {
             {classroom && (
               <>
                 <div className="adash-kpis">
-                  <div className="adash-kpi"><div className="lbl">Pupils</div><div className="num">{classroom.pupilCount}</div><div className="delta">In {classroom.name}</div></div>
+                  <div className="adash-kpi"><div className="lbl">Students</div><div className="num">{classroom.pupilCount}</div><div className="delta">In {classroom.name}</div></div>
                   <div className="adash-kpi"><div className="lbl">Path progress</div><div className="num">{pathProgress ? `${pathProgress.pct}%` : "—"}</div><div className="delta">{pathProgress ? `${pathProgress.completed} of ${pathProgress.total} books` : ""}</div></div>
                   <div className="adash-kpi"><div className="lbl">Assignments</div><div className="num">{(assignments || []).length}</div><div className="delta">{(assignments || []).filter(a => a.status === "completed").length} complete</div></div>
-                  <div className="adash-kpi"><div className="lbl">Need support</div><div className="num">{(alerts || []).length}</div><div className="delta">Pupils flagged</div></div>
+                  <div className="adash-kpi"><div className="lbl">Need support</div><div className="num">{(alerts || []).length}</div><div className="delta">Students flagged</div></div>
                 </div>
 
                 <div className="adash-grid-2">
                   <div className="adash-card" id="td-progress" style={{ scrollMarginTop: 24 }}>
-                    <h5>Pupil progress <span className="pp-hint">Click a pupil to see their reading</span></h5>
+                    <h5>Student progress <span className="pp-hint">Click a student to see their reading</span></h5>
                     <div>
                       {(pupils || []).map(s => (
-                        <div className="roster-row pp-click" key={s.child.id} role="button" tabIndex={0} title="See this pupil’s reading"
+                        <div className="roster-row pp-click" key={s.child.id} role="button" tabIndex={0} title="See this student’s reading"
                           onClick={() => setProgressOf(s.child)} onKeyDown={e => { if (e.key === "Enter") setProgressOf(s.child); }}>
                           <Avatar name={s.child.shortName} color={s.child.avatarColor} size={36} />
                           <div>
@@ -246,8 +246,8 @@ function TeacherDashScreen({ onNavigate }) {
                           <div className="lvl">L{s.child.currentLevelId}</div>
                         </div>
                       ))}
-                      {pupils == null && classroom.pupilCount > 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>Loading {classroom.pupilCount} pupils…</div>}
-                      {pupils != null && pupils.length === 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>No pupils in this class yet.</div>}
+                      {pupils == null && classroom.pupilCount > 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>Loading {classroom.pupilCount} students…</div>}
+                      {pupils != null && pupils.length === 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>No students in this class yet.</div>}
                     </div>
                   </div>
 
@@ -360,7 +360,7 @@ function PupilProgressModal({ child, place, classId, onClose }) {
     window.HaarayaPupilProgress.load(child.id).then(setData).catch(() => setErr(true));
   }, [child.id]);
   const P = window.HaarayaPupilProgress;
-  const name = child.displayName || child.shortName || "Pupil";
+  const name = child.displayName || child.shortName || "Student";
   const first = child.shortName || name.split(" ")[0];
   const bmHref = "Haaraya%20Benchmarks.html?child=" + encodeURIComponent(child.id) + (classId ? "&class=" + encodeURIComponent(classId) : "");
   const done = data ? data.books.filter(b => b.done).length : 0;
@@ -466,9 +466,9 @@ function SchoolPupilList({ pupils, school }) {
     .sort((a, b) => (a.displayName || "").localeCompare(b.displayName || ""));
   return (
     <div className="adash-card" id="sd-pupils" style={{ marginTop: 24, scrollMarginTop: 24 }}>
-      <h5>Pupils <span className="pp-hint">Click a pupil to see their reading</span></h5>
-      {(pupils || []).length > 8 && <input className="pp-search" type="search" placeholder="Find a pupil…" value={q} onChange={e => setQ(e.target.value)} />}
-      {list.length === 0 && <div style={{ padding: 14, color: "var(--ink-soft)", fontSize: 14 }}>No pupils yet.</div>}
+      <h5>Students <span className="pp-hint">Click a student to see their reading</span></h5>
+      {(pupils || []).length > 8 && <input className="pp-search" type="search" placeholder="Find a student…" value={q} onChange={e => setQ(e.target.value)} />}
+      {list.length === 0 && <div style={{ padding: 14, color: "var(--ink-soft)", fontSize: 14 }}>No students yet.</div>}
       <div className="pp-grid">
         {list.map(c => (
           <div className="roster-row pp-click" key={c.id} role="button" tabIndex={0} onClick={() => setOpen(c)} onKeyDown={e => { if (e.key === "Enter") setOpen(c); }}>
@@ -507,8 +507,8 @@ function SchoolAdminDashScreen({ onNavigate }) {
           <nav className="nd-nav">
             <a onClick={() => onNavigate("home")}>Home</a>
             <a className="on">Overview</a>
-            <a onClick={() => { const el = document.getElementById("sd-pupils"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Pupils</a>
-            <a onClick={() => { const el = document.getElementById("sd-logins"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Pupil logins</a>
+            <a onClick={() => { const el = document.getElementById("sd-pupils"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Students</a>
+            <a onClick={() => { const el = document.getElementById("sd-logins"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Student logins</a>
             <a href="Haaraya%20Benchmarks.html" style={{ textDecoration: "none" }}>Benchmarks</a>
             <a onClick={() => onNavigate("library")}>Library</a>
           </nav>
@@ -532,12 +532,12 @@ function SchoolAdminDashScreen({ onNavigate }) {
                 <button className="btn btn-ghost-dark btn-sm" onClick={() => setModal("codes")}>Access codes</button>
                 <button className="btn btn-ghost-dark btn-sm" onClick={() => setModal("classroom")}>+ New class</button>
                 <button className="btn btn-ghost-dark btn-sm" onClick={() => setModal("teacher")}>+ Add teacher</button>
-                <button className="btn btn-primary btn-sm" onClick={() => setModal("pupil")}>+ Add pupil</button>
+                <button className="btn btn-primary btn-sm" onClick={() => setModal("pupil")}>+ Add student</button>
               </div>
             </div>
 
             <div className="adash-kpis">
-              <div className="adash-kpi"><div className="lbl">Pupils</div><div className="num">{kpi.pupilCount}</div><div className="delta">Across {kpi.classroomCount} classes</div></div>
+              <div className="adash-kpi"><div className="lbl">Students</div><div className="num">{kpi.pupilCount}</div><div className="delta">Across {kpi.classroomCount} classes</div></div>
               <div className="adash-kpi"><div className="lbl">Teachers</div><div className="num">{kpi.teacherCount}</div><div className="delta">Active</div></div>
               <div className="adash-kpi"><div className="lbl">Books read</div><div className="num">{kpi.totalBooks}</div><div className="delta">School-wide</div></div>
               <div className="adash-kpi"><div className="lbl">Average level</div><div className="num">L{kpi.avgLevel}</div><div className="delta">Across the school</div></div>
@@ -559,7 +559,7 @@ function SchoolAdminDashScreen({ onNavigate }) {
               </div>
               <div className="adash-card">
                 <h5>Sponsored access</h5>
-                {sponsored.length === 0 && <div style={{ padding: 14, color: "var(--ink-soft)", fontSize: 14 }}>No sponsored pupils.</div>}
+                {sponsored.length === 0 && <div style={{ padding: 14, color: "var(--ink-soft)", fontSize: 14 }}>No sponsored students.</div>}
                 {sponsored.map(s => {
                   const c = pupils.find(p => p.id === s.childId);
                   return (
@@ -585,7 +585,7 @@ function SchoolAdminDashScreen({ onNavigate }) {
                   <th>Class</th>
                   <th>Grade</th>
                   <th>Primary teacher</th>
-                  <th>Pupils</th>
+                  <th>Students</th>
                   <th>Term</th>
                 </tr>
               </thead>

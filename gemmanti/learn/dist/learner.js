@@ -995,13 +995,13 @@ function PupilPicker() {
     className: "kid"
   }, /*#__PURE__*/React.createElement("div", {
     className: "kid-wrap"
-  }, /*#__PURE__*/React.createElement("h1", null, "Choose a pupil"), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("h1", null, "Choose a student"), /*#__PURE__*/React.createElement("p", {
     className: "note",
     style: {
       margin: "6px 0 22px",
       maxWidth: 620
     }
-  }, "Haaraya Demo Class has one pupil at each level, from Level 1 to Level 12. Pick a pupil to read their book and do their worksheet. You can switch pupil at any time from the top right."), /*#__PURE__*/React.createElement("div", {
+  }, "Haaraya Demo Class has one student at each level, from Level 1 to Level 12. Pick a student to read their book and do their worksheet. You can switch student at any time from the top right."), /*#__PURE__*/React.createElement("div", {
     className: "pick-grid"
   }, pupils.map(l => {
     const b = LD.BOOKS.find(x => x.l === l.level);
@@ -1081,8 +1081,8 @@ function LearnerApp() {
 /* Demo guide for the invented demo (?demo): says the data is invented, and
    on each role's first screen lists features to try. Hidden while a pupil works. */
 const GDG_CARDS = {
-  teacher: [["A class at every level", "Twelve pupils, Levels 1 to 12. Each has a book, a worksheet and a lesson.", "overview", "Class overview"], ["Mark handed-in work", "Chidi (Level 5) and Fatima (Level 6) have handed in. Mark written answers Right, Partly or Not yet.", "worksheets", "Open Worksheets"], ["Teach a lesson", "Step-by-step guides for each book, with Show to class for a projector or TV. Download the Student Worksheet, the Teacher’s Lesson Guide, the Lesson Materials, the Home Link Sheet and the spelling and grammar sheets as PDFs, on A4 or US Letter paper.", "teach", "Open Teach"], ["Work ahead", "Choose, pupil by pupil, whether they may read beyond their assigned work.", "roster", "Open Pupils"], ["Reports", "Scores and progress for the class, ready to download.", "reports", "Open Reports"]],
-  learner: [["Pick a pupil", "Each pupil is at a different level, from Level 1 to Level 12.", "pick", "Choose a pupil"], ["Read the book", "Start with the book your teacher set. Read it, then try the worksheet.", "home", "My work"], ["Do the worksheet", "Tap your answers. Anything you skip is asked again before you hand in.", "home", "My work"]],
+  teacher: [["A class at every level", "Twelve students, Levels 1 to 12. Each has a book, a worksheet and a lesson.", "overview", "Class overview"], ["Mark handed-in work", "Chidi (Level 5) and Fatima (Level 6) have handed in. Mark written answers Right, Partly or Not yet.", "worksheets", "Open Worksheets"], ["Teach a lesson", "Step-by-step guides for each book, with Show to class for a projector or TV. Download the Student Worksheet, the Teacher’s Lesson Guide, the Lesson Materials, the Home Link Sheet and the spelling and grammar sheets as PDFs, on A4 or US Letter paper.", "teach", "Open Teach"], ["Work ahead", "Choose, student by student, whether they may read beyond their assigned work.", "roster", "Open Students"], ["Reports", "Scores and progress for the class, ready to download.", "reports", "Open Reports"]],
+  learner: [["Pick a student", "Each student is at a different level, from Level 1 to Level 12.", "pick", "Choose a student"], ["Read the book", "Start with the book your teacher set. Read it, then try the worksheet.", "home", "My work"], ["Do the worksheet", "Tap your answers. Anything you skip is asked again before you hand in.", "home", "My work"]],
   parent: [["Your children", "Amara and Emeka’s reading, lessons and worksheets.", null, null]],
   school: [["Your school", "Classes, teachers, enrolment and reports for the whole school.", "overview", "School overview"]],
   admin: [["Platform view", "Schools, content and usage across Haaraya.", "overview", "Overview"]]
@@ -1136,7 +1136,7 @@ function GDemoGuide() {
     className: "gdg-pill"
   }, "Demo"), /*#__PURE__*/React.createElement("span", {
     className: "gdg-note"
-  }, /*#__PURE__*/React.createElement("b", null, "Demo school."), " The pupils, teachers and results are examples, so try anything. Use the button at the top right to see it as a teacher, pupil or parent."), full ? /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("b", null, "Demo school."), " The students, teachers and results are examples, so try anything. Use the button at the top right to see it as a teacher, student or parent."), full ? /*#__PURE__*/React.createElement("button", {
     className: "gdg-link",
     onClick: () => hide(true)
   }, "Got it") : cards.length > 0 && /*#__PURE__*/React.createElement("button", {

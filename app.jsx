@@ -115,7 +115,7 @@ const DEMO_PASSWORD = "HaarayaDemo1!";
 const DEMO_LOGINS = {
   child:        { email: "demo.parent@haaraya-demo.com",  dest: "home",    label: "Demo Reader",       sub: "Child view · reads under the family account" },
   parent:       { email: "demo.parent@haaraya-demo.com",  dest: "home",    label: "Demo Parent",       sub: "Family plan · 2 children" },
-  teacher:      { email: "demo.teacher@haaraya-demo.com", dest: "home",    label: "Demo Teacher",      sub: "Primary 3 · 12 pupils" },
+  teacher:      { email: "demo.teacher@haaraya-demo.com", dest: "home",    label: "Demo Teacher",      sub: "Primary 3 · 12 students" },
   school_admin: { email: "demo.school@haaraya-demo.com",  dest: "home",    label: "Demo School Admin", sub: "Haaraya Demo Primary" },
 };
 const DEMO_COLOR = { child: "#E65100", parent: "#1565C0", teacher: "#8E24AA", school_admin: "#00838F" };
@@ -289,7 +289,7 @@ function SignInPanel({ open, currentRole, onChoose, onClose, pupilPrefill }) {
 
         <div className="signin-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={mode === "adult"} className={mode === "adult" ? "on" : ""} onClick={() => setMode("adult")}>Teacher or parent</button>
-          <button type="button" role="tab" aria-selected={mode === "pupil"} className={mode === "pupil" ? "on" : ""} onClick={() => setMode("pupil")}>I'm a pupil</button>
+          <button type="button" role="tab" aria-selected={mode === "pupil"} className={mode === "pupil" ? "on" : ""} onClick={() => setMode("pupil")}>I'm a student</button>
         </div>
         {mode === "pupil" && <PupilSignIn prefill={pupilPrefill || ""} onChoose={onChoose} />}
         {mode === "adult" && <>
@@ -344,7 +344,7 @@ function SignInPanel({ open, currentRole, onChoose, onClose, pupilPrefill }) {
               <a className="signin-account" href="gemmanti/Gemmanti.html?demo=child" style={{ textDecoration: "none", color: "inherit" }}>
                 <span className="signin-avatar" style={{ background: "#2E7D32" }}>DP</span>
                 <span className="signin-meta">
-                  <span className="signin-name">Demo Pupil</span>
+                  <span className="signin-name">Demo Student</span>
                   <span className="signin-sub">Gemmanti · a child's lessons and worksheets</span>
                 </span>
               </a>

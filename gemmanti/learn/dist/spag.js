@@ -169,7 +169,7 @@ function SpagModule({
   }, cur ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "This week's spelling for ", cls.name, ":"), " Year ", cur.y, ", week ", cur.w, " \xB7 ", cur.ty === "Review and assessment" ? "Review" : spLabel(cur.f)), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn sm",
     onClick: () => setOpen(cur.id)
-  }, "Open")) : /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "No spelling week set for ", cls.name, "."), " Open a week and press Set as this week's spelling. Pupils then see it on their own page.")), block && first && /*#__PURE__*/React.createElement("div", {
+  }, "Open")) : /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "No spelling week set for ", cls.name, "."), " Open a week and press Set as this week's spelling. Students then see it on their own page.")), block && first && /*#__PURE__*/React.createElement("div", {
     className: "sp-note"
   }, "Showing the weeks for block ", block, ", which supports the book you came from."), found && /*#__PURE__*/React.createElement("h2", {
     className: "tg-h2"
@@ -274,13 +274,13 @@ function SpagWeek({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "users",
     s: 16
-  }), "Set for pupils"), /*#__PURE__*/React.createElement("button", {
+  }), "Set for students"), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
     onClick: practice
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "play",
     s: 16
-  }), "Pupil practice"))), /*#__PURE__*/React.createElement("div", {
+  }), "Student practice"))), /*#__PURE__*/React.createElement("div", {
     className: "sp-print card"
   }, /*#__PURE__*/React.createElement("span", {
     className: "tg-unit-l"

@@ -673,7 +673,7 @@ function DashTeacherPreview() {
         <div className="nd-top">
           <div className="nd-word"><img src="assets/odyssey-seal.png" alt="Haaraya" /> Haaraya</div>
           <nav className="nd-nav"><a>Classes</a><a className="on">Assignments</a><a>Students</a><a>Reports</a><a>Library</a></nav>
-          <div className="nd-chip"><Avatar name="Mrs Adekunle" color="#8E24AA" size={38} /><div className="who"><div className="n">Primary 3B</div><div className="l">28 pupils</div></div></div>
+          <div className="nd-chip"><Avatar name="Mrs Adekunle" color="#8E24AA" size={38} /><div className="who"><div className="n">Primary 3B</div><div className="l">28 students</div></div></div>
         </div>
         <div className="nd-panel">
           <div className="nd-phead"><h4>Primary 3B — Assignments</h4><span className="side">Term 2 · Week 6</span></div>
@@ -728,8 +728,8 @@ function Pricing() {
       name: "School",
       monthly: { price: "₦20,000", small: "per child / month", note: "₦10,000/mo for 100+ students" },
       yearly:  { price: "₦200,000", small: "per child / year", note: "₦100,000/yr for 100+ students" },
-      blurb: "For schools assigning books, supporting pupils, and tracking reading progress.",
-      features: ["Pupil profiles", "Teacher dashboard", "Class & progress reports", "Strand-aligned assignments", "School-wide rollout"],
+      blurb: "For schools assigning books, supporting students, and tracking reading progress.",
+      features: ["Student profiles", "Teacher dashboard", "Class & progress reports", "Strand-aligned assignments", "School-wide rollout"],
       cta: "Register",
       featured: true,
     },

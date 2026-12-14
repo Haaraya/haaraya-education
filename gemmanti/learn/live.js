@@ -23,7 +23,7 @@
   }
   function uniq(a) { return Array.from(new Set(a.filter(Boolean))); }
   function nameOf(c) {
-    return c.display_name || [c.first_name, c.last_name].filter(Boolean).join(" ") || "Pupil";
+    return c.display_name || [c.first_name, c.last_name].filter(Boolean).join(" ") || "Student";
   }
   function day(ts) { return ts ? String(ts).slice(0, 10) : ""; }
 

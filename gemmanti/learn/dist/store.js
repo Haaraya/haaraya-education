@@ -396,7 +396,7 @@ function HLProvider({
         if (c) c.showLibrary = v;
       });
       flip(on);
-      if (latest.current.live && window.HLLive) HLLive.setShowLibrary(classId, on).then(() => toast(on ? "Pupils can open the library" : "The library is closed for this class")).catch(e => {
+      if (latest.current.live && window.HLLive) HLLive.setShowLibrary(classId, on).then(() => toast(on ? "Students can open the library" : "The library is closed for this class")).catch(e => {
         console.warn(e);
         flip(!on);
         toast("Couldn’t change it. Try again.");
@@ -430,7 +430,7 @@ function HLProvider({
         });
       });
       flip(() => week);
-      const msg = week ? ids.length === 1 ? "Own spelling list set" : `Own spelling list set for ${ids.length} pupils` : ids.length === 1 ? "Back on the class spelling list" : `${ids.length} pupils back on the class spelling list`;
+      const msg = week ? ids.length === 1 ? "Own spelling list set" : `Own spelling list set for ${ids.length} students` : ids.length === 1 ? "Back on the class spelling list" : `${ids.length} students back on the class spelling list`;
       if (latest.current.live && window.HLLive) HLLive.setPupilSpag(ids, week).then(() => toast(msg)).catch(e => {
         console.warn(e);
         flip(id => was[id]);
@@ -447,7 +447,7 @@ function HLProvider({
           up(s => {
             s.assignments = fresh;
           });
-          toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} pupils`);
+          toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} students`);
           return true;
         } catch (e) {
           console.warn(e);
@@ -469,7 +469,7 @@ function HLProvider({
           to: [id]
         }));
       });
-      toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} pupils`);
+      toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} students`);
       return true;
     },
     unassign: async ids => {

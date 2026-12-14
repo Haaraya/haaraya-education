@@ -34,7 +34,7 @@ function CreateClassroomModal({ schoolId, teachers, onClose, onDone }) {
         <div className="assign-head">
           <div>
             <h4>Create a classroom</h4>
-            <div className="sub">Pupils are enrolled into classes; a teacher leads each one.</div>
+            <div className="sub">Students are enrolled into classes; a teacher leads each one.</div>
           </div>
           <button className="assign-x" onClick={onClose} aria-label="Close">&times;</button>
         </div>
@@ -112,27 +112,27 @@ function AddPupilModal({ schoolId, classrooms, onClose, onDone }) {
     setBusy(false);
     if (res && res.ok) {
       if (emailFailed) {
-        setMsg("Pupil added, but the family email couldn’t be saved. Add it later from the pupil list.");
+        setMsg("Student added, but the family email couldn’t be saved. Add it later from the student list.");
         onDone && onDone();
         return;
       }
       if (res.warnings && res.warnings.length) {
-        setMsg("Pupil added, but not seated in the class: " + (res.warnings[0].detail || res.warnings[0].reason));
+        setMsg("Student added, but not seated in the class: " + (res.warnings[0].detail || res.warnings[0].reason));
         onDone && onDone();
         return;
       }
       onDone && onDone(); onClose && onClose(); return;
     }
-    setMsg((res && (res.detail || res.reason)) || "Could not enrol this pupil.");
+    setMsg((res && (res.detail || res.reason)) || "Could not enrol this student.");
   };
 
   return (
     <div className="assign-ov" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose && onClose(); }}>
-      <div className="assign-modal addkid-modal" role="dialog" aria-modal="true" aria-label="Enrol a pupil">
+      <div className="assign-modal addkid-modal" role="dialog" aria-modal="true" aria-label="Enrol a student">
         <div className="assign-head">
           <div>
-            <h4>Enrol a pupil</h4>
-            <div className="sub">School pupils read without a guardian login.</div>
+            <h4>Enrol a student</h4>
+            <div className="sub">School students read without a guardian login.</div>
           </div>
           <button className="assign-x" onClick={onClose} aria-label="Close">&times;</button>
         </div>
@@ -165,7 +165,7 @@ function AddPupilModal({ schoolId, classrooms, onClose, onDone }) {
           <div className="addkid-row">
             <div className="assign-col" style={{ gridColumn: "1 / -1" }}>
               <div className="assign-lbl">Family email <span className="opt">optional</span></div>
-              <input className="assign-search" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="For sending this pupil’s reports home" />
+              <input className="assign-search" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="For sending this student’s reports home" />
             </div>
           </div>
           <div className="addkid-row">
@@ -181,7 +181,7 @@ function AddPupilModal({ schoolId, classrooms, onClose, onDone }) {
               <div className="assign-lbl">Book choice</div>
               <div className="assign-seg">
                 <button className={mode === "automatic" ? "on" : ""} onClick={() => setMode("automatic")}>School chooses</button>
-                <button className={mode === "choose" ? "on" : ""} onClick={() => setMode("choose")}>Pupil chooses</button>
+                <button className={mode === "choose" ? "on" : ""} onClick={() => setMode("choose")}>Student chooses</button>
               </div>
             </div>
           </div>
@@ -189,7 +189,7 @@ function AddPupilModal({ schoolId, classrooms, onClose, onDone }) {
         <div className="assign-foot">
           <div className="assign-picked">{first.trim() ? <span>Enrolling <strong>{display.trim() || first.trim()}</strong></span> : "Fill in a first name to continue."}</div>
           <button className="btn btn-ghost-dark btn-sm" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="btn btn-forest btn-sm" onClick={submit} disabled={busy || !first.trim()}>{busy ? "Enrolling…" : "Enrol pupil"}</button>
+          <button className="btn btn-forest btn-sm" onClick={submit} disabled={busy || !first.trim()}>{busy ? "Enrolling…" : "Enrol student"}</button>
           {msg && <div className="assign-msg">{msg}</div>}
         </div>
       </div>

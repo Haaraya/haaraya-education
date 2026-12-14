@@ -48,9 +48,9 @@ const ONB_GUIDES = {
     title: "Here is how Haaraya works",
     lede: "Three things to know before you start with your class.",
     cards: [
-      { n: 1, h: "Your class, by level", p: "Every pupil in your classroom appears here with the level they are reading at, so you can see the spread at a glance." },
-      { n: 2, h: "Set the reading", p: "Assign a book to one pupil, a few, or the whole class. They will find it waiting on their own dashboard." },
-      { n: 3, h: "Follow the progress", p: "As pupils finish books their stamps and levels update here, so you can see who is moving and who needs a hand." },
+      { n: 1, h: "Your class, by level", p: "Every student in your classroom appears here with the level they are reading at, so you can see the spread at a glance." },
+      { n: 2, h: "Set the reading", p: "Assign a book to one student, a few, or the whole class. They will find it waiting on their own dashboard." },
+      { n: 3, h: "Follow the progress", p: "As students finish books their stamps and levels update here, so you can see who is moving and who needs a hand." },
     ],
     cta: { label: "Explore the library", screen: "library" },
     skip: "I'll look around on my own",
@@ -62,8 +62,8 @@ const ONB_GUIDES = {
     title: "Here is how Haaraya works",
     lede: "Three things to know about running Haaraya across your school.",
     cards: [
-      { n: 1, h: "Your school at a glance", p: "Classes, teachers and pupils all sit on this dashboard, with reading levels rolled up so you can see how the school is doing." },
-      { n: 2, h: "Teachers and classes", p: "Add teachers, group pupils into classes, and each teacher gets their own view of the children they teach." },
+      { n: 1, h: "Your school at a glance", p: "Classes, teachers and students all sit on this dashboard, with reading levels rolled up so you can see how the school is doing." },
+      { n: 2, h: "Teachers and classes", p: "Add teachers, group students into classes, and each teacher gets their own view of the children they teach." },
       { n: 3, h: "See where to help", p: "Progress by class and by level shows you which groups are moving well and which need support." },
     ],
     cta: { label: "Explore the library", screen: "library" },
