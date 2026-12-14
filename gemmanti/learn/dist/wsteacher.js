@@ -53,7 +53,7 @@ function TWorksheets({
   const toRecord = ref => learners.filter(l => hlWsRec(l, ref).status === "handed_in").length;
   const firstDue = asg.find(x => toRecord(x.ref) > 0);
   const [code, setCode] = React.useState(initial && WT.get(initial) ? initial : firstDue ? firstDue.ref : asg[0] ? asg[0].ref : WT.list()[0].code);
-  const [open, setOpen] = React.useState(null);
+  const [open, setOpen] = React.useState(() => initial && state.route.who && state.learners[state.route.who] ? state.route.who : null);
   const [guide, setGuide] = React.useState(false);
   const [f, setF] = React.useState("all");
   const w = WT.get(code);

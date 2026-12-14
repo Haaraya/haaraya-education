@@ -96,7 +96,9 @@ function useTgBooks() {
    hold the whole library (469 books, Levels 1 to 12), not just the showcase. */
 function TTeach({ cls }) {
   const { state } = useHL();
-  const [code, setCode] = React.useState(null);
+  /* ?view=teach&code= (or the demo tour) can open one book's lesson directly. */
+  const [code, setCode] = React.useState(() => state.route.code || null);
+  React.useEffect(() => { if (state.route.code) setCode(state.route.code); }, [state.route.code]);
   const [q, setQ] = React.useState("");
   const [lvl, setLvl] = React.useState(() => (!cls.mixed && cls.expected) ? String(cls.expected) : "all");
   const [strand, setStrand] = React.useState("all");

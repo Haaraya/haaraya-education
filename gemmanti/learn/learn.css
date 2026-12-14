@@ -1152,3 +1152,16 @@ a.hl-brand{text-decoration:none;color:inherit}
 .tgp-a td.m{width:1.6cm}
 
 .live-go{text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line,#e3ddd0)}.live-go h3{margin:0 0 4px;color:var(--forest-dk,#145214)}.live-go p{margin:0;color:var(--ink-soft,#6b736b);font-size:14px}.live-go:hover{border-color:var(--forest,#228B22)}
+
+/* Demo tour */
+.tour-pop{position:fixed;z-index:10000;width:360px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.28);border:2px solid var(--forest,#228B22);padding:16px 18px 14px;font-size:15px;color:#1f2a1f}
+.tour-part{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--forest,#228B22);margin-bottom:6px}
+.tour-pop h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:18px}
+.tour-num{width:28px;height:28px;flex:none;border-radius:50%;background:var(--forest,#228B22);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900}
+.tour-pop p{margin:0 0 12px;line-height:1.5}
+.tour-acts{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.tour-skip{margin-right:auto;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink-soft,#6b736b);text-decoration:underline;cursor:pointer;padding:4px}
+.tour-hl{outline:3px solid #F5C518!important;outline-offset:4px;border-radius:10px}
+.tour-start{position:fixed;left:20px;bottom:20px;z-index:9000;border:0;border-radius:999px;padding:10px 18px;background:#F5C518;color:#1f2a1f;font:inherit;font-weight:900;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
+.tour-on .gdg-intro,.tour-on .gdg-chips{display:none}
+@media print{.tour-pop,.tour-start{display:none}}

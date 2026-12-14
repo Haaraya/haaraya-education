@@ -8,6 +8,7 @@ function HLApp() {
     {r === "parent" && <ParentApp />}
     {r === "teacher" && <TeacherApp />}
     {r === "school" && <SchoolApp />}
+    {typeof GTour !== "undefined" && <GTour />}
     <HLMark />
     <Toast />
   </>;
