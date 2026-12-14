@@ -78,7 +78,7 @@ function OdysseySection({ onNavigate }) {
             </p>
             <div className="ody-home-actions">
               <button className="btn btn-gold" onClick={() => onNavigate("odyssey")}>
-                Start the Odyssey <span aria-hidden="true">→</span>
+                Start Odyssey <span aria-hidden="true">→</span>
               </button>
               <button className="btn btn-ghost-light" onClick={() => onNavigate("odyssey-library")}>
                 Browse the 100 Books
@@ -123,13 +123,13 @@ function OdysseyHero({ onNavigate }) {
             <p className="ody-hero-tag">One Incredible Journey</p>
             <p className="ody-hero-sub">
               You can read anything now, so this is where reading becomes truly yours.
-              The Odyssey is the next chapter after becoming a confident reader: one hundred
+              Odyssey is the next chapter after becoming a confident reader: one hundred
               great books and ten worlds of stories, history, science and discovery, with a
               path you chart yourself. Time to set sail.
             </p>
             <div className="ody-hero-actions">
               <button className="btn btn-gold btn-lg" onClick={() => onNavigate("odyssey-library")}>
-                Start the Odyssey <span aria-hidden="true">→</span>
+                Start Odyssey <span aria-hidden="true">→</span>
               </button>
               <button className="btn btn-ghost-dark btn-lg" onClick={() => onNavigate("odyssey-log")}>
                 View Your Captain's Log
@@ -167,7 +167,7 @@ function OdysseyPathwayBand() {
           center
           eyebrow="How it fits"
           title="The next chapter, not a new book."
-          lede="The Odyssey picks up exactly where the Haaraya literacy journey ends. The natural continuation once a child can truly read."
+          lede="Odyssey picks up exactly where the Haaraya literacy journey ends. The natural continuation once a child can truly read."
         />
         <div className="ody-fit">
           {ODY_FIT.map((p, i) => (
@@ -330,7 +330,7 @@ function OdysseyParentsTeachers() {
   const points = [
     { h: "Track progress",       p: "See books read, streaks and categories at a glance, for one child or a whole class." },
     { h: "Celebrate milestones", p: "Get a nudge whenever a child earns a badge or reaches a reading milestone." },
-    { h: "Encourage independence", p: "The Odyssey is child-led. Readers choose their own books from a curated, age-right shelf." },
+    { h: "Encourage independence", p: "Odyssey is child-led. Readers choose their own books from a curated, age-right shelf." },
   ];
   return (
     <section className="ody-section ody-band-sand">
@@ -419,8 +419,8 @@ function OdysseyCTA({ onNavigate }) {
         <h2>Your <span className="gold">odyssey</span> is waiting.</h2>
         <p>One hundred books. A lifetime of reading. It begins with a single page.</p>
         <div className="ody-cta-actions">
-          <button className="btn btn-gold btn-lg btn-logo" aria-label="Start the Odyssey" onClick={() => onNavigate("odyssey-library")}>
-            <img className="btn-logo-odyssey" src="assets/odyssey-logo-forest.png" alt="The Odyssey" />
+          <button className="btn btn-gold btn-lg btn-logo" aria-label="Start Odyssey" onClick={() => onNavigate("odyssey-library")}>
+            <img className="btn-logo-odyssey" src="assets/odyssey-logo-forest.png" alt="Odyssey 100 Book Challenge" />
             <span aria-hidden="true">→</span>
           </button>
           <button className="btn btn-ghost-dark btn-lg btn-logo" aria-label="Back to Haaraya Literacy" onClick={() => onNavigate("home")}>
@@ -548,11 +548,11 @@ function OdysseyMedals({ onNavigate }) {
         <div className="odm-case">
           <div className="odm-case-inner">
             <div className="odm-crest">
-              <img className="odm-crest-logo" src="assets/odyssey-logo-white-trim.png" alt="The Odyssey · 100 Book Challenge" />
+              <img className="odm-crest-logo" src="assets/odyssey-logo-white-trim.png" alt="Odyssey 100 Book Challenge" />
               <span className="lbl">{(() => {
                 const who = (window.HaarayaSession && window.HaarayaSession.activeChildName
                   && window.HaarayaSession.activeChildName()) || O.reader;
-                return who ? `${who}'s Medal Case` : "The Odyssey Medal Case";
+                return who ? `${who}'s Medal Case` : "Odyssey Medal Case";
               })()}</span>
             </div>
             <div className="odm-stations">

@@ -124,9 +124,9 @@ function OdysseyLibraryScreen({ onNavigate, initialLevel, initialStream, initial
     <div className="ol-screen">
       <header className="ol-head">
         <div className="ol-head-wrap">
-          <button className="ol-back" type="button" onClick={() => onNavigate("odyssey")}>← The Odyssey</button>
+          <button className="ol-back" type="button" onClick={() => onNavigate("odyssey")}>← Odyssey</button>
           <div className="ol-head-titles">
-            <img className="ol-logo" src="assets/odyssey-logo-forest.png" alt="The 100 Book Odyssey · The Odyssey Library" />
+            <img className="ol-logo" src="assets/odyssey-logo-forest.png" alt="Odyssey 100 Book Challenge · Odyssey Library" />
             <p className="ol-sub">One hundred great books across ten worlds — from Stories and Adventure to Science, History and Poetry. Explore one world, or read the whole map.</p>
           </div>
         </div>
@@ -230,7 +230,7 @@ function OdysseyBookReader({ code, onNavigate }) {
         </header>
         <div className="olr-soon">
           <div className="olr-soon-emblem" aria-hidden="true">✦</div>
-          {book.capstone && <div className="olr-soon-kicker">The final book of the Odyssey</div>}
+          {book.capstone && <div className="olr-soon-kicker">The final book of the challenge</div>}
           <h2 className="olr-soon-title">{book.title}</h2>
           <p className="olr-soon-text">The last voyage is being written. When it lands, it will be the hundredth book — the one every Captain sails toward.</p>
           <button className="olr-navbtn primary" type="button" onClick={() => onNavigate("odyssey-library")}>Back to the Library</button>

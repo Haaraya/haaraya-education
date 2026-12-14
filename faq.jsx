@@ -140,12 +140,12 @@ const FAQ_SECTIONS = [
     title: "Haaraya Odyssey",
     items: [
       {
-        q: "What is the Odyssey?",
+        q: "What is Odyssey?",
         a: "The 100 Book Challenge: a hundred books to read, with badges and milestones along the way, and a Captain's Log for a child to write about what they have read. It is free, always.",
       },
       {
         q: "Is it the same as the reading journey?",
-        a: "They sit side by side. The twelve-level journey is the structured path that grows a reader's skill; the Odyssey is a challenge that rewards reading widely. Many children do both.",
+        a: "They sit side by side. The twelve-level journey is the structured path that grows a reader's skill; Odyssey is a challenge that rewards reading widely. Many children do both.",
       },
     ],
   },
@@ -223,10 +223,10 @@ function FaqScreen({ onNavigate }) {
         <div className="wrap">
           <div className="faq-cta-card">
             <h3>Ready to start reading?</h3>
-            <p>Register a child, or take the Odyssey challenge — that one is free, always.</p>
+            <p>Register a child, or take the Odyssey 100 Book Challenge — that one is free, always.</p>
             <div className="faq-cta-row">
               <button className="btn btn-primary" onClick={() => onNavigate("library")}>Explore the library</button>
-              <button className="btn btn-forest" onClick={() => onNavigate("odyssey")}>See the Odyssey</button>
+              <button className="btn btn-forest" onClick={() => onNavigate("odyssey")}>See Odyssey</button>
             </div>
           </div>
         </div>
