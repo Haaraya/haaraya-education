@@ -134,8 +134,9 @@ window.HL_HW = {
  var PICS={"sandal":"WS-S-01-01-03","banana":"WS-TF-03-02-03","window":"WS-S-02-07-02","socks":"WS-S-01-01-06","sitting":"WS-S-01-05-02","scissors":"WS-S-01-18-04","cat in a box":"WS-TP-04-01-04",
   "tomato":"WS-S-01-03-01","melon":"WS-TF-03-02-11","fish":"WS-S-01-05-06","okra":"WS-TF-03-02-10","lemons":"WS-TF-03-02-12","pepper":"WS-TF-03-02-02",
   "Tortoise":"WS-TFT-05-01-12","Goat":"WS-TFT-05-01-11","Dog":"WS-TFT-05-01-13"};
- Object.keys(HW).forEach(function(c){var h=HW[c];h.code=c;h.kind="Home Link";
-  window.HLWS_PICS=window.HLWS_PICS||{};window.HLWS_PICS[c]=PICS;
+ Object.assign(HW, window.HL_HW_SPAG || {});
+ Object.keys(HW).forEach(function(c){var h=HW[c];h.code=c;h.kind=h.kind||"Home Link";
+  window.HLWS_PICS=window.HLWS_PICS||{};window.HLWS_PICS[c]=h.pics||PICS;
   h.acts.forEach(function(a){a.items.forEach(function(it,j){it.id="a"+a.n+"i"+j;});});});
  /* Marks for one activity: its marks times the share of its parts that are right.
     A written part counts once the teacher has marked it (Right 1, Partly 1/2, Not yet 0). */
@@ -155,5 +156,5 @@ window.HL_HW = {
   return {got:got,max:max,bonus:bonus,toMark:toMark,pct:max?Math.round(got/max*100):null};}
  function missing(h,set,resp){var out=[];h.acts.forEach(function(a){if(a.stretch||(set&&set.indexOf(a.n)<0))return;
   a.items.forEach(function(it){if(CHECK(it,(resp||{})[it.id]).units.some(function(x){return x.blank;}))out.push(it.id);});});return out;}
- window.HLHW={get:function(c){return HW[c];},forBook:function(b){return HW["HL-"+b];},list:function(){return Object.keys(HW).map(function(k){return HW[k];});},score:score,actScore:actScore,missing:missing};
+ window.HLHW={get:function(c){return HW[c];},forBook:function(b){return HW["HL-"+b];},allFor:function(b){return ["HL-","SH-","GH-"].map(function(p){return HW[p+b];}).filter(Boolean);},list:function(){return Object.keys(HW).map(function(k){return HW[k];});},score:score,actScore:actScore,missing:missing};
 })();
