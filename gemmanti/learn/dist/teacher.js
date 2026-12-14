@@ -65,7 +65,7 @@ function TeacherApp() {
       value: id
     }, c.name);
   })));
-  const nav = [["overview", "Class overview", "home"], ["roster", "Students", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
+  const nav = [["overview", "Class overview", "home"], ["roster", "Students", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["homework", "Homework", "clip", learners.filter(l => Object.values(l.homework || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
   const props = {
     cls,
     learners,
@@ -84,6 +84,9 @@ function TeacherApp() {
     cls: cls,
     learners: learners,
     showScores: cls.showScores !== false
+  }), v === "homework" && /*#__PURE__*/React.createElement(THomework, {
+    cls: cls,
+    learners: learners
   }), v === "reports" && /*#__PURE__*/React.createElement(TReports, props), v === "requests" && /*#__PURE__*/React.createElement(TRequests, {
     me: me
   }), drawer && /*#__PURE__*/React.createElement(LearnerDrawer, {

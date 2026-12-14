@@ -24,7 +24,9 @@ function wsPicId(code, label) { return code && window.HLWS_PICS && (window.HLWS_
 function WsArt({ id, code }) {
   const [broken, setBroken] = React.useState(false);
   if (!id || broken) return <span className="ws-pic-art" aria-hidden="true"></span>;
-  return <span className="ws-pic-art has-img" aria-hidden="true"><img src={WSX.picUrl(code, id)} alt="" loading="lazy" onError={() => setBroken(true)} /></span>;
+  /* A picture's ID names the book it belongs to (WS-TP-04-01-04 is in TP-04-01), so homework can borrow pictures from any book. */
+  const folder = /^WS-/.test(id) ? id.slice(3).replace(/-\d+$/, "") : code;
+  return <span className="ws-pic-art has-img" aria-hidden="true"><img src={WSX.picUrl(folder, id)} alt="" loading="lazy" onError={() => setBroken(true)} /></span>;
 }
 function Pic({ label, on, good, bad, missed, onClick, ro, small }) {
   const code = React.useContext(WsCodeCtx);
@@ -158,7 +160,7 @@ function ItemTable({ it, v, set, ro, fb }) {
   const val = v || [];
   let u = -1;
   return <div className="ws-tbl-wrap"><table className="ws-tbl"><thead><tr>{it.cols.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>
-    {it.rows.map((row, ri) => <tr key={ri} className={ri === 0 ? "given" : ""}>{row.map((c, ci) => { if (typeof c === "string") return <td key={ci}>{c}</td>; u++; const unit = fb && fb.units[u];
+    {it.rows.map((row, ri) => <tr key={ri} className={ri === 0 && !it.allRows ? "given" : ""}>{row.map((c, ci) => { if (typeof c === "string") return <td key={ci}>{c}</td>; u++; const unit = fb && fb.units[u];
       return <td key={ci}><div className="ws-row"><input className="ws-in" value={(val[ri] || [])[ci] || ""} readOnly={ro} aria-label={`${it.cols[ci]}, row ${ri + 1}`}
         onChange={e => { const n = it.rows.map((r, k) => (val[k] || []).slice()); n[ri][ci] = e.target.value; set(n); }} />{unit && <WsMark u={unit} />}</div></td>; })}</tr>)}
   </tbody></table></div>;

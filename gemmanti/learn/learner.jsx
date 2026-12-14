@@ -96,6 +96,7 @@ function LearnerHome({ L }) {
       </button>
     </div>
     <DemoSpagCard L={L} />
+    {typeof HwCard !== "undefined" && <HwCard L={L} />}
     <div className="kid-hero">
       {wsA && <button className="kid-cont" onClick={() => go("worksheet", { code: wsA.ref })}>
         <div style={{ width: "100%" }}><Cover book={hlBook(wsA.ref)} /></div>
@@ -353,6 +354,7 @@ function LearnerApp() {
       {r.view === "lessoninfo" && <LessonInfo id={r.id} />}
       {r.view === "worksheet" && <WorksheetPlayer key={r.code} L={L} code={r.code} />}
       {r.view === "spagp" && <DemoSpagPractice L={L} />}
+      {r.view === "homework" && <HomeworkPlayer L={L} code={r.code} />}
       {r.view === "lesson" && <><Journey L={L} /><LessonPlayer L={L} jump={r.jump} /></>}
     </main>
     {r.view === "reader" && <Reader L={L} id={r.id} restart={r.restart} />}
@@ -386,7 +388,7 @@ const GDG_INTRO = {
   "school:overview": ["Your school", "Classes, teachers, enrolment and reports for the whole school."],
 };
 const GDG_LANDING = { teacher: ["overview"], learner: ["pick", "home"], parent: [undefined, "overview", "home"], school: ["overview"], admin: ["overview"] };
-const GDG_WORKING = ["reader", "worksheet", "lesson"];
+const GDG_WORKING = ["reader", "worksheet", "lesson", "homework"];
 function GDemoGuide() {
   const { state, go } = useHL();
   const key = "gemmanti-demo-guide:" + state.role;

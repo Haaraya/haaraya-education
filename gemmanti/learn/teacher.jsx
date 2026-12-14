@@ -31,7 +31,7 @@ function TeacherApp() {
   const v = state.route.view;
   const ctx = <><div><b>{me.name}</b><span>Greenfield Primary School</span></div>
     <select value={classId} onChange={e => setClassId(e.target.value)} aria-label="Class">{me.classes.map(id => { const c = state.classes.find(c => c.id === id); return <option key={id} value={id}>{c.name}</option>; })}</select></>;
-  const nav = [["overview", "Class overview", "home"], ["roster", "Students", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
+  const nav = [["overview", "Class overview", "home"], ["roster", "Students", "users", attention.length], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["assignments", "Assigned learning", "clip"], ["worksheets", "Worksheets", "sheet", learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length], ["homework", "Homework", "clip", learners.filter(l => Object.values(l.homework || {}).some(r => r.status === "handed_in")).length], ["reports", "Reports", "chart"], ["requests", "Content requests", "flag"]];
   const props = { cls, learners, attention, openL: setDrawer, openAssign: setAssign };
   return <AdultShell nav={nav} ctx={ctx}>
     {(v === "overview" || !nav.find(n => n[0] === v)) && <TOverview {...props} />}
@@ -40,6 +40,7 @@ function TeacherApp() {
     {v === "teach" && <TTeach {...props} />}
     {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
     {v === "worksheets" && <TWorksheetGroups cls={cls} learners={learners} showScores={cls.showScores !== false} />}
+    {v === "homework" && <THomework cls={cls} learners={learners} />}
     {v === "reports" && <TReports {...props} />}
     {v === "requests" && <TRequests me={me} />}
     {drawer && <LearnerDrawer L={state.learners[drawer]} cls={cls} onClose={() => setDrawer(null)} onAssign={id => { setDrawer(null); setAssign({ to: [id] }); }} />}
