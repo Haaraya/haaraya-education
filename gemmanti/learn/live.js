@@ -116,7 +116,7 @@
   // ?view=benchmarks (etc.) opens that page, e.g. coming back from the benchmarks.
   function startView() {
     var v = new URLSearchParams(location.search).get("view");
-    return ["overview", "teach", "spag", "worksheets", "pupils", "reports", "benchmarks"].indexOf(v) >= 0 ? v : "overview";
+    return ["overview", "teach", "spag", "worksheets", "homework", "pupils", "reports", "benchmarks"].indexOf(v) >= 0 ? v : "overview";
   }
 
   function baseState(me, role) {
