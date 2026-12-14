@@ -12,7 +12,7 @@ const { useState: useStateOdy, useEffect: useEffectOdy } = React;
 const ODY_PATHWAY = [
   { k: "Learn to Read",       s: "Phonics & first words",     state: "done" },
   { k: "Become a Reader",     s: "12 levels, fluent at last", state: "done" },
-  { k: "The Haaraya Odyssey", s: "Reading to learn",          state: "now"  },
+  { k: "Odyssey 100 Book Challenge", s: "Reading to learn",          state: "now"  },
   { k: "Read 100 Great Books", s: "A lifetime of reading",    state: "next" },
 ];
 
@@ -20,7 +20,7 @@ const ODY_PATHWAY = [
 const ODY_FIT = [
   { k: "Learn to Read",        s: "Phonics & first words",     token: "assets/learn.png", theme: "green" },
   { k: "Become a Reader",      s: "12 levels, fluent at last", token: "assets/become.png",  theme: "olive" },
-  { k: "The Haaraya Odyssey",  s: "Reading to learn",          token: "assets/odyssey.png", theme: "navy", hero: true },
+  { k: "Odyssey 100 Book Challenge",  s: "Reading to learn",          token: "assets/odyssey.png", theme: "navy", hero: true },
   { k: "Read 100 Great Books", s: "A lifetime of reading",     token: "assets/books.png",   theme: "gold" },
 ];
 
@@ -68,7 +68,7 @@ function OdysseySection({ onNavigate }) {
             <img
               className="ody-home-logo"
               src="assets/odyssey-logo-white-trim.png"
-              alt="Haaraya Odyssey"
+              alt="Odyssey 100 Book Challenge"
             />
             <p className="ody-home-body">
               You've learned to read. Now discover the <strong>joy</strong> of reading.
@@ -118,7 +118,7 @@ function OdysseyHero({ onNavigate }) {
             <img
               className="ody-hero-logo"
               src="assets/odyssey-logo-forest.png"
-              alt="Haaraya Odyssey — The 100 Book Challenge"
+              alt="Odyssey 100 Book Challenge"
             />
             <p className="ody-hero-tag">One Incredible Journey</p>
             <p className="ody-hero-sub">

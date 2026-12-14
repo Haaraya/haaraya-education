@@ -101,7 +101,7 @@ const FAQ_SECTIONS = [
       },
       {
         q: "Is there a free way to read with Haaraya?",
-        a: "Yes — Haaraya Odyssey, the 100 Book Challenge, is free forever and open to every child. You only need to register to start.",
+        a: "Yes — Odyssey 100 Book Challenge is free forever and open to every child. You only need to register to start.",
       },
       {
         q: "Which plan suits a family with three children?",
@@ -137,7 +137,7 @@ const FAQ_SECTIONS = [
   },
   {
     id: "odyssey",
-    title: "Haaraya Odyssey",
+    title: "Odyssey 100 Book Challenge",
     items: [
       {
         q: "What is Odyssey?",

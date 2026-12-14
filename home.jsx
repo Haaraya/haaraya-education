@@ -829,7 +829,7 @@ function Footer({ onNavigate }) {
               <a href="#">12-level journey</a>
               <a href="#">Reading Passport</a>
               <a href="#">Library</a>
-              <a href="#">Haaraya Odyssey</a>
+              <a href="#">Odyssey 100 Book Challenge</a>
             </div>
           </div>
           <div>
