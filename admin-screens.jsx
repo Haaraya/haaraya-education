@@ -246,7 +246,8 @@ function TeacherDashScreen({ onNavigate }) {
                           <div className="lvl">L{s.child.currentLevelId}</div>
                         </div>
                       ))}
-                      {(pupils || []).length === 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>No pupils in this class yet.</div>}
+                      {pupils == null && classroom.pupilCount > 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>Loading {classroom.pupilCount} pupils…</div>}
+                      {pupils != null && pupils.length === 0 && <div style={{ padding: 20, color: "var(--ink-soft)" }}>No pupils in this class yet.</div>}
                     </div>
                   </div>
 
@@ -325,7 +326,7 @@ function TeacherDashScreen({ onNavigate }) {
         </div>
         {classroom && typeof PupilLogins !== "undefined" && (
           <PupilLogins anchorId="td-logins" place={classroom.name}
-            pupils={(pupils || []).map(s => s.child).filter(Boolean).map(c => ({ id: c.id, name: c.displayName || c.shortName }))} />
+            pupils={pupils == null ? null : pupils.map(s => s.child).filter(Boolean).map(c => ({ id: c.id, name: c.displayName || c.shortName }))} />
         )}
       </div>
       {progressOf && <PupilProgressModal child={progressOf} place={classroom ? classroom.name : ""} classId={classroom && classroom.id} onClose={() => setProgressOf(null)} />}

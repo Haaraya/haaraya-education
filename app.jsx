@@ -115,7 +115,7 @@ const DEMO_PASSWORD = "HaarayaDemo1!";
 const DEMO_LOGINS = {
   child:        { email: "demo.parent@haaraya-demo.com",  dest: "home",    label: "Demo Reader",       sub: "Child view · reads under the family account" },
   parent:       { email: "demo.parent@haaraya-demo.com",  dest: "home",    label: "Demo Parent",       sub: "Family plan · 2 children" },
-  teacher:      { email: "demo.teacher@haaraya-demo.com", dest: "home",    label: "Demo Teacher",      sub: "Primary 3 · 7 pupils" },
+  teacher:      { email: "demo.teacher@haaraya-demo.com", dest: "home",    label: "Demo Teacher",      sub: "Primary 3 · 12 pupils" },
   school_admin: { email: "demo.school@haaraya-demo.com",  dest: "home",    label: "Demo School Admin", sub: "Haaraya Demo Primary" },
 };
 const DEMO_COLOR = { child: "#E65100", parent: "#1565C0", teacher: "#8E24AA", school_admin: "#00838F" };

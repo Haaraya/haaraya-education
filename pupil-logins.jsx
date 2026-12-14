@@ -77,7 +77,7 @@ function PupilLogins({ pupils, place, anchorId }) {
         </div>
       </div>
       {msg && <div className="pl-msg" role="status">{msg}</div>}
-      {!ids.length ? <div className="pl-empty">No pupils yet.</div> : (
+      {pupils == null ? <div className="pl-empty">Loading pupils…</div> : !ids.length ? <div className="pl-empty">No pupils yet.</div> : (
         <table className="adash-table pl-table">
           <thead><tr><th>Pupil</th><th>Username</th><th>PIN</th><th></th></tr></thead>
           <tbody>{shown.map(p => { const l = logins[p.id]; return (
