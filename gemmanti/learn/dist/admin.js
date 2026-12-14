@@ -668,7 +668,7 @@ function SLearners() {
   ls.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || a.name.localeCompare(b.name));
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Enrolment"), /*#__PURE__*/React.createElement("p", null, Object.values(state.learners).filter(l => l.schoolId === "gf").length, " learners enrolled"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Enrolment"), /*#__PURE__*/React.createElement("p", null, Object.values(state.learners).filter(l => l.schoolId === "gf").length, " students enrolled"))), /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       marginBottom: 16

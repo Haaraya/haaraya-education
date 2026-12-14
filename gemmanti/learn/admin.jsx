@@ -135,7 +135,7 @@ function SLearners() {
   const ls = Object.values(state.learners).filter(l => l.schoolId === "gf" && (fc === "all" || l.classId === fc) && (!q || l.name.toLowerCase().includes(q.toLowerCase())));
   ls.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || a.name.localeCompare(b.name));
   return <>
-    <div className="ph-h"><div><h1>Enrolment</h1><p>{Object.values(state.learners).filter(l => l.schoolId === "gf").length} learners enrolled</p></div></div>
+    <div className="ph-h"><div><h1>Enrolment</h1><p>{Object.values(state.learners).filter(l => l.schoolId === "gf").length} students enrolled</p></div></div>
     <div className="card" style={{ marginBottom: 16 }}><div className="card-h"><h3>Enrol a student</h3></div>
       <div className="filters" style={{ margin: 0 }}><input className="hl-input" style={{ minWidth: 240 }} placeholder="Student's full name" value={name} onChange={e => setName(e.target.value)} />
         <select className="hl-select" value={cid} onChange={e => setCid(e.target.value)}>{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>

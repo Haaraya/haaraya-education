@@ -71,7 +71,7 @@ function TOverview({ cls, learners, attention, openL, openAssign }) {
   const lo = cls.mixed ? 0 : Math.max(0, cls.expected - 3), hi = cls.mixed ? 12 : Math.min(12, cls.expected + 3);
   const events = state.events.filter(e => e.classId === cls.id).slice(0, 7);
   return <>
-    <div className="ph-h"><div><h1>{cls.name}</h1><p>{learners.length} learners · {cls.mixed ? "one student at each level, L1 to L12" : `Expected level L${cls.expected}`} · Term 1, week 10</p></div>
+    <div className="ph-h"><div><h1>{cls.name}</h1><p>{learners.length} students · {cls.mixed ? "one student at each level, L1 to L12" : `Expected level L${cls.expected}`} · Term 1, week 10</p></div>
       <div className="acts"><button className="hl-btn" onClick={() => openAssign({})}><Icon n="plus" s={16} />Assign content</button></div></div>
     <div className="kpis">
       <Kpi label="Active this week" value={`${active}/${learners.length}`} note={`${Math.round(active / learners.length * 100)}% participation`} />
@@ -84,7 +84,7 @@ function TOverview({ cls, learners, attention, openL, openAssign }) {
     <div className="grid3">
       <div className="card"><div className="card-h"><div><h3>Assigned learning</h3><p>Completion across the class</p></div><div className="legend"><span><i style={{ background: "var(--forest)" }}></i>Complete</span><span><i style={{ background: "var(--yellow-dk)" }}></i>In progress</span></div></div>
         <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Assignment</th><th>Due</th><th style={{ width: "34%" }}>Progress</th><th className="num">Done</th></tr></thead>
-          <tbody>{asg.map(a => { const c = assignCounts(state, learners, a); return <tr key={a.id} className="click" onClick={() => go("assignments")}><td><b>{a.title}</b><div style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700, textTransform: "capitalize" }}>{a.type}{a.to !== "all" ? ` · ${a.to.length} ${a.to.length === 1 ? "learner" : "learners"}` : ""}</div></td><td>{new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}{hlIsOverdue(a.due, c.complete >= c.n) && <> <Overdue /></>}</td><td><StackBar c={c} /></td><td className="num"><b>{c.complete}</b>/{c.n}</td></tr>; })}
+          <tbody>{asg.map(a => { const c = assignCounts(state, learners, a); return <tr key={a.id} className="click" onClick={() => go("assignments")}><td><b>{a.title}</b><div style={{ fontSize: 12, color: "var(--ink-soft)", fontWeight: 700, textTransform: "capitalize" }}>{a.type}{a.to !== "all" ? ` · ${a.to.length} ${a.to.length === 1 ? "student" : "students"}` : ""}</div></td><td>{new Date(a.due).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}{hlIsOverdue(a.due, c.complete >= c.n) && <> <Overdue /></>}</td><td><StackBar c={c} /></td><td className="num"><b>{c.complete}</b>/{c.n}</td></tr>; })}
             {!asg.length && <tr><td colSpan="4" style={{ color: "var(--ink-soft)" }}>Nothing assigned yet.</td></tr>}</tbody></table></div>
       </div>
       <div className="card"><div className="card-h"><div><h3>Needs attention</h3><p>Below pass mark, inactive, or behind level</p></div></div>
@@ -115,7 +115,7 @@ function TRoster({ cls, learners, openL, openAssign }) {
   const levels = [...new Set(learners.map(l => l.level))].sort((a, b) => a - b);
   const hasLesson = learners.some(l => l.lessons[TD.LESSON_ID]);
   return <>
-    <div className="ph-h"><div><h1>Students</h1><p>{cls.name} · click a learner for their full record</p></div>
+    <div className="ph-h"><div><h1>Students</h1><p>{cls.name} · click a student for their full record</p></div>
       <div className="acts"><button className="hl-btn ghost" onClick={() => csvDownload(`${cls.name} roster.csv`, [["Student", "Level", "Level %", "Steps in Order", "Last score", "Books finished", "Last active", "Flags"], ...rows.map(r => [r.l.name, "L" + r.l.level, r.l.levelPct, r.lc.st || "", r.lc.a ? `${r.lc.a.score}/6` : "", r.l.booksDone.length, dayLabel(r.l.lastActive), r.flags.join("; ")])])}><Icon n="dl" s={16} />Export CSV</button></div></div>
     <div className="card">
       <div className="filters">
@@ -238,7 +238,7 @@ function TReports({ cls, learners, openL }) {
     {view === "levels" && cls.mixed && <div className="card"><div className="card-h"><div><h3>Reading progress by level</h3><p>{cls.name}: one student at each level</p></div></div><Bars data={dist} labels={TD.LEVELS.slice(0, 12).map(l => "L" + l.n)} highlight={() => false} h={200} /></div>}
     {view === "levels" && !cls.mixed && <div className="grid2"><div className="card"><div className="card-h"><div><h3>Reading progress by level</h3><p>Expected for {cls.name}: L{cls.expected}</p></div></div><Bars data={dist} labels={TD.LEVELS.slice(0, 12).map(l => "L" + l.n)} highlight={i => i + 1 === cls.expected} h={200} /></div>
       <div className="card"><div className="card-h"><h3>Against expectation</h3></div><div className="hbars">{[["Above", learners.filter(l => l.level > cls.expected).length, "var(--forest-dk)"], ["At level", learners.filter(l => l.level === cls.expected).length, "var(--forest)"], ["1 below", learners.filter(l => l.level === cls.expected - 1).length, "var(--yellow-dk)"], ["2+ below", learners.filter(l => l.level < cls.expected - 1).length, "var(--warn)"]].map(([n, v, c]) => <div className="r" key={n}><span>{n}</span><div className="tr"><i style={{ width: v / learners.length * 100 + "%", background: c }}></i></div><span className="v">{v}</span></div>)}</div>
-        <p className="note" style={{ marginTop: 16 }}>{learners.filter(l => l.level < cls.expected - 1).length} learners are two or more levels behind. Consider assigning Soundables decodables at their level.</p></div></div>}
+        <p className="note" style={{ marginTop: 16 }}>{learners.filter(l => l.level < cls.expected - 1).length} students are two or more levels behind. Consider assigning Soundables decodables at their level.</p></div></div>}
     {view === "completion" && <div className="card"><div className="card-h"><div><h3>Activities completed per week</h3><p>Books, lessons and checks · all students</p></div></div><LineChart labels={TD.TERM_WEEKS} series={[{ name: "Class", color: "#1A6E1A", data: weekly }]} h={220} /></div>}
     {view === "assessment" && <div className="grid2"><div className="card"><div className="card-h"><div><h3>Steps in Order · latest score</h3><p>Pass mark 4/6 (highlighted below pass)</p></div></div><Bars data={scoreDist} labels={["0", "1", "2", "3", "4", "5", "6"]} highlight={i => i < 4} h={200} /></div>
       <div className="card"><div className="card-h"><h3>Question-level difficulty</h3></div><div className="hbars">{TD.LESSON.quiz.map((q, i) => { const pct = [92, 81, 88, 63, 77, 70][i]; return <div className="r" key={i} style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) 44px" }}><span style={{ fontWeight: 600 }}>Q{i + 1}. {q.q}</span><div className="tr"><i style={{ width: pct + "%", background: pct < 70 ? "var(--yellow-dk)" : "var(--forest)" }}></i></div><span className="v">{pct}%</span></div>; })}</div></div></div>}
