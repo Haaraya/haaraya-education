@@ -168,6 +168,91 @@ function LiveEmpty({
   }, "Back to Haaraya")))));
 }
 
+/* ---------- class overview: the teacher's first page ---------- */
+function LiveOverview({
+  cls,
+  learners,
+  openRecords
+}) {
+  const {
+    state,
+    go
+  } = useHL();
+  const handed = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in"));
+  const asg = (state.assignments || []).filter(a => a.classId === cls.id);
+  const reading = new Set(asg.flatMap(a => a.to || [])).size;
+  const dist = TD.LEVELS.slice(0, 12).map(lv => learners.filter(l => l.level === lv.n).length);
+  const used = dist.map((n, i) => n ? i : -1).filter(i => i >= 0);
+  const lo = used.length ? Math.max(0, used[0] - 1) : 0,
+    hi = used.length ? Math.min(12, used[used.length - 1] + 2) : 12;
+  const links = [["teach", "Teach a lesson", "Step-by-step guides for each book, with Show to class."], ["worksheets", "Mark worksheets", "Work your students have handed in."], ["pupils", "Students", "Each student’s reading, spelling and records."], ["reports", "Reports", "Progress for the class, ready to download."]];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, cls.name), /*#__PURE__*/React.createElement("p", null, learners.length, " ", learners.length === 1 ? "student" : "students"))), /*#__PURE__*/React.createElement("div", {
+    className: "kpis"
+  }, /*#__PURE__*/React.createElement(Kpi, {
+    label: "Students",
+    value: learners.length,
+    note: cls.name
+  }), /*#__PURE__*/React.createElement(Kpi, {
+    label: "Worksheets to mark",
+    value: handed.length,
+    note: "handed in, waiting for you"
+  }), /*#__PURE__*/React.createElement(Kpi, {
+    label: "Reading a set book",
+    value: `${reading}/${learners.length}`,
+    note: "students with a book assigned"
+  }), /*#__PURE__*/React.createElement(Kpi, {
+    label: "Reading levels",
+    value: used.length,
+    note: used.length ? `L${used[0] + 1} to L${used[used.length - 1] + 1}` : "not set"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "grid2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Worksheets to mark"), /*#__PURE__*/React.createElement("p", null, "Handed in and waiting for you"))), /*#__PURE__*/React.createElement("div", {
+    className: "attn"
+  }, handed.slice(0, 7).map(l => /*#__PURE__*/React.createElement("button", {
+    key: l.id,
+    onClick: () => go("worksheets")
+  }, /*#__PURE__*/React.createElement(Avatar, {
+    name: l.name,
+    size: "sm"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, l.name)), /*#__PURE__*/React.createElement(LevelTag, {
+    l: l.level
+  }))), !handed.length && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: "var(--ink-soft)",
+      fontSize: 14
+    }
+  }, "Nothing to mark yet."), handed.length > 7 && /*#__PURE__*/React.createElement("button", {
+    onClick: () => go("worksheets"),
+    style: {
+      gridTemplateColumns: "1fr",
+      color: "var(--forest-dk)",
+      fontWeight: 800
+    }
+  }, "View all ", handed.length))), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, "Reading levels"), /*#__PURE__*/React.createElement("p", null, "Students per level"))), /*#__PURE__*/React.createElement(Bars, {
+    data: dist.slice(lo, hi),
+    labels: TD.LEVELS.slice(lo, hi).map(l => "L" + l.n)
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "grid2",
+    style: {
+      marginTop: 16
+    }
+  }, links.map(([view, t, d]) => /*#__PURE__*/React.createElement("button", {
+    key: view,
+    className: "card live-go",
+    onClick: () => go(view)
+  }, /*#__PURE__*/React.createElement("h3", null, t, " \u2192"), /*#__PURE__*/React.createElement("p", null, d)))));
+}
+
 /* ---------- teacher and school admin ---------- */
 function LiveStaff({
   openPupil
@@ -195,7 +280,7 @@ function LiveStaff({
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
   const ctx = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, school ? school.name : "")), state.classes.length > 1 ? /*#__PURE__*/React.createElement("select", {
     value: cls.id,
     onChange: e => setClassId(e.target.value),
@@ -234,7 +319,12 @@ function LiveStaff({
     cls: cls,
     learners: learners,
     openRecords: setDrawer
-  }), v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && /*#__PURE__*/React.createElement(TWorksheetGroups, {
+  }), (v === "overview" || !nav.find(n => n[0] === v)) && /*#__PURE__*/React.createElement(LiveOverview, {
+    key: cls.id,
+    cls: cls,
+    learners: learners,
+    openRecords: setDrawer
+  }), v === "worksheets" && /*#__PURE__*/React.createElement(TWorksheetGroups, {
     key: cls.id,
     cls: cls,
     learners: learners,

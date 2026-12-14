@@ -1150,3 +1150,5 @@ a.hl-brand{text-decoration:none;color:inherit}
 .tgp-a th,.tgp-a td{border:1px solid #808080;padding:3px 5px;text-align:left;vertical-align:top;font-weight:400}
 .tgp-a th{width:4.2cm}
 .tgp-a td.m{width:1.6cm}
+
+.live-go{text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line,#e3ddd0)}.live-go h3{margin:0 0 4px;color:var(--forest-dk,#145214)}.live-go p{margin:0;color:var(--ink-soft,#6b736b);font-size:14px}.live-go:hover{border-color:var(--forest,#228B22)}
