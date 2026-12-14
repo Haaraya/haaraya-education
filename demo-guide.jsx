@@ -40,27 +40,25 @@ const DG_CARDS = {
     { t: "Your reading journey", d: "See the books you’ve read and the next ones waiting for you.", go: "child", cta: "Open my journey" },
   ],
 };
+/* What each role's page is and how to find your way round it. */
+const DG_INTRO = {
+  teacher: ["Your class", "This page shows your class: 12 students, one at each reading level. Click a student to see their reading. Use the menu at the top to set a book, see who needs support or print student logins."],
+  school_admin: ["Your school", "This page shows your school’s classes, teachers and students. Add a class or a student with the buttons at the top. Student logins and login cards are at the bottom."],
+  parent: ["Your family", "This page shows what Amara and Emeka have read, their reading checks and their stamps. Open the library to read a book together."],
+  child: ["Your reading", "Pick a book with the Demo tag, read it, then answer the reading check. Every book you finish earns a stamp in your passport."],
+};
 /* Gemmanti, shown to the demo teacher and demo school admin. */
 const DG_GEM_ROLES = ["teacher", "school_admin"];
 const DG_GEM_POINTS = ["Lesson guides and Show to class", "Worksheets on tablet or paper", "Every child’s progress", "Reports to download", "Student logins and cards"];
 function DemoGemmanti() {
   return (
-    <div className="dgg">
+    <div className="dgg dgg--strip">
+      <img className="dgg-logo" src="gemmanti/assets/logo-gemmanti.png" alt="Gemmanti" />
       <div className="dgg-copy">
-        <div className="dgg-top">
-          <img className="dgg-logo" src="gemmanti/assets/logo-gemmanti.png" alt="Gemmanti" />
-          <h2>Everything a Haaraya teacher needs, in one place</h2>
-        </div>
-        <p className="dgg-lede">Gemmanti turns every Haaraya book into a lesson, a worksheet and a record of each child’s progress.</p>
-        <ul>{DG_GEM_POINTS.map(t => <li key={t}>{t}</li>)}</ul>
-        <div className="dgg-acts">
-          <a className="dgg-btn" href={DG_GEM}>Open Gemmanti →</a>
-          <a className="dgg-btn ghost" href={DG_GEM + "?demo=teacher"}>See a class at every level</a>
-        </div>
+        <h2>Everything a Haaraya teacher needs, in one place</h2>
+        <p className="dgg-lede">Lesson guides, worksheets, every child’s progress and reports.</p>
       </div>
-      <a className="dgg-shot" href={DG_GEM + "?demo=teacher"} aria-label="See a class at every level in Gemmanti">
-        <img src="assets/gemmanti-overview.webp" alt="Gemmanti class overview" loading="lazy" />
-      </a>
+      <a className="dgg-btn" href={DG_GEM + "?demo=teacher"}>Open Gemmanti →</a>
     </div>
   );
 }
@@ -105,7 +103,7 @@ function DemoGuide({ role, screen, onNavigate }) {
   const cards = DG_CARDS[role];
   if (!demo || !cards || screen === "reader" || screen === "odyssey-reader") return null;
   const hide = v => { setHidden(v); try { localStorage.setItem(dgKey(role), v ? "1" : "0"); } catch (e) { /* ignore */ } };
-  const full = !hidden && (screen === "home" || screen === DG_HOME[role]);
+  const full = !hidden && screen === DG_HOME[role];
   // Go to the screen, then scroll to the card's part of it once it has loaded.
   const open = c => {
     if (c.href) { window.location.href = c.href; return; }
@@ -122,25 +120,23 @@ function DemoGuide({ role, screen, onNavigate }) {
   };
   if (dash && !slot) return null;
 
+  const intro = DG_INTRO[role];
   const body = (
     <section className={"dg" + (full ? " dg--full" : "")} aria-label="Demo guide">
       <div className="dg-bar">
         <span className="dg-pill">Demo</span>
-        <span className="dg-note"><b>Demo school.</b> The students, teachers and results are examples, so try anything. One book at each level opens in the demo.</span>
-        {!full && <button type="button" className="dg-link" onClick={() => { hide(false); onNavigate(screen === "home" ? "home" : (DG_HOME[role] || "home")); }}>Demo guide</button>}
-        {full && <button type="button" className="dg-link" onClick={() => hide(true)}>Got it</button>}
+        <span className="dg-note"><b>Demo school.</b> Everything here is an example, so try anything.</span>
+        {!full && <button type="button" className="dg-link" onClick={() => { hide(false); onNavigate(DG_HOME[role] || "home"); }}>Demo guide</button>}
+        {full && <button type="button" className="dg-link" onClick={() => hide(true)}>Hide</button>}
       </div>
-      {full && DG_GEM_ROLES.includes(role) && <div className="dg-cards"><DemoGemmanti /></div>}
-      {full && (
+      {full && intro && (
         <div className="dg-cards">
-          <h2 className="dg-title">Try these</h2>
-          <div className="dg-grid">
+          <h2 className="dg-title">{intro[0]}</h2>
+          <p className="dg-intro">{intro[1]}</p>
+          <div className="dg-chips">
             {cards.map((c, i) => (
-              <button key={c.t} type="button" className="dg-card" onClick={() => open(c)}>
-                <span className="dg-num">{i + 1}</span>
-                <b>{c.t}</b>
-                <span className="dg-d">{c.d}</span>
-                <span className="dg-cta">{c.cta} →</span>
+              <button key={c.t} type="button" className="dg-chip" onClick={() => open(c)}>
+                <span className="dg-num">{i + 1}</span>{c.t}
               </button>
             ))}
           </div>
@@ -148,7 +144,30 @@ function DemoGuide({ role, screen, onNavigate }) {
       )}
     </section>
   );
-  return dash && slot !== "inline" ? ReactDOM.createPortal(body, slot) : body;
+  return <>
+    {dash && slot !== "inline" ? ReactDOM.createPortal(body, slot) : body}
+    {full && DG_GEM_ROLES.includes(role) && <DemoGemEnd />}
+  </>;
+}
+
+/* The Gemmanti strip sits at the end of the teacher's and school admin's page,
+   after the class, so it reads as the next step rather than the first thing seen. */
+function DemoGemEnd() {
+  const [slot, setSlot] = useStateDG(null);
+  useEffectDG(() => {
+    let stop = false, tries = 0, el = null;
+    const find = () => {
+      if (stop) return;
+      const page = document.querySelector(".nd");
+      if (!page) { if (++tries < 40) setTimeout(find, 150); return; }
+      el = page.querySelector(":scope > .dg-end");
+      if (!el) { el = document.createElement("div"); el.className = "dg-end"; page.appendChild(el); }
+      setSlot(el);
+    };
+    find();
+    return () => { stop = true; if (el && el.parentNode) el.parentNode.removeChild(el); };
+  }, []);
+  return slot ? ReactDOM.createPortal(<DemoGemmanti />, slot) : null;
 }
 
 window.DemoGuide = DemoGuide;

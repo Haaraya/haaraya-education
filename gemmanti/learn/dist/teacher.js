@@ -163,7 +163,7 @@ function TOverview({
   const events = state.events.filter(e => e.classId === cls.id).slice(0, 7);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, cls.name), /*#__PURE__*/React.createElement("p", null, learners.length, " learners \xB7 ", cls.mixed ? "one student at each level, L1 to L12" : `Expected level L${cls.expected}`, " \xB7 Term 1, week 10")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, cls.name), /*#__PURE__*/React.createElement("p", null, learners.length, " students \xB7 ", cls.mixed ? "one student at each level, L1 to L12" : `Expected level L${cls.expected}`, " \xB7 Term 1, week 10")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
@@ -237,7 +237,7 @@ function TOverview({
         fontWeight: 700,
         textTransform: "capitalize"
       }
-    }, a.type, a.to !== "all" ? ` · ${a.to.length} ${a.to.length === 1 ? "learner" : "learners"}` : "")), /*#__PURE__*/React.createElement("td", null, new Date(a.due).toLocaleDateString("en-GB", {
+    }, a.type, a.to !== "all" ? ` · ${a.to.length} ${a.to.length === 1 ? "student" : "students"}` : "")), /*#__PURE__*/React.createElement("td", null, new Date(a.due).toLocaleDateString("en-GB", {
       day: "numeric",
       month: "short"
     }), hlIsOverdue(a.due, c.complete >= c.n) && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement(Overdue, null))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(StackBar, {
@@ -358,7 +358,7 @@ function TRoster({
   const hasLesson = learners.some(l => l.lessons[TD.LESSON_ID]);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Students"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 click a learner for their full record")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Students"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 click a student for their full record")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
@@ -1069,7 +1069,7 @@ function TReports({
     style: {
       marginTop: 16
     }
-  }, learners.filter(l => l.level < cls.expected - 1).length, " learners are two or more levels behind. Consider assigning Soundables decodables at their level."))), view === "completion" && /*#__PURE__*/React.createElement("div", {
+  }, learners.filter(l => l.level < cls.expected - 1).length, " students are two or more levels behind. Consider assigning Soundables decodables at their level."))), view === "completion" && /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card-h"

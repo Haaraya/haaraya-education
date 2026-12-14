@@ -378,6 +378,13 @@ const GDG_CARDS = {
   school: [["Your school", "Classes, teachers, enrolment and reports for the whole school.", "overview", "School overview"]],
   admin: [["Platform view", "Schools, content and usage across Haaraya.", "overview", "Overview"]],
 };
+/* What the page is and how to find your way round it, by role and page. */
+const GDG_INTRO = {
+  "teacher:overview": ["Your class", "This is the class overview: 12 students, one at each reading level, with their work and progress. Use the menu on the left to teach a lesson, mark worksheets and see reports. To see a student’s side, use the button at the top right."],
+  "learner:home": ["The student’s page", "This is what a student sees: the book their teacher set and its worksheet. Read the book first, then do the worksheet and hand it in."],
+  "parent:overview": ["Your children", "Amara and Emeka’s reading, lessons and worksheets."],
+  "school:overview": ["Your school", "Classes, teachers, enrolment and reports for the whole school."],
+};
 const GDG_LANDING = { teacher: ["overview"], learner: ["pick", "home"], parent: [undefined, "overview", "home"], school: ["overview"], admin: ["overview"] };
 const GDG_WORKING = ["reader", "worksheet", "lesson"];
 function GDemoGuide() {
@@ -391,17 +398,17 @@ function GDemoGuide() {
   const full = !hidden && cards.length > 0 && (GDG_LANDING[state.role] || []).includes(v);
   const hide = h => { setHidden(h); try { localStorage.setItem(key, h ? "1" : "0"); } catch (e) {} };
   const open = view => { if (!view) return; if (view === "pick") go("pick"); else go(view); };
+  const intro = GDG_INTRO[state.role + ":" + v];
   return <section className={"gdg" + (full ? " gdg--full" : "")} aria-label="Demo guide">
     <div className="gdg-bar">
       <span className="gdg-pill">Demo</span>
-      <span className="gdg-note"><b>Demo school.</b> The students, teachers and results are examples, so try anything. Use the button at the top right to see it as a teacher, student or parent.</span>
-      {full ? <button className="gdg-link" onClick={() => hide(true)}>Got it</button>
+      <span className="gdg-note"><b>Demo school.</b> Everything here is an example, so try anything.</span>
+      {full ? <button className="gdg-link" onClick={() => hide(true)}>Hide</button>
         : cards.length > 0 && <button className="gdg-link" onClick={() => { hide(false); open((GDG_LANDING[state.role] || [])[0]); }}>Demo guide</button>}
     </div>
-    {full && <div className="gdg-grid">{cards.map(([t, d, view, cta], i) =>
-      <button key={t} className="gdg-card" disabled={!view} onClick={() => open(view)}>
-        <span className="gdg-num">{i + 1}</span><b>{t}</b><span>{d}</span>{cta && <span className="gdg-cta">{cta} →</span>}
-      </button>)}</div>}
+    {full && intro && <div className="gdg-intro"><h2>{intro[0]}</h2><p>{intro[1]}</p></div>}
+    {full && <div className="gdg-chips">{cards.filter(c => c[2]).map(([t, d, view, cta], i) =>
+      <button key={t} className="gdg-chip" title={d} onClick={() => open(view)}><span className="gdg-num">{i + 1}</span>{t}</button>)}</div>}
   </section>;
 }
 
