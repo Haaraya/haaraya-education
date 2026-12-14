@@ -340,7 +340,7 @@ function ConsentCheck({ checked, onChange, school }) {
       <input type="checkbox" checked={!!checked} onChange={e => onChange(e.target.checked)} />
       <span>
         {school
-          ? "I confirm our school has the authority to enrol pupils and share their names and reading records with Haaraya for teaching. "
+          ? "I confirm our school has the authority to enrol students and share their names and reading records with Haaraya for teaching. "
           : "I am the parent or legal guardian, and I consent to Haaraya storing my child's name, age and reading progress to run their reading programme. "}
         I have read the <a href="Haaraya Privacy.html" target="_blank" rel="noopener">privacy policy</a>.
       </span>

@@ -75,7 +75,7 @@ function TWorksheets({
     onClick: onBack
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "back"
-  }), "All reading groups"), /*#__PURE__*/React.createElement("h1", null, onBack ? "Marking" : "Worksheets"), /*#__PURE__*/React.createElement("p", null, cls.name, onBack ? ` · ${learners.length} pupil${learners.length === 1 ? "" : "s"} in this reading group` : "", " \xB7 ratings follow the Haaraya teacher guide")), /*#__PURE__*/React.createElement("div", {
+  }), "All reading groups"), /*#__PURE__*/React.createElement("h1", null, onBack ? "Marking" : "Worksheets"), /*#__PURE__*/React.createElement("p", null, cls.name, onBack ? ` · ${learners.length} student${learners.length === 1 ? "" : "s"} in this reading group` : "", " \xB7 ratings follow the Haaraya teacher guide")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("a", {
     className: "hl-btn ghost",
@@ -114,10 +114,10 @@ function TWorksheets({
     toRecord: toRecord
   }), /*#__PURE__*/React.createElement("input", {
     className: "hl-input s",
-    placeholder: "Search pupils",
+    placeholder: "Search students",
     value: q,
     onChange: e => setQ(e.target.value),
-    "aria-label": "Search pupils"
+    "aria-label": "Search students"
   }), /*#__PURE__*/React.createElement("div", {
     className: "seg"
   }, [["all", "All", tgt.length], ["handed_in", "To record", cnt("handed_in")], ["reviewed", "Recorded", cnt("reviewed")], ["in_progress", "Working", cnt("in_progress")], ["not_started", "Not started", tgt.length - cnt("handed_in") - cnt("reviewed") - cnt("in_progress")]].map(([k, l, n]) => /*#__PURE__*/React.createElement("button", {
@@ -160,7 +160,7 @@ function TWorksheets({
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl ws-grid"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Status"), WT.SECS.map(s => /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Student"), /*#__PURE__*/React.createElement("th", null, "Status"), WT.SECS.map(s => /*#__PURE__*/React.createElement("th", {
     key: s.k,
     className: "c",
     title: s.n
@@ -203,7 +203,7 @@ function TWorksheets({
     style: {
       border: 0
     }
-  }, "No pupils here.")))))), /*#__PURE__*/React.createElement("p", {
+  }, "No students here.")))))), /*#__PURE__*/React.createElement("p", {
     className: "ws-legend"
   }, "WF Word Focus \xB7 RIA Read It Again \xB7 TAI Think About It \xB7 SWYK Show What You Know \xB7 NY Not Yet \xB7 D Developing \xB7 S Secure \xB7 B Beyond \xB7 \u2013 not observed \xB7 A absent \xB7 blank not yet recorded \xB7 Help: M Modelled, P Prompted, I Independent")), open && /*#__PURE__*/React.createElement(WsReview, {
     L: state.learners[open],

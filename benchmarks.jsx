@@ -27,7 +27,7 @@ const BM_LEVEL_NAMES = ["", "Tashi", "Mataki", "Hanya", "Tafiya", "Kwararo", "Ga
 const BM_WINDOW = { mid: "Mid-level", end: "End of level" };
 const bmToday = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const bmDate = t => t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-const bmName = c => c.display_name || [c.first_name, c.last_name].filter(Boolean).join(" ") || "Pupil";
+const bmName = c => c.display_name || [c.first_name, c.last_name].filter(Boolean).join(" ") || "Student";
 const bmMMSS = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const bmOther = b => BMD.get(b.id.slice(0, -1) + (b.form === "A" ? "B" : "A"));
 const bmEnd = (n, used) => { const a = BMD.get(`BM-L${String(n).padStart(2, "0")}-END-A`), b = BMD.get(`BM-L${String(n).padStart(2, "0")}-END-B`); return used && used.has(a.id) && !used.has(b.id) ? b : a; };
@@ -152,7 +152,7 @@ function BmHome({ ctx, cls, classPupils, pupil, setClassId, setChildId, purpose,
   return <main className="bm-wrap">
     <section className="bm-hero">
       <h1>Reading Benchmarks</h1>
-      <p>Check a pupil’s reading at any level from 1 to 12. Each benchmark has a short passage for the child to read aloud, a running record and three questions. There are two benchmarks at each level, at mid-level and at the end, and each comes in form A and form B, so a child never re-reads a passage they remember.</p>
+      <p>Check a student’s reading at any level from 1 to 12. Each benchmark has a short passage for the child to read aloud, a running record and three questions. There are two benchmarks at each level, at mid-level and at the end, and each comes in form A and form B, so a child never re-reads a passage they remember.</p>
     </section>
 
     <section className="bm-panel">
@@ -161,16 +161,16 @@ function BmHome({ ctx, cls, classPupils, pupil, setClassId, setChildId, purpose,
           <select value={cls ? cls.id : ""} onChange={e => setClassId(e.target.value)}>
             {ctx.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select></label>}
-        <label><span>Pupil</span>
+        <label><span>Student</span>
           <select value={pupil ? pupil.id : ""} onChange={e => setChildId(e.target.value)}>
-            <option value="">No pupil chosen (print or practise)</option>
+            <option value="">No student chosen (print or practise)</option>
             {classPupils.map(p => <option key={p.id} value={p.id}>{p.name}{p.level ? ` · Level ${p.level}` : ""}</option>)}
           </select></label>
         <div className="bm-pick-p"><span>What for</span>
-          <BmSeg value={purpose} onChange={setPurpose} options={[["check", "Check progress"], ["placement", "Find a pupil’s level"]]} /></div>
+          <BmSeg value={purpose} onChange={setPurpose} options={[["check", "Check progress"], ["placement", "Find a student’s level"]]} /></div>
       </div>
       {purpose === "placement" && <div className="bm-note">
-        <b>Finding a pupil’s level.</b> Start at the level you expect, or one below. Give the end-of-level benchmark. If the child reads it securely and understands it, try the next level up. Keep going until a passage is too hard. The last level the child read securely is the level to teach at.
+        <b>Finding a student’s level.</b> Start at the level you expect, or one below. Give the end-of-level benchmark. If the child reads it securely and understands it, try the next level up. Keep going until a passage is too hard. The last level the child read securely is the level to teach at.
         {start && <div className="bm-acts"><button className="bm-btn" onClick={() => open(bmEnd(start, used).id)}>Start at Level {start}</button>
           {start > 1 && <button className="bm-btn ghost" onClick={() => open(bmEnd(start - 1, used).id)}>Start one below (Level {start - 1})</button>}</div>}
       </div>}
@@ -239,7 +239,7 @@ function BmRun({ ctx, bm, cls, school, classPupils, pupil, setChildId, purpose, 
   const other = bmOther(bm);
 
   async function save() {
-    if (!pupil) { setErr("Choose the pupil first."); return; }
+    if (!pupil) { setErr("Choose the student first."); return; }
     if (s.compAnswered < 3) { setErr("Score all three questions before saving."); return; }
     setBusy(true); setErr("");
     const row = {
@@ -264,9 +264,9 @@ function BmRun({ ctx, bm, cls, school, classPupils, pupil, setChildId, purpose, 
         <h1>{bm.title}</h1>
         <p>{bm.id} · Level {bm.level} {BM_LEVEL_NAMES[bm.level]} · {BM_WINDOW[bm.window]} · Form {bm.form} · {bm.words} words</p>
       </div>
-      <label className="bm-run-p"><span>Pupil</span>
+      <label className="bm-run-p"><span>Student</span>
         <select value={pupil ? pupil.id : ""} onChange={e => setChildId(e.target.value)} disabled={!!saved}>
-          <option value="">No pupil chosen</option>
+          <option value="">No student chosen</option>
           {classPupils.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select></label>
     </div>
@@ -328,9 +328,9 @@ function BmRun({ ctx, bm, cls, school, classPupils, pupil, setChildId, purpose, 
         <p className="bm-muted sm">95% and above: secure. 90 to 94%: instructional. Under 90%: too hard. The teacher decides.</p>
         {started && <div className={"bm-next " + step.key}><b>Suggested next step</b><p>{step.text}</p></div>}
         {!saved && <>
-          {!pupil && <p className="bm-warn">Choose the pupil above to save this result.</p>}
+          {!pupil && <p className="bm-warn">Choose the student above to save this result.</p>}
           {err && <p className="bm-warn">{err}</p>}
-          <button className="bm-btn big full" disabled={busy || !pupil || !started} onClick={save}>{busy ? "Saving…" : "Save to pupil’s record"}</button>
+          <button className="bm-btn big full" disabled={busy || !pupil || !started} onClick={save}>{busy ? "Saving…" : "Save to student’s record"}</button>
         </>}
         {saved && <BmAfterSave ctx={ctx} bm={bm} pupil={pupil} saved={saved} s={s} step={step} purpose={purpose} placement={placement} open={open} setLevel={setLevel} refresh={refresh} other={other} back={back} />}
       </aside>

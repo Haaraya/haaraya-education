@@ -72,7 +72,7 @@ function SpagModule({ block, cls }) {
     </div>
     {cls && <div className="sp-now card">{cur
       ? <><span><b>This week's spelling for {cls.name}:</b> Year {cur.y}, week {cur.w} · {cur.ty === "Review and assessment" ? "Review" : spLabel(cur.f)}</span><button className="hl-btn sm" onClick={() => setOpen(cur.id)}>Open</button></>
-      : <span><b>No spelling week set for {cls.name}.</b> Open a week and press Set as this week's spelling. Pupils then see it on their own page.</span>}</div>}
+      : <span><b>No spelling week set for {cls.name}.</b> Open a week and press Set as this week's spelling. Students then see it on their own page.</span>}</div>}
     {block && first && <div className="sp-note">Showing the weeks for block {block}, which supports the book you came from.</div>}
     {found && <h2 className="tg-h2">Found <span>{found.length} week{found.length === 1 ? "" : "s"}</span></h2>}
     {list.length ? <div className="card sp-list">{list.map(w => <button key={w.id} className={"sp-row" + (block && w.b === block ? " hi" : "")} onClick={() => setOpen(w.id)}>
@@ -111,8 +111,8 @@ function SpagWeek({ w, cls, onBack, onOpen }) {
           {cls && hl && (cls.spagWeek === w.id
             ? <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, null)} title="Press to clear"><Icon n="check" s={16} />This week's spelling for {cls.name}</button>
             : <button className="hl-btn ghost" onClick={() => hl.setClassSpag(cls.id, w.id)}><Icon n="flag" s={16} />Set as this week's spelling</button>)}
-          {cls && hl && window.OwnSpellingModal && <button className="hl-btn ghost" onClick={() => setOwn(true)}><Icon n="users" s={16} />Set for pupils</button>}
-          <button className="hl-btn" onClick={practice}><Icon n="play" s={16} />Pupil practice</button></div></div>
+          {cls && hl && window.OwnSpellingModal && <button className="hl-btn ghost" onClick={() => setOwn(true)}><Icon n="users" s={16} />Set for students</button>}
+          <button className="hl-btn" onClick={practice}><Icon n="play" s={16} />Student practice</button></div></div>
       <div className="sp-print card">
         <span className="tg-unit-l">For the teacher</span>
         <button className="hl-btn ghost sm" onClick={() => setPrint("tg")}><Icon n="dl" s={15} />Print teacher's guide</button>

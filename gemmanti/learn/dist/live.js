@@ -47,7 +47,7 @@ function LiveGate({
     }, "Sign in"), /*#__PURE__*/React.createElement("a", {
       className: "hl-btn ghost big",
       href: "Gemmanti.html?demo=child"
-    }, "Try it as a pupil"));
+    }, "Try it as a student"));
   } else if (r.unsupported && r.parentAccount) {
     title = "Gemmanti is for schools";
     body = "Your family’s reading and progress are on your Haaraya dashboard.";
@@ -188,14 +188,14 @@ function LiveStaff({
   });
   if (!state.classes.length) return /*#__PURE__*/React.createElement(LiveEmpty, {
     title: "No classes yet",
-    body: state.role === "teacher" ? "You’ll see your class here once your school puts you in charge of one." : "Create a class and add pupils on your Haaraya school page, then come back."
+    body: state.role === "teacher" ? "You’ll see your class here once your school puts you in charge of one." : "Create a class and add students on your Haaraya school page, then come back."
   });
   const cls = state.classes.find(c => c.id === classId) || state.classes[0];
   const learners = hlClassLearners(state, cls.id);
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
   const ctx = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, school ? school.name : "")), state.classes.length > 1 ? /*#__PURE__*/React.createElement("select", {
     value: cls.id,
     onChange: e => setClassId(e.target.value),
@@ -219,7 +219,7 @@ function LiveStaff({
     role: "switch",
     "aria-checked": !!cls.showLibrary,
     onClick: () => setClassLibrary(cls.id, !cls.showLibrary)
-  }, /*#__PURE__*/React.createElement("i", null)), /*#__PURE__*/React.createElement("span", null, "Library for pupils")));
+  }, /*#__PURE__*/React.createElement("i", null)), /*#__PURE__*/React.createElement("span", null, "Library for students")));
   return /*#__PURE__*/React.createElement(AdultShell, {
     nav: nav,
     ctx: ctx
@@ -287,7 +287,7 @@ function LivePupils({
   });
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Pupils"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 ", list.length, " pupil", list.length === 1 ? "" : "s")), list.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Students"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 ", list.length, " student", list.length === 1 ? "" : "s")), list.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
@@ -297,7 +297,7 @@ function LivePupils({
     s: 16
   }), "Login cards"))), !list.length ? /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, "No pupils in this class yet. Add them on your Haaraya school page.") : /*#__PURE__*/React.createElement("div", {
+  }, "No students in this class yet. Add them on your Haaraya school page.") : /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       padding: 0
@@ -306,7 +306,7 @@ function LivePupils({
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "Working on"), /*#__PURE__*/React.createElement("th", null, "Library reading"), /*#__PURE__*/React.createElement("th", null, "Spelling this week"), /*#__PURE__*/React.createElement("th", null, "Family email"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, list.map(l => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Student"), /*#__PURE__*/React.createElement("th", null, "Working on"), /*#__PURE__*/React.createElement("th", null, "Library reading"), /*#__PURE__*/React.createElement("th", null, "Spelling this week"), /*#__PURE__*/React.createElement("th", null, "Family email"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, list.map(l => /*#__PURE__*/React.createElement("tr", {
     key: l.id
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("button", {
     className: "who linkish",
@@ -328,7 +328,7 @@ function LivePupils({
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn sm",
     onClick: () => openPupil(l.id)
-  }, "Open as pupil")))))))));
+  }, "Open as student")))))))));
 }
 
 /* SPaG practice for the class's current week: games finished and the best score. */
@@ -549,7 +549,7 @@ function PupilLogin({
   const lg = L.login;
   return /*#__PURE__*/React.createElement("section", {
     className: "lib-rec"
-  }, /*#__PURE__*/React.createElement("h3", null, "Pupil login"), lg ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("h3", null, "Student login"), lg ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "login-line"
   }, "Username ", /*#__PURE__*/React.createElement("b", null, lg.username), " \xB7 PIN ", /*#__PURE__*/React.createElement("b", null, lg.pin), lg.locked && /*#__PURE__*/React.createElement("span", {
     className: "login-locked"
@@ -600,7 +600,7 @@ function LoginCards({
   const ready = list.filter(l => l.login);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h no-print"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Login cards"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 cut out one card for each pupil")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Login cards"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 cut out one card for each student")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost",
@@ -608,7 +608,7 @@ function LoginCards({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "back",
     s: 16
-  }), "Pupils"), ready.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }), "Students"), ready.length > 0 && /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
     onClick: () => window.print()
   }, /*#__PURE__*/React.createElement(Icon, {
@@ -616,7 +616,7 @@ function LoginCards({
     s: 16
   }), "Print cards"))), missing.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "card mail-panel no-print"
-  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, missing.length === list.length ? "No pupil in this class has a login yet." : `${missing.map(l => l.name.split(" ")[0]).join(", ")} ${missing.length === 1 ? "has" : "have"} no login yet.`), " Each pupil gets a username and a 4-number PIN."), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, missing.length === list.length ? "No student in this class has a login yet." : `${missing.map(l => l.name.split(" ")[0]).join(", ")} ${missing.length === 1 ? "has" : "have"} no login yet.`), " Each student gets a username and a 4-number PIN."), /*#__PURE__*/React.createElement("div", {
     className: "live-acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
@@ -624,7 +624,7 @@ function LoginCards({
     onClick: make
   }, busy ? "Making logins…" : `Make ${missing.length} login${missing.length === 1 ? "" : "s"}`))), /*#__PURE__*/React.createElement("p", {
     className: "ws-hint no-print"
-  }, "Keep the cards safe: anyone with a card can read as that pupil. If a card is lost, open the pupil and choose Reset PIN."), /*#__PURE__*/React.createElement("div", {
+  }, "Keep the cards safe: anyone with a card can read as that student. If a card is lost, open the student and choose Reset PIN."), /*#__PURE__*/React.createElement("div", {
     className: "lc-grid"
   }, ready.map(l => /*#__PURE__*/React.createElement(LoginCard, {
     key: l.id,
@@ -664,7 +664,7 @@ function LoginCard({
   }, /*#__PURE__*/React.createElement("img", {
     src: "../assets/logo-haaraya-literacy.png",
     alt: "Haaraya Literacy"
-  }), /*#__PURE__*/React.createElement("span", null, "Pupil login")), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, "Student login")), /*#__PURE__*/React.createElement("div", {
     className: "lc-body"
   }, /*#__PURE__*/React.createElement("div", {
     className: "lc-who"
@@ -677,7 +677,7 @@ function LoginCard({
     }
   })), /*#__PURE__*/React.createElement("p", {
     className: "lc-how"
-  }, "Scan the code, or go to Haaraya and tap ", /*#__PURE__*/React.createElement("b", null, "Sign in"), ", then ", /*#__PURE__*/React.createElement("b", null, "I\u2019m a pupil"), ". Type your username and PIN."));
+  }, "Scan the code, or go to Haaraya and tap ", /*#__PURE__*/React.createElement("b", null, "Sign in"), ", then ", /*#__PURE__*/React.createElement("b", null, "I\u2019m a student"), ". Type your username and PIN."));
 }
 
 /* One family email per school pupil, used to send reports. */
@@ -793,9 +793,9 @@ function LiveReports({
     s: 16
   }), "Print or save as PDF"))), mail && /*#__PURE__*/React.createElement("div", {
     className: "card mail-panel no-print"
-  }, mail === "confirm" && /*#__PURE__*/React.createElement(React.Fragment, null, withEmail.length ? /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, "Send ", withEmail.length === 1 ? `${first(withEmail[0].name)}’s report to their family` : `${withEmail.length} reports, one to each family`, "?"), cls.showScores ? " Scores are included." : " Scores are not included.") : /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, ready.length ? "No family emails for these pupils yet." : "No worksheets recorded yet."), ready.length ? " Add them on the Pupils page." : " Reports go out once a worksheet has been recorded."), without.length > 0 && withEmail.length > 0 && /*#__PURE__*/React.createElement("p", {
+  }, mail === "confirm" && /*#__PURE__*/React.createElement(React.Fragment, null, withEmail.length ? /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, "Send ", withEmail.length === 1 ? `${first(withEmail[0].name)}’s report to their family` : `${withEmail.length} reports, one to each family`, "?"), cls.showScores ? " Scores are included." : " Scores are not included.") : /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, ready.length ? "No family emails for these students yet." : "No worksheets recorded yet."), ready.length ? " Add them on the Students page." : " Reports go out once a worksheet has been recorded."), without.length > 0 && withEmail.length > 0 && /*#__PURE__*/React.createElement("p", {
     className: "ws-hint"
-  }, "No family email for ", without.map(l => first(l.name)).join(", "), ". Add it on the Pupils page."), nothing.length > 0 && ready.length > 0 && /*#__PURE__*/React.createElement("p", {
+  }, "No family email for ", without.map(l => first(l.name)).join(", "), ". Add it on the Students page."), nothing.length > 0 && ready.length > 0 && /*#__PURE__*/React.createElement("p", {
     className: "ws-hint"
   }, "Nothing recorded yet for ", nothing.map(l => first(l.name)).join(", "), ", so no report for them."), /*#__PURE__*/React.createElement("div", {
     className: "live-acts"
@@ -831,7 +831,7 @@ function LiveReports({
     value: l.id
   }, l.name)))), !list.length && /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, "No pupils in this class yet."), /*#__PURE__*/React.createElement("div", {
+  }, "No students in this class yet."), /*#__PURE__*/React.createElement("div", {
     className: "rep-stack"
   }, shown.map(l => /*#__PURE__*/React.createElement(LiveReport, {
     key: l.id,
@@ -1329,7 +1329,7 @@ function LiveBenchmarks({
   const retestDue = r => r && (r.band === "too_hard" || Number(r.comprehension) < 2) && Date.now() - Date.parse(r.given_at) > 14 * 864e5;
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Benchmarks"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 each pupil\u2019s latest Reading Benchmark")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Benchmarks"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 each student\u2019s latest Reading Benchmark")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement("a", {
     className: "hl-btn",
@@ -1349,7 +1349,7 @@ function LiveBenchmarks({
     className: "bm-pill none"
   }, "Not yet benchmarked"))), !list.length ? /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, "No pupils in this class yet.") : /*#__PURE__*/React.createElement("div", {
+  }, "No students in this class yet.") : /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       padding: 0
@@ -1358,7 +1358,7 @@ function LiveBenchmarks({
     className: "tbl-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Student"), /*#__PURE__*/React.createElement("th", {
     className: "c"
   }, "Level"), /*#__PURE__*/React.createElement("th", null, "Latest benchmark"), /*#__PURE__*/React.createElement("th", {
     className: "c"
@@ -1403,7 +1403,7 @@ function LiveBenchmarks({
     }, "Give benchmark")));
   }))))), /*#__PURE__*/React.createElement("p", {
     className: "bm-foot"
-  }, "A benchmark never changes a pupil\u2019s level by itself. After a benchmark, confirm a new level on the benchmarks page."));
+  }, "A benchmark never changes a student\u2019s level by itself. After a benchmark, confirm a new level on the benchmarks page."));
 }
 
 /* In the pupil's record drawer: benchmark history and the reading path from their level. */

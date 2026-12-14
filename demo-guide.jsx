@@ -15,17 +15,17 @@ const { useState: useStateDG, useEffect: useEffectDG } = React;
 const DG_GEM = "gemmanti/Gemmanti.html";
 const DG_CARDS = {
   teacher: [
-    { t: "Your class’s reading", d: "Books finished, stamps and reading checks, pupil by pupil.", go: "teacher", anchor: "td-progress", cta: "See pupil progress" },
-    { t: "Set a book", d: "Set a book for the whole class or chosen pupils, with a due date.", go: "teacher", anchor: "td-assignments", cta: "Go to assignments" },
-    { t: "Who needs support", d: "Pupils who haven’t started yet, or are stuck at a level.", go: "teacher", anchor: "td-support", cta: "See who needs support" },
-    { t: "Pupil logins", d: "Each pupil’s username and PIN, with login cards to print.", go: "teacher", anchor: "td-logins", cta: "See pupil logins" },
+    { t: "Your class’s reading", d: "Books finished, stamps and reading checks, student by student.", go: "teacher", anchor: "td-progress", cta: "See student progress" },
+    { t: "Set a book", d: "Set a book for the whole class or chosen students, with a due date.", go: "teacher", anchor: "td-assignments", cta: "Go to assignments" },
+    { t: "Who needs support", d: "Students who haven’t started yet, or are stuck at a level.", go: "teacher", anchor: "td-support", cta: "See who needs support" },
+    { t: "Student logins", d: "Each student’s username and PIN, with login cards to print.", go: "teacher", anchor: "td-logins", cta: "See student logins" },
     { t: "Read a demo book", d: "One book for each level opens in the demo. Look for the Demo tag.", go: "library", cta: "Open the library" },
     { t: "Print a booklet", d: "Open a demo book and press Print book. Every print carries your school’s code.", go: "library", cta: "Choose a book" },
   ],
   school_admin: [
-    { t: "Your school", d: "Classes, teachers and pupils at a glance.", go: "school", anchor: "sd-school", cta: "Open the school" },
-    { t: "Add a class or a pupil", d: "Use + New class and + Add pupil at the top of your school page.", go: "school", anchor: "sd-school", cta: "Go to your school" },
-    { t: "Pupil logins", d: "Usernames and PINs for the whole school, with login cards to print.", go: "school", anchor: "sd-logins", cta: "See pupil logins" },
+    { t: "Your school", d: "Classes, teachers and students at a glance.", go: "school", anchor: "sd-school", cta: "Open the school" },
+    { t: "Add a class or a student", d: "Use + New class and + Add student at the top of your school page.", go: "school", anchor: "sd-school", cta: "Go to your school" },
+    { t: "Student logins", d: "Usernames and PINs for the whole school, with login cards to print.", go: "school", anchor: "sd-logins", cta: "See student logins" },
     { t: "Read a demo book", d: "One book for each level opens in the demo. Look for the Demo tag.", go: "library", cta: "Open the library" },
     { t: "Print a booklet", d: "Open a demo book and press Print book. Every print carries your school’s code.", go: "library", cta: "Choose a book" },
   ],
@@ -42,7 +42,7 @@ const DG_CARDS = {
 };
 /* Gemmanti, shown to the demo teacher and demo school admin. */
 const DG_GEM_ROLES = ["teacher", "school_admin"];
-const DG_GEM_POINTS = ["Lesson guides and Show to class", "Worksheets on tablet or paper", "Every child’s progress", "Reports to download", "Pupil logins and cards"];
+const DG_GEM_POINTS = ["Lesson guides and Show to class", "Worksheets on tablet or paper", "Every child’s progress", "Reports to download", "Student logins and cards"];
 function DemoGemmanti() {
   return (
     <div className="dgg">
@@ -126,7 +126,7 @@ function DemoGuide({ role, screen, onNavigate }) {
     <section className={"dg" + (full ? " dg--full" : "")} aria-label="Demo guide">
       <div className="dg-bar">
         <span className="dg-pill">Demo</span>
-        <span className="dg-note"><b>Demo school.</b> The pupils, teachers and results are examples, so try anything. One book at each level opens in the demo.</span>
+        <span className="dg-note"><b>Demo school.</b> The students, teachers and results are examples, so try anything. One book at each level opens in the demo.</span>
         {!full && <button type="button" className="dg-link" onClick={() => { hide(false); onNavigate(screen === "home" ? "home" : (DG_HOME[role] || "home")); }}>Demo guide</button>}
         {full && <button type="button" className="dg-link" onClick={() => hide(true)}>Got it</button>}
       </div>

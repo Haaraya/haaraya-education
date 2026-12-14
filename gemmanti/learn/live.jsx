@@ -22,7 +22,7 @@ function LiveGate({ busy, res, retry }) {
   if (r.signedOut || r.noProfile) {
     title = "Sign in to Gemmanti";
     body = "Use your Haaraya school account. Teachers and school admins can sign in here.";
-    actions = <><a className="hl-btn big" href={LIVE_LOGIN}>Sign in</a><a className="hl-btn ghost big" href="Gemmanti.html?demo=child">Try it as a pupil</a></>;
+    actions = <><a className="hl-btn big" href={LIVE_LOGIN}>Sign in</a><a className="hl-btn ghost big" href="Gemmanti.html?demo=child">Try it as a student</a></>;
   } else if (r.unsupported && r.parentAccount) {
     title = "Gemmanti is for schools";
     body = "Your family’s reading and progress are on your Haaraya dashboard.";
@@ -73,13 +73,13 @@ function LiveStaff({ openPupil }) {
   const [classId, setClassId] = React.useState(() => { const q = new URLSearchParams(location.search).get("class"); return state.classes.some(c => c.id === q) ? q : state.classes[0] && state.classes[0].id; });
   const [drawer, setDrawer] = React.useState(null);
   if (!state.schools.some(s => s.gemmanti)) return <LiveEmpty title="Gemmanti isn’t part of your school’s plan yet" body="Ask your school to add Gemmanti, or contact Haaraya." />;
-  if (!state.classes.length) return <LiveEmpty title="No classes yet" body={state.role === "teacher" ? "You’ll see your class here once your school puts you in charge of one." : "Create a class and add pupils on your Haaraya school page, then come back."} />;
+  if (!state.classes.length) return <LiveEmpty title="No classes yet" body={state.role === "teacher" ? "You’ll see your class here once your school puts you in charge of one." : "Create a class and add students on your Haaraya school page, then come back."} />;
   const cls = state.classes.find(c => c.id === classId) || state.classes[0];
   const learners = hlClassLearners(state, cls.id);
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Pupils", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
   const ctx = <><div><b>{state.me.name}</b><span>{school ? school.name : ""}</span></div>
     {state.classes.length > 1
       ? <select value={cls.id} onChange={e => setClassId(e.target.value)} aria-label="Class">{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -89,7 +89,7 @@ function LiveStaff({ openPupil }) {
       <span>Show scores</span></label>}
     {state.role === "teacher" && cls.teacherId === state.me.id && <label className="live-scores">
       <button className={"live-switch" + (cls.showLibrary ? " on" : "")} role="switch" aria-checked={!!cls.showLibrary} onClick={() => setClassLibrary(cls.id, !cls.showLibrary)}><i></i></button>
-      <span>Library for pupils</span></label>}</>;
+      <span>Library for students</span></label>}</>;
   return <AdultShell nav={nav} ctx={ctx}>
     {v === "teach" && <TTeach cls={cls} />}
     {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
@@ -113,18 +113,18 @@ function LivePupils({ cls, learners, openPupil, openRecords }) {
   const list = learners.slice().sort((a, b) => a.name.localeCompare(b.name));
   if (cards) return <LoginCards cls={cls} list={list} back={() => setCards(false)} />;
   return <>
-    <div className="ph-h"><div><h1>Pupils</h1><p>{cls.name} · {list.length} pupil{list.length === 1 ? "" : "s"}</p></div>
+    <div className="ph-h"><div><h1>Students</h1><p>{cls.name} · {list.length} student{list.length === 1 ? "" : "s"}</p></div>
       {list.length > 0 && <div className="acts"><button className="hl-btn" onClick={() => setCards(true)}><Icon n="key" s={16} />Login cards</button></div>}</div>
-    {!list.length ? <div className="empty">No pupils in this class yet. Add them on your Haaraya school page.</div> :
+    {!list.length ? <div className="empty">No students in this class yet. Add them on your Haaraya school page.</div> :
     <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
-      <thead><tr><th>Pupil</th><th>Working on</th><th>Library reading</th><th>Spelling this week</th><th>Family email</th><th></th></tr></thead>
+      <thead><tr><th>Student</th><th>Working on</th><th>Library reading</th><th>Spelling this week</th><th>Family email</th><th></th></tr></thead>
       <tbody>{list.map(l => <tr key={l.id}>
         <td><button className="who linkish" onClick={() => openRecords(l.id)}><Avatar name={l.name} size="sm" />{l.name}</button></td>
         <td><WorkLine L={l} /></td>
         <td><LibLine L={l} /></td>
         <td><SpagLine L={l} cls={cls} /></td>
         <td><FamilyEmail L={l} /></td>
-        <td className="c"><button className="hl-btn sm" onClick={() => openPupil(l.id)}>Open as pupil</button></td></tr>)}</tbody>
+        <td className="c"><button className="hl-btn sm" onClick={() => openPupil(l.id)}>Open as student</button></td></tr>)}</tbody>
     </table></div></div>}
   </>;
 }
@@ -231,7 +231,7 @@ function PupilLogin({ L }) {
   const run = async fn => { setBusy(true); try { await fn(); } catch (e) { console.warn(e); toast(e.message || "Couldn’t do that. Try again."); } setBusy(false); };
   const lg = L.login;
   return <section className="lib-rec">
-    <h3>Pupil login</h3>
+    <h3>Student login</h3>
     {lg ? <>
       <p className="login-line">Username <b>{lg.username}</b> · PIN <b>{lg.pin}</b>{lg.locked && <span className="login-locked"> · locked after too many tries</span>}</p>
       <button className="hl-btn ghost sm" disabled={busy} onClick={() => run(async () => { await resetPin(L.id); toast("New PIN made. Give " + L.name.split(" ")[0] + " a new login card."); })}>{busy ? "Working…" : "Reset PIN"}</button>
@@ -259,15 +259,15 @@ function LoginCards({ cls, list, back }) {
   };
   const ready = list.filter(l => l.login);
   return <>
-    <div className="ph-h no-print"><div><h1>Login cards</h1><p>{cls.name} · cut out one card for each pupil</p></div>
+    <div className="ph-h no-print"><div><h1>Login cards</h1><p>{cls.name} · cut out one card for each student</p></div>
       <div className="acts">
-        <button className="hl-btn ghost" onClick={back}><Icon n="back" s={16} />Pupils</button>
+        <button className="hl-btn ghost" onClick={back}><Icon n="back" s={16} />Students</button>
         {ready.length > 0 && <button className="hl-btn" onClick={() => window.print()}><Icon n="dl" s={16} />Print cards</button>}</div></div>
     {missing.length > 0 && <div className="card mail-panel no-print">
-      <p><b>{missing.length === list.length ? "No pupil in this class has a login yet." : `${missing.map(l => l.name.split(" ")[0]).join(", ")} ${missing.length === 1 ? "has" : "have"} no login yet.`}</b> Each pupil gets a username and a 4-number PIN.</p>
+      <p><b>{missing.length === list.length ? "No student in this class has a login yet." : `${missing.map(l => l.name.split(" ")[0]).join(", ")} ${missing.length === 1 ? "has" : "have"} no login yet.`}</b> Each student gets a username and a 4-number PIN.</p>
       <div className="live-acts"><button className="hl-btn" disabled={busy} onClick={make}>{busy ? "Making logins…" : `Make ${missing.length} login${missing.length === 1 ? "" : "s"}`}</button></div>
     </div>}
-    <p className="ws-hint no-print">Keep the cards safe: anyone with a card can read as that pupil. If a card is lost, open the pupil and choose Reset PIN.</p>
+    <p className="ws-hint no-print">Keep the cards safe: anyone with a card can read as that student. If a card is lost, open the student and choose Reset PIN.</p>
     <div className="lc-grid">{ready.map(l => <LoginCard key={l.id} L={l} cls={cls} />)}</div>
   </>;
 }
@@ -279,13 +279,13 @@ function LoginCard({ L, cls }) {
     try { const q = qrcode(0, "M"); q.addData(lcLink(L.login.username)); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch (e) { return ""; }
   }, [L.login.username]);
   return <div className="lc-card">
-    <div className="lc-top"><img src="../assets/logo-haaraya-literacy.png" alt="Haaraya Literacy" /><span>Pupil login</span></div>
+    <div className="lc-top"><img src="../assets/logo-haaraya-literacy.png" alt="Haaraya Literacy" /><span>Student login</span></div>
     <div className="lc-body">
       <div className="lc-who"><b>{L.name}</b><span>{cls.name}</span>
         <dl><dt>Username</dt><dd>{L.login.username}</dd><dt>PIN</dt><dd className="lc-pin">{L.login.pin}</dd></dl></div>
       {qr && <div className="lc-qr" dangerouslySetInnerHTML={{ __html: qr }} />}
     </div>
-    <p className="lc-how">Scan the code, or go to Haaraya and tap <b>Sign in</b>, then <b>I’m a pupil</b>. Type your username and PIN.</p>
+    <p className="lc-how">Scan the code, or go to Haaraya and tap <b>Sign in</b>, then <b>I’m a student</b>. Type your username and PIN.</p>
   </div>;
 }
 
@@ -338,8 +338,8 @@ function LiveReports({ cls, school, learners }) {
       {mail === "confirm" && <>
         {withEmail.length
           ? <p><b>Send {withEmail.length === 1 ? `${first(withEmail[0].name)}’s report to their family` : `${withEmail.length} reports, one to each family`}?</b>{cls.showScores ? " Scores are included." : " Scores are not included."}</p>
-          : <p><b>{ready.length ? "No family emails for these pupils yet." : "No worksheets recorded yet."}</b>{ready.length ? " Add them on the Pupils page." : " Reports go out once a worksheet has been recorded."}</p>}
-        {without.length > 0 && withEmail.length > 0 && <p className="ws-hint">No family email for {without.map(l => first(l.name)).join(", ")}. Add it on the Pupils page.</p>}
+          : <p><b>{ready.length ? "No family emails for these students yet." : "No worksheets recorded yet."}</b>{ready.length ? " Add them on the Students page." : " Reports go out once a worksheet has been recorded."}</p>}
+        {without.length > 0 && withEmail.length > 0 && <p className="ws-hint">No family email for {without.map(l => first(l.name)).join(", ")}. Add it on the Students page.</p>}
         {nothing.length > 0 && ready.length > 0 && <p className="ws-hint">Nothing recorded yet for {nothing.map(l => first(l.name)).join(", ")}, so no report for them.</p>}
         <div className="live-acts">{withEmail.length > 0 && <button className="hl-btn" onClick={send}>Send</button>}<button className="hl-btn ghost" onClick={() => setMail(null)}>{withEmail.length ? "Cancel" : "Close"}</button></div>
       </>}
@@ -360,7 +360,7 @@ function LiveReports({ cls, school, learners }) {
         {list.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
     </div>
-    {!list.length && <div className="empty">No pupils in this class yet.</div>}
+    {!list.length && <div className="empty">No students in this class yet.</div>}
     <div className="rep-stack">{shown.map(l => <LiveReport key={l.id} L={l} cls={cls} school={school} />)}</div>
   </>;
 }
@@ -567,7 +567,7 @@ function LiveBenchmarks({ cls, learners, openRecords }) {
   const count = k => list.filter(l => { const r = latest(l); return k === "none" ? !r : r && r.band === k; }).length;
   const retestDue = r => r && (r.band === "too_hard" || Number(r.comprehension) < 2) && (Date.now() - Date.parse(r.given_at)) > 14 * 864e5;
   return <>
-    <div className="ph-h"><div><h1>Benchmarks</h1><p>{cls.name} · each pupil’s latest Reading Benchmark</p></div>
+    <div className="ph-h"><div><h1>Benchmarks</h1><p>{cls.name} · each student’s latest Reading Benchmark</p></div>
       <div className="acts"><a className="hl-btn" href={bmLink(cls)}><Icon n="chart" s={16} />Open benchmarks</a></div></div>
     <div className="bm-sum">
       <div><b>{count("secure")}</b><BmBandPill band="secure" /></div>
@@ -575,9 +575,9 @@ function LiveBenchmarks({ cls, learners, openRecords }) {
       <div><b>{count("too_hard")}</b><BmBandPill band="too_hard" /></div>
       <div><b>{count("none")}</b><span className="bm-pill none">Not yet benchmarked</span></div>
     </div>
-    {!list.length ? <div className="empty">No pupils in this class yet.</div> :
+    {!list.length ? <div className="empty">No students in this class yet.</div> :
     <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
-      <thead><tr><th>Pupil</th><th className="c">Level</th><th>Latest benchmark</th><th className="c">Accuracy</th><th>Band</th><th className="c">Questions</th><th>Suggested next step</th><th></th></tr></thead>
+      <thead><tr><th>Student</th><th className="c">Level</th><th>Latest benchmark</th><th className="c">Accuracy</th><th>Band</th><th className="c">Questions</th><th>Suggested next step</th><th></th></tr></thead>
       <tbody>{list.map(l => { const r = latest(l), st = r && bmStepOf(r), nx = bmSuggest(l), B = window.HaarayaBenchmarks, b = r && B && B.get(r.benchmark_id);
         return <tr key={l.id}>
           <td><button className="who linkish" onClick={() => openRecords(l.id)}><Avatar name={l.name} size="sm" />{l.name}</button></td>
@@ -592,7 +592,7 @@ function LiveBenchmarks({ cls, learners, openRecords }) {
           <td className="c"><a className="hl-btn sm" href={bmLink(cls, l, nx && nx.id)} title={nx ? `${nx.id} · ${nx.title}` : ""}>Give benchmark</a></td>
         </tr>; })}</tbody>
     </table></div></div>}
-    <p className="bm-foot">A benchmark never changes a pupil’s level by itself. After a benchmark, confirm a new level on the benchmarks page.</p>
+    <p className="bm-foot">A benchmark never changes a student’s level by itself. After a benchmark, confirm a new level on the benchmarks page.</p>
   </>;
 }
 

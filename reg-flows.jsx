@@ -346,7 +346,7 @@ function ParentFlow({ onBack, onComplete, submitting, submitError }) {
 function SchoolFlow({ onBack, onComplete, submitting, submitError }) {
   const STEPS = [
     { key: "account", title: "School account", sub: "School & lead" },
-    { key: "setup", title: "School setup", sub: "Pupils & groups" },
+    { key: "setup", title: "School setup", sub: "Students & groups" },
     { key: "action", title: "Next step", sub: "How to begin" },
   ];
   const [step, setStep] = useStateF(0);
@@ -414,9 +414,9 @@ function SchoolFlow({ onBack, onComplete, submitting, submitError }) {
                 sub="A rough picture is plenty — it helps us size the right setup for your school." />
               <div className="reg-fields">
                 <div className="reg-grid-2">
-                  <Field label="Number of pupils (estimate)">
+                  <Field label="Number of students (estimate)">
                     <Select value={setup.pupils} onChange={setUp("pupils")} placeholder="Select range">
-                      {["1–30", "31–100", "101–300", "301–600", "600+"].map(r => <option key={r} value={r}>{r} pupils</option>)}
+                      {["1–30", "31–100", "101–300", "301–600", "600+"].map(r => <option key={r} value={r}>{r} students</option>)}
                     </Select>
                   </Field>
                   <Field label="Class / year groups" optional>
@@ -444,7 +444,7 @@ function SchoolFlow({ onBack, onComplete, submitting, submitError }) {
                 sub="School access is approved by our team. Pick a next step and we'll be in touch quickly." />
               <div className="reg-review">
                 <div className="row"><span className="k">School</span><span className="v">{s.schoolName || "—"}</span></div>
-                <div className="row"><span className="k">Pupils</span><span className="v">{setup.pupils || "—"}</span></div>
+                <div className="row"><span className="k">Students</span><span className="v">{setup.pupils || "—"}</span></div>
                 <div className="row"><span className="k">Goal</span><span className="v" style={{ textTransform: "capitalize" }}>{setup.intent || "—"}</span></div>
               </div>
               <div className="reg-choices">
@@ -630,7 +630,7 @@ function SuccessScreen({ payload, result, onDashboard, onPlans, onRestart }) {
   if (isSchool) {
     eyebrow = "School account started";
     title = "Your Haaraya school account has been started.";
-    sub = "We've logged your request — our team will be in touch shortly to approve access and help you set up classes and pupils.";
+    sub = "We've logged your request — our team will be in touch shortly to approve access and help you set up classes and students.";
     btn = "Continue to School Setup";
     stamp = "assets/stamp-l8.png";
     meta = [payload.school.schoolName, { teacher: "Teacher", school_admin: "School admin", coordinator: "Reading coordinator" }[payload.school.role], payload.setup.pupils + " pupils"];

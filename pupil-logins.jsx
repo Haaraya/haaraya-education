@@ -68,8 +68,8 @@ function PupilLogins({ pupils, place, anchorId }) {
     <div className="adash-card pl-card" id={anchorId} style={{ scrollMarginTop: 24 }}>
       <div className="pl-head">
         <div>
-          <h5>Pupil logins</h5>
-          <p className="pl-sub">Pupils sign in on Haaraya with a username and a 4-number PIN. A grown-up can help the youngest.</p>
+          <h5>Student logins</h5>
+          <p className="pl-sub">Students sign in on Haaraya with a username and a 4-number PIN. A grown-up can help the youngest.</p>
         </div>
         <div className="pl-acts">
           {missing.length > 0 && <button className="pl-btn" disabled={!!busy} onClick={make}>{busy === "make" ? "Making logins…" : `Make ${missing.length} login${missing.length === 1 ? "" : "s"}`}</button>}
@@ -77,9 +77,9 @@ function PupilLogins({ pupils, place, anchorId }) {
         </div>
       </div>
       {msg && <div className="pl-msg" role="status">{msg}</div>}
-      {pupils == null ? <div className="pl-empty">Loading pupils…</div> : !ids.length ? <div className="pl-empty">No pupils yet.</div> : (
+      {pupils == null ? <div className="pl-empty">Loading students…</div> : !ids.length ? <div className="pl-empty">No students yet.</div> : (
         <table className="adash-table pl-table">
-          <thead><tr><th>Pupil</th><th>Username</th><th>PIN</th><th></th></tr></thead>
+          <thead><tr><th>Student</th><th>Username</th><th>PIN</th><th></th></tr></thead>
           <tbody>{shown.map(p => { const l = logins[p.id]; return (
             <tr key={p.id}>
               <td>{p.name}</td>
@@ -89,8 +89,8 @@ function PupilLogins({ pupils, place, anchorId }) {
             </tr>); })}</tbody>
         </table>
       )}
-      {(pupils || []).length > 8 && <button className="pl-link pl-more" onClick={() => setOpen(o => !o)}>{open ? "Show fewer" : `Show all ${(pupils || []).length} pupils`}</button>}
-      <p className="pl-note">Keep logins safe: anyone with a card can read as that pupil. If a card is lost, choose Reset PIN.</p>
+      {(pupils || []).length > 8 && <button className="pl-link pl-more" onClick={() => setOpen(o => !o)}>{open ? "Show fewer" : `Show all ${(pupils || []).length} students`}</button>}
+      <p className="pl-note">Keep logins safe: anyone with a card can read as that student. If a card is lost, choose Reset PIN.</p>
       {cards && <PupilCardSheet list={ready.map(p => ({ ...p, ...logins[p.id] }))} place={place} onClose={() => setCards(false)} />}
     </div>
   );
@@ -104,22 +104,22 @@ function PupilCardSheet({ list, place, onClose }) {
     return () => { document.body.classList.remove("pl-printing"); window.removeEventListener("keydown", esc); };
   }, []);
   return ReactDOM.createPortal(
-    <div className="pl-sheet" role="dialog" aria-modal="true" aria-label="Pupil login cards">
+    <div className="pl-sheet" role="dialog" aria-modal="true" aria-label="Student login cards">
       <div className="pl-sheet-bar">
-        <b>Login cards · {list.length} pupil{list.length === 1 ? "" : "s"}</b>
+        <b>Login cards · {list.length} student{list.length === 1 ? "" : "s"}</b>
         <span>8 cards to an A4 sheet. Cut along the dashed lines.</span>
         <button className="pl-btn" onClick={() => window.print()}>Print</button>
         <button className="pl-btn ghost" onClick={onClose}>Close</button>
       </div>
       <div className="pl-grid">{list.map(p => (
         <div key={p.id} className="pl-lc">
-          <div className="pl-lc-top"><img src="assets/logo-haaraya-literacy.png" alt="Haaraya Literacy" /><span>Pupil login</span></div>
+          <div className="pl-lc-top"><img src="assets/logo-haaraya-literacy.png" alt="Haaraya Literacy" /><span>Student login</span></div>
           <div className="pl-lc-body">
             <div className="pl-lc-who"><b>{p.name}</b><span>{place}</span>
               <dl><dt>Username</dt><dd>{p.username}</dd><dt>PIN</dt><dd className="pl-lc-pin">{p.pin}</dd></dl></div>
             <div className="pl-lc-qr" dangerouslySetInnerHTML={{ __html: plQr(p.username) }} />
           </div>
-          <p className="pl-lc-how">Scan the code, or go to Haaraya and tap <b>Sign in</b>, then <b>I’m a pupil</b>. Type your username and PIN.</p>
+          <p className="pl-lc-how">Scan the code, or go to Haaraya and tap <b>Sign in</b>, then <b>I’m a student</b>. Type your username and PIN.</p>
         </div>))}</div>
     </div>, document.body);
 }

@@ -326,8 +326,8 @@ const PERSONAS = [...window.HL_DATA.LEARNERS.filter(l => l.classId === "p3i").so
   role: "learner",
   id: l.id,
   label: l.name,
-  sub: `Pupil · Level ${l.level} · Haaraya Demo Class`,
-  group: "Pupils (Haaraya Demo Class)"
+  sub: `Student · Level ${l.level} · Haaraya Demo Class`,
+  group: "Students (Haaraya Demo Class)"
 })), {
   role: "parent",
   label: "Mrs Ngozi Obi",

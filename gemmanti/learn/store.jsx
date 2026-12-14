@@ -147,7 +147,7 @@ function HLProvider({ children, initial }) {
       const flip = v => up(s => { const c = s.classes.find(c => c.id === classId); if (c) c.showLibrary = v; });
       flip(on);
       if (latest.current.live && window.HLLive) HLLive.setShowLibrary(classId, on)
-        .then(() => toast(on ? "Pupils can open the library" : "The library is closed for this class"))
+        .then(() => toast(on ? "Students can open the library" : "The library is closed for this class"))
         .catch(e => { console.warn(e); flip(!on); toast("Couldn’t change it. Try again."); });
     },
     setClassSpag: (classId, week) => {
@@ -164,7 +164,7 @@ function HLProvider({ children, initial }) {
       const was = {}; ids.forEach(id => { const L = latest.current.learners[id]; was[id] = L ? L.spagOwn || null : null; });
       const flip = f => up(s => { ids.forEach(id => { const L = s.learners[id]; if (L) L.spagOwn = f(id); }); });
       flip(() => week);
-      const msg = week ? (ids.length === 1 ? "Own spelling list set" : `Own spelling list set for ${ids.length} pupils`) : (ids.length === 1 ? "Back on the class spelling list" : `${ids.length} pupils back on the class spelling list`);
+      const msg = week ? (ids.length === 1 ? "Own spelling list set" : `Own spelling list set for ${ids.length} students`) : (ids.length === 1 ? "Back on the class spelling list" : `${ids.length} students back on the class spelling list`);
       if (latest.current.live && window.HLLive) HLLive.setPupilSpag(ids, week).then(() => toast(msg)).catch(e => { console.warn(e); flip(id => was[id]); toast("Couldn’t change it. Try again."); });
       else toast(msg);
     },
@@ -176,7 +176,7 @@ function HLProvider({ children, initial }) {
           await HLLive.assignBook(ids, code, due, S.me && S.me.id);
           const fresh = await HLLive.reloadAssignments(S.learners);
           up(s => { s.assignments = fresh; });
-          toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} pupils`);
+          toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} students`);
           return true;
         } catch (e) { console.warn(e); toast("Couldn’t assign it. Try again."); return false; }
       }
@@ -184,7 +184,7 @@ function HLProvider({ children, initial }) {
         s.assignments = s.assignments.filter(a => !(a.type === "book" && a.ref === code && Array.isArray(a.to) && a.to.length === 1 && ids.includes(a.to[0])));
         ids.forEach((id, i) => s.assignments.unshift({ id: "a" + Date.now() + i, classId, type: "book", ref: code, title, due: due || null, created: hlToday(), at: Date.now(), to: [id] }));
       });
-      toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} pupils`);
+      toast(ids.length === 1 ? `${title} assigned` : `${title} assigned to ${ids.length} students`);
       return true;
     },
     unassign: async ids => {

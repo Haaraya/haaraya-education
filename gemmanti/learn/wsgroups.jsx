@@ -62,11 +62,11 @@ function TWorksheetGroups({ cls, learners, showScores }) {
   if (marking) return <TWorksheets cls={cls} learners={learners.filter(l => marking.ids.includes(l.id))} showScores={showScores} initial={marking.code} onBack={() => setMarking(null)} />;
   const shownNone = none.filter(p => (f === "all" || f === "not_started") && (!q.trim() || p.L.name.toLowerCase().includes(q.trim().toLowerCase())));
   return <>
-    <div className="ph-h"><div><h1>Worksheets</h1><p>{cls.name} · {learners.length} pupil{learners.length === 1 ? "" : "s"} in {list.length} reading group{list.length === 1 ? "" : "s"} · ratings follow the Haaraya teacher guide</p></div>
+    <div className="ph-h"><div><h1>Worksheets</h1><p>{cls.name} · {learners.length} student{learners.length === 1 ? "" : "s"} in {list.length} reading group{list.length === 1 ? "" : "s"} · ratings follow the Haaraya teacher guide</p></div>
       <div className="acts"><PaperPick /><button className="hl-btn" onClick={() => setAssign({ ids: [], code: null })}><Icon n="plus" s={16} />Assign a book</button></div></div>
     <SpagStrip cls={cls} learners={learners} openOwn={() => setOwn({ ids: [] })} />
     <div className="filters">
-      <input className="hl-input s" placeholder="Search pupils" value={q} onChange={e => setQ(e.target.value)} aria-label="Search pupils" />
+      <input className="hl-input s" placeholder="Search students" value={q} onChange={e => setQ(e.target.value)} aria-label="Search students" />
       <div className="seg">{WG_FILTERS.map(([k, l]) => <button key={k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{l} · {cnt(k)}</button>)}</div>
     </div>
     <div className="wg-list">
@@ -76,14 +76,14 @@ function TWorksheetGroups({ cls, learners, showScores }) {
           <div className="wg-h">
             <div className="wg-cov"><Cover book={wgBook(g.code, g.title, g.level)} /></div>
             <div className="wg-t"><div className="eyebrow">Level {g.level || "—"} · {g.code}</div><h3>{g.title}</h3>
-              <p>{g.pupils.length} pupil{g.pupils.length === 1 ? "" : "s"}{w ? "" : " · no worksheet for this book yet"}{toRec ? ` · ${toRec} to record` : ""}</p></div>
+              <p>{g.pupils.length} student{g.pupils.length === 1 ? "" : "s"}{w ? "" : " · no worksheet for this book yet"}{toRec ? ` · ${toRec} to record` : ""}</p></div>
             <div className="wg-acts">
               {w && <button className={"hl-btn sm " + (toRec ? "" : "ghost")} onClick={() => setMarking({ code: g.code, ids: g.pupils.map(p => p.L.id) })}><Icon n="check" s={15} />{toRec ? `Record (${toRec})` : "Marking"}</button>}
               <PrintMenu code={g.code} hasWs={!!w} openGuide={() => setGuide(g.code)} />
               <button className="hl-btn ghost sm" onClick={() => setAssign({ ids: g.pupils.map(p => p.L.id), code: null })}><Icon n="plus" s={15} />Assign next book</button>
             </div>
           </div>
-          <div className="tbl-wrap"><table className="tbl wg-tbl"><thead><tr><th>Pupil</th><th>On this book because</th>{w && <th>Worksheet</th>}<th>Spelling</th><th></th></tr></thead>
+          <div className="tbl-wrap"><table className="tbl wg-tbl"><thead><tr><th>Student</th><th>On this book because</th>{w && <th>Worksheet</th>}<th>Spelling</th><th></th></tr></thead>
             <tbody>{rows.map(p => <tr key={p.L.id}>
               <td><span className="who"><Avatar name={p.L.name} size="sm" />{p.L.name}</span></td>
               <td><WgWhy p={p} /></td>
@@ -99,9 +99,9 @@ function TWorksheetGroups({ cls, learners, showScores }) {
           <div className="wg-acts"><button className="hl-btn sm" onClick={() => setAssign({ ids: shownNone.map(p => p.L.id), code: null })}><Icon n="plus" s={15} />Assign a book</button></div></div>
         <div className="wg-chips">{shownNone.map(p => <button key={p.L.id} className="wg-chip" onClick={() => setAssign({ ids: [p.L.id], code: null })}><Avatar name={p.L.name} size="sm" />{p.L.name}</button>)}</div>
       </div>}
-      {!list.some(g => g.pupils.some(keep)) && !shownNone.length && <div className="empty">No pupils here.</div>}
+      {!list.some(g => g.pupils.some(keep)) && !shownNone.length && <div className="empty">No students here.</div>}
     </div>
-    <p className="ws-legend">A pupil is grouped by the book assigned to them; if none, by the worksheet they are working on; if none, by the book they are reading in the library. A book's worksheet comes with the book.</p>
+    <p className="ws-legend">A student is grouped by the book assigned to them; if none, by the worksheet they are working on; if none, by the book they are reading in the library. A book's worksheet comes with the book.</p>
     {assign && <AssignBookModal cls={cls} learners={learners} preset={assign} onClose={() => setAssign(null)} />}
     {open && state.learners[open.id] && <WsReview L={state.learners[open.id]} code={open.code} onClose={() => setOpen(null)} />}
     {guide && HLWS.get(guide) && <WsGuide w={HLWS.get(guide)} onClose={() => setGuide(null)} />}
@@ -115,7 +115,7 @@ function WgWhy({ p }) {
   return <span className="lib-line"><b>Reading in the library</b>{p.page ? <span>Page {p.page}</span> : null}</span>;
 }
 function WgSpell({ L, cls }) {
-  if (L.spagOwn) return <span className="wg-own" title="This pupil has their own spelling list">Own list · {wgSpagLabel(L.spagOwn)}</span>;
+  if (L.spagOwn) return <span className="wg-own" title="This student has their own spelling list">Own list · {wgSpagLabel(L.spagOwn)}</span>;
   return <span className="lib-none">{cls.spagWeek ? "Class list" : "No week set"}</span>;
 }
 
@@ -165,8 +165,8 @@ function AssignBookModal({ cls, learners, preset, onClose }) {
   const go = async () => { setBusy(true); const done = await assignBook(cls.id, to, book.id, book.t, due || null); setBusy(false); if (done) onClose(); };
   const sorted = learners.slice().sort((a, b) => a.name.localeCompare(b.name));
   return <Modal title="Assign a book" onClose={onClose} wide foot={<><button className="hl-btn ghost" onClick={onClose}>Cancel</button>
-    <button className="hl-btn" disabled={!ok} onClick={go}>{busy ? "Assigning…" : `Assign${book ? " " + book.t : ""}${to.length ? ` to ${to.length === learners.length ? "the whole class" : to.length + " pupil" + (to.length > 1 ? "s" : "")}` : ""}`}</button></>}>
-    <p className="note">The book's worksheet comes with it. Pupils also see the book as "read this next" on their Haaraya page.</p>
+    <button className="hl-btn" disabled={!ok} onClick={go}>{busy ? "Assigning…" : `Assign${book ? " " + book.t : ""}${to.length ? ` to ${to.length === learners.length ? "the whole class" : to.length + " student" + (to.length > 1 ? "s" : "")}` : ""}`}</button></>}>
+    <p className="note">The book's worksheet comes with it. Students also see the book as "read this next" on their Haaraya page.</p>
     <div className="filters" style={{ margin: 0 }}>
       <input className="hl-input s" placeholder="Search titles or codes" value={q} onChange={e => setQ(e.target.value)} aria-label="Search books" />
       <select className="hl-select" value={lvl} onChange={e => setLvl(+e.target.value)} aria-label="Level"><option value={0}>All levels</option>{levels.map(n => <option key={n} value={n}>Level {n}</option>)}</select>
@@ -179,7 +179,7 @@ function AssignBookModal({ cls, learners, preset, onClose }) {
         <span>{b.t}<div className="wg-sub">Level {b.l} · {b.id}{HLWS.get(b.id) ? " · Worksheet" : ""}</div></span>
         {sel === b.id ? <Icon n="check" /> : <span></span>}</button>)}
       {books && !err && !shown.length && <div className="empty" style={{ border: 0 }}>No books match.</div>}</div>
-    <div className="field"><span>Pupils</span>
+    <div className="field"><span>Students</span>
       <div className="filters" style={{ margin: 0 }}><button className="hl-btn ghost sm" onClick={() => setTo(learners.map(l => l.id))}>Whole class ({learners.length})</button><button className="hl-btn quiet sm" onClick={() => setTo([])}>Clear</button></div>
       <div className="checkgrid">{sorted.map(l => <label key={l.id}><input type="checkbox" checked={to.includes(l.id)} onChange={e => setTo(e.target.checked ? [...to, l.id] : to.filter(x => x !== l.id))} />{l.name} <span style={{ color: "var(--ink-soft)" }}>L{l.level}</span></label>)}</div>
     </div>
@@ -194,7 +194,7 @@ function SpagStrip({ cls, learners, openOwn }) {
   return <div className="card wg-spag">
     <img src="assets/logo-spag.png" alt="SPaG" />
     <div className="wg-spag-t"><b>This week's spelling: {cls.spagWeek ? wgSpagLabel(cls.spagWeek) : "not set"}</b>
-      <span>{own.length ? `${own.length} pupil${own.length === 1 ? " is" : "s are"} on their own list` : "Every pupil is on the class list"}</span></div>
+      <span>{own.length ? `${own.length} student${own.length === 1 ? " is" : "s are"} on their own list` : "Every student is on the class list"}</span></div>
     <div className="wg-acts">
       <button className="hl-btn ghost sm" onClick={() => go("spag")}>{cls.spagWeek ? "Change class week" : "Set class week"}</button>
       <button className="hl-btn ghost sm" onClick={openOwn}>Own lists{own.length ? ` (${own.length})` : ""}</button>
@@ -212,14 +212,14 @@ function OwnSpellingModal({ cls, learners, preset, onClose }) {
   const years = [...new Set(weeks.map(w => w.y))];
   const w = window.spWeek && spWeek(week);
   return <Modal title="Own spelling lists" onClose={onClose} wide foot={<><button className="hl-btn ghost" onClick={onClose}>Close</button>
-    <button className="hl-btn" disabled={!to.length || !week} onClick={() => { setPupilSpag(to, week); setTo([]); }}>Give {to.length || ""} pupil{to.length === 1 ? "" : "s"} this week</button></>}>
-    <p className="note">The class week stays the default. A pupil on their own list sees their own week instead, on their Haaraya page and in Gemmanti, and prints their own sheets from that week.</p>
+    <button className="hl-btn" disabled={!to.length || !week} onClick={() => { setPupilSpag(to, week); setTo([]); }}>Give {to.length || ""} student{to.length === 1 ? "" : "s"} this week</button></>}>
+    <p className="note">The class week stays the default. A student on their own list sees their own week instead, on their Haaraya page and in Gemmanti, and prints their own sheets from that week.</p>
     <div className="field"><label htmlFor="own-week">Week</label>
       <select id="own-week" className="hl-select" value={week} onChange={e => setWeek(e.target.value)}>
         {years.map(y => <optgroup key={y} label={`Year ${y}`}>{weeks.filter(x => x.y === y).map(x => <option key={x.id} value={x.id}>Year {x.y} · Week {x.w} · {String(x.f || "").replace(/\s*\/[^/]+\//g, "")}</option>)}</optgroup>)}
       </select>
       {w && <p className="wg-sub">{w.words.slice(0, 10).join(", ")}{w.words.length > 10 ? "…" : ""}</p>}</div>
-    <div className="field"><span>Pupils</span>
+    <div className="field"><span>Students</span>
       <div className="wg-ownlist">{sorted.map(l => <div className="wg-ownrow" key={l.id}>
           <label className="who"><input type="checkbox" aria-label={"Choose " + l.name} checked={to.includes(l.id)} onChange={e => setTo(e.target.checked ? [...to, l.id] : to.filter(x => x !== l.id))} /><Avatar name={l.name} size="sm" />{l.name}</label>
           <span>{l.spagOwn ? <span className="wg-own">Own list · {wgSpagLabel(l.spagOwn)}</span> : <span className="lib-none">Class list{cls.spagWeek ? " · " + wgSpagLabel(cls.spagWeek) : ""}</span>}</span>

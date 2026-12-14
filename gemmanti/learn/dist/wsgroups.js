@@ -124,7 +124,7 @@ function TWorksheetGroups({
   const shownNone = none.filter(p => (f === "all" || f === "not_started") && (!q.trim() || p.L.name.toLowerCase().includes(q.trim().toLowerCase())));
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Worksheets"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 ", learners.length, " pupil", learners.length === 1 ? "" : "s", " in ", list.length, " reading group", list.length === 1 ? "" : "s", " \xB7 ratings follow the Haaraya teacher guide")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Worksheets"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 ", learners.length, " student", learners.length === 1 ? "" : "s", " in ", list.length, " reading group", list.length === 1 ? "" : "s", " \xB7 ratings follow the Haaraya teacher guide")), /*#__PURE__*/React.createElement("div", {
     className: "acts"
   }, /*#__PURE__*/React.createElement(PaperPick, null), /*#__PURE__*/React.createElement("button", {
     className: "hl-btn",
@@ -145,10 +145,10 @@ function TWorksheetGroups({
     className: "filters"
   }, /*#__PURE__*/React.createElement("input", {
     className: "hl-input s",
-    placeholder: "Search pupils",
+    placeholder: "Search students",
     value: q,
     onChange: e => setQ(e.target.value),
-    "aria-label": "Search pupils"
+    "aria-label": "Search students"
   }), /*#__PURE__*/React.createElement("div", {
     className: "seg"
   }, WG_FILTERS.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
@@ -175,7 +175,7 @@ function TWorksheetGroups({
       className: "wg-t"
     }, /*#__PURE__*/React.createElement("div", {
       className: "eyebrow"
-    }, "Level ", g.level || "—", " \xB7 ", g.code), /*#__PURE__*/React.createElement("h3", null, g.title), /*#__PURE__*/React.createElement("p", null, g.pupils.length, " pupil", g.pupils.length === 1 ? "" : "s", w ? "" : " · no worksheet for this book yet", toRec ? ` · ${toRec} to record` : "")), /*#__PURE__*/React.createElement("div", {
+    }, "Level ", g.level || "—", " \xB7 ", g.code), /*#__PURE__*/React.createElement("h3", null, g.title), /*#__PURE__*/React.createElement("p", null, g.pupils.length, " student", g.pupils.length === 1 ? "" : "s", w ? "" : " · no worksheet for this book yet", toRec ? ` · ${toRec} to record` : "")), /*#__PURE__*/React.createElement("div", {
       className: "wg-acts"
     }, w && /*#__PURE__*/React.createElement("button", {
       className: "hl-btn sm " + (toRec ? "" : "ghost"),
@@ -203,7 +203,7 @@ function TWorksheetGroups({
       className: "tbl-wrap"
     }, /*#__PURE__*/React.createElement("table", {
       className: "tbl wg-tbl"
-    }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Pupil"), /*#__PURE__*/React.createElement("th", null, "On this book because"), w && /*#__PURE__*/React.createElement("th", null, "Worksheet"), /*#__PURE__*/React.createElement("th", null, "Spelling"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, rows.map(p => /*#__PURE__*/React.createElement("tr", {
+    }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Student"), /*#__PURE__*/React.createElement("th", null, "On this book because"), w && /*#__PURE__*/React.createElement("th", null, "Worksheet"), /*#__PURE__*/React.createElement("th", null, "Spelling"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, rows.map(p => /*#__PURE__*/React.createElement("tr", {
       key: p.L.id
     }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
       className: "who"
@@ -263,9 +263,9 @@ function TWorksheetGroups({
     size: "sm"
   }), p.L.name)))), !list.some(g => g.pupils.some(keep)) && !shownNone.length && /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, "No pupils here.")), /*#__PURE__*/React.createElement("p", {
+  }, "No students here.")), /*#__PURE__*/React.createElement("p", {
     className: "ws-legend"
-  }, "A pupil is grouped by the book assigned to them; if none, by the worksheet they are working on; if none, by the book they are reading in the library. A book's worksheet comes with the book."), assign && /*#__PURE__*/React.createElement(AssignBookModal, {
+  }, "A student is grouped by the book assigned to them; if none, by the worksheet they are working on; if none, by the book they are reading in the library. A book's worksheet comes with the book."), assign && /*#__PURE__*/React.createElement(AssignBookModal, {
     cls: cls,
     learners: learners,
     preset: assign,
@@ -307,7 +307,7 @@ function WgSpell({
 }) {
   if (L.spagOwn) return /*#__PURE__*/React.createElement("span", {
     className: "wg-own",
-    title: "This pupil has their own spelling list"
+    title: "This student has their own spelling list"
   }, "Own list \xB7 ", wgSpagLabel(L.spagOwn));
   return /*#__PURE__*/React.createElement("span", {
     className: "lib-none"
@@ -423,10 +423,10 @@ function AssignBookModal({
       className: "hl-btn",
       disabled: !ok,
       onClick: go
-    }, busy ? "Assigning…" : `Assign${book ? " " + book.t : ""}${to.length ? ` to ${to.length === learners.length ? "the whole class" : to.length + " pupil" + (to.length > 1 ? "s" : "")}` : ""}`))
+    }, busy ? "Assigning…" : `Assign${book ? " " + book.t : ""}${to.length ? ` to ${to.length === learners.length ? "the whole class" : to.length + " student" + (to.length > 1 ? "s" : "")}` : ""}`))
   }, /*#__PURE__*/React.createElement("p", {
     className: "note"
-  }, "The book's worksheet comes with it. Pupils also see the book as \"read this next\" on their Haaraya page."), /*#__PURE__*/React.createElement("div", {
+  }, "The book's worksheet comes with it. Students also see the book as \"read this next\" on their Haaraya page."), /*#__PURE__*/React.createElement("div", {
     className: "filters",
     style: {
       margin: 0
@@ -484,7 +484,7 @@ function AssignBookModal({
     }
   }, "No books match.")), /*#__PURE__*/React.createElement("div", {
     className: "field"
-  }, /*#__PURE__*/React.createElement("span", null, "Pupils"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, "Students"), /*#__PURE__*/React.createElement("div", {
     className: "filters",
     style: {
       margin: 0
@@ -540,7 +540,7 @@ function SpagStrip({
     alt: "SPaG"
   }), /*#__PURE__*/React.createElement("div", {
     className: "wg-spag-t"
-  }, /*#__PURE__*/React.createElement("b", null, "This week's spelling: ", cls.spagWeek ? wgSpagLabel(cls.spagWeek) : "not set"), /*#__PURE__*/React.createElement("span", null, own.length ? `${own.length} pupil${own.length === 1 ? " is" : "s are"} on their own list` : "Every pupil is on the class list")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("b", null, "This week's spelling: ", cls.spagWeek ? wgSpagLabel(cls.spagWeek) : "not set"), /*#__PURE__*/React.createElement("span", null, own.length ? `${own.length} student${own.length === 1 ? " is" : "s are"} on their own list` : "Every student is on the class list")), /*#__PURE__*/React.createElement("div", {
     className: "wg-acts"
   }, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn ghost sm",
@@ -581,10 +581,10 @@ function OwnSpellingModal({
         setPupilSpag(to, week);
         setTo([]);
       }
-    }, "Give ", to.length || "", " pupil", to.length === 1 ? "" : "s", " this week"))
+    }, "Give ", to.length || "", " student", to.length === 1 ? "" : "s", " this week"))
   }, /*#__PURE__*/React.createElement("p", {
     className: "note"
-  }, "The class week stays the default. A pupil on their own list sees their own week instead, on their Haaraya page and in Gemmanti, and prints their own sheets from that week."), /*#__PURE__*/React.createElement("div", {
+  }, "The class week stays the default. A student on their own list sees their own week instead, on their Haaraya page and in Gemmanti, and prints their own sheets from that week."), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "own-week"
@@ -603,7 +603,7 @@ function OwnSpellingModal({
     className: "wg-sub"
   }, w.words.slice(0, 10).join(", "), w.words.length > 10 ? "…" : "")), /*#__PURE__*/React.createElement("div", {
     className: "field"
-  }, /*#__PURE__*/React.createElement("span", null, "Pupils"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, "Students"), /*#__PURE__*/React.createElement("div", {
     className: "wg-ownlist"
   }, sorted.map(l => /*#__PURE__*/React.createElement("div", {
     className: "wg-ownrow",
