@@ -3475,3 +3475,16 @@ body[data-hero-variant="journey"] .hero-subject .passport-card { display: none; 
 .nd-spag{margin-bottom:16px}
 .nd-spag .nd-spag-cov{background:#fff;display:grid;place-items:center;padding:8px}
 .nd-spag .nd-spag-cov img{width:100%;height:auto;object-fit:contain}
+
+/* "See how it works" tour */
+.how-pop{position:fixed;z-index:10000;width:360px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.28);border:2px solid var(--forest,#228B22);padding:16px 18px 14px;font-size:15px;color:#1f2a1f;font-family:var(--font-body,Nunito,sans-serif)}
+.how-part{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--forest,#228B22);margin-bottom:6px}
+.how-pop h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:19px;color:#1f2a1f}
+.how-num{width:28px;height:28px;flex:none;border-radius:50%;background:var(--forest,#228B22);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900}
+.how-pop p{margin:0 0 12px;line-height:1.5}
+.how-acts{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.how-skip{margin-right:auto;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#6b736b;text-decoration:underline;cursor:pointer;padding:4px}
+.how-btn{border:0;border-radius:999px;padding:8px 16px;background:var(--forest,#228B22);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.how-btn.ghost{background:#fff;color:var(--forest,#228B22);border:1.5px solid var(--forest,#228B22)}
+.how-hl{outline:3px solid #F5C518!important;outline-offset:4px;border-radius:12px}
+@media print{.how-pop{display:none}}

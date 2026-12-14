@@ -738,12 +738,13 @@ function App() {
       })()}
 
       {booted && typeof DemoGuide !== "undefined" && <DemoGuide role={role} screen={screen} onNavigate={navigate} />}
+      {booted && typeof HowTour !== "undefined" && <HowTour screen={screen} onNavigate={navigate} />}
       {!booted && <BootSplash />}
       {booted && screen === "home"     && <HomePage onNavigate={navigate} />}
       {booted && screen === "faq"      && <FaqScreen onNavigate={navigate} />}
       {booted && screen === "passport" && <PassportScreen onNavigate={navigate} gotoLevel={params.levelId} highlightBookId={params.highlightBookId} childId={params.childId} />}
       {booted && screen === "child"    && <ChildDashScreen onNavigate={navigate} justEarned={params.justEarned} />}
-      {booted && screen === "library"  && <LibraryScreen onNavigate={navigate} initialLevel={params.levelId} />}
+      {booted && screen === "library"  && <LibraryScreen key={"lib-" + (params.levelId || "all")} onNavigate={navigate} initialLevel={params.levelId} />}
       {booted && screen === "reader"   && <ReaderScreen bookCode={params.bookCode || params.bookId} onNavigate={navigate} quizLayout={tweaks.quizLayout} />}
       {booted && screen === "parent"   && <ParentDashScreen onNavigate={navigate} />}
       {booted && screen === "teacher"  && <TeacherDashScreen onNavigate={navigate} />}

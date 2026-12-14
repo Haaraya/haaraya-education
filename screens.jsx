@@ -20,7 +20,7 @@ const PASSPORT_LEVELS = [
   { n: 9,  name: "Kololuwa", band: "Gold",      color: "#C9A227", meaning: "Nearing the summit",            total: 37 },
   { n: 10, name: "Fage",     band: "White",     color: "#AEB4AC", meaning: "Out in the open field",         total: 37 },
   { n: 11, name: "Sarari",   band: "Lime",      color: "#9CCC2E", meaning: "Under the open sky",            total: 37 },
-  { n: 12, name: "Isa",      band: "Dark Red",  color: "#8E1616", meaning: "Arrival — a confident reader",  total: 37 },
+  { n: 12, name: "Isa",      band: "Brown",     color: "#6B3E1E", meaning: "Arrival — a confident reader",  total: 37 },
 ];
 
 const PASSPORT_BONUS = ["Find Ant", "Read Aloud", "Reread", "Word Hunter", "Favorite Book", "Story Talk", "Level Complete"];
