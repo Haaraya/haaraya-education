@@ -67,6 +67,40 @@ function LiveEmpty({ title, body }) {
   return <><TopNav items={null} /><main className="live-gate"><div className="live-card"><h1>{title}</h1><p>{body}</p><div className="live-acts"><a className="hl-btn" href={LIVE_HOME}>Back to Haaraya</a></div></div></main></>;
 }
 
+/* ---------- class overview: the teacher's first page ---------- */
+function LiveOverview({ cls, learners, openRecords }) {
+  const { state, go } = useHL();
+  const handed = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in"));
+  const asg = (state.assignments || []).filter(a => a.classId === cls.id);
+  const reading = new Set(asg.flatMap(a => a.to || [])).size;
+  const dist = TD.LEVELS.slice(0, 12).map(lv => learners.filter(l => l.level === lv.n).length);
+  const used = dist.map((n, i) => n ? i : -1).filter(i => i >= 0);
+  const lo = used.length ? Math.max(0, used[0] - 1) : 0, hi = used.length ? Math.min(12, used[used.length - 1] + 2) : 12;
+  const links = [["teach", "Teach a lesson", "Step-by-step guides for each book, with Show to class."], ["worksheets", "Mark worksheets", "Work your students have handed in."], ["pupils", "Students", "Each student’s reading, spelling and records."], ["reports", "Reports", "Progress for the class, ready to download."]];
+  return <>
+    <div className="ph-h"><div><h1>{cls.name}</h1><p>{learners.length} {learners.length === 1 ? "student" : "students"}</p></div></div>
+    <div className="kpis">
+      <Kpi label="Students" value={learners.length} note={cls.name} />
+      <Kpi label="Worksheets to mark" value={handed.length} note="handed in, waiting for you" />
+      <Kpi label="Reading a set book" value={`${reading}/${learners.length}`} note="students with a book assigned" />
+      <Kpi label="Reading levels" value={used.length} note={used.length ? `L${used[0] + 1} to L${used[used.length - 1] + 1}` : "not set"} />
+    </div>
+    <div className="grid2">
+      <div className="card"><div className="card-h"><div><h3>Worksheets to mark</h3><p>Handed in and waiting for you</p></div></div>
+        <div className="attn">{handed.slice(0, 7).map(l => <button key={l.id} onClick={() => go("worksheets")}><Avatar name={l.name} size="sm" /><div><b>{l.name}</b></div><LevelTag l={l.level} /></button>)}
+          {!handed.length && <p style={{ color: "var(--ink-soft)", fontSize: 14 }}>Nothing to mark yet.</p>}
+          {handed.length > 7 && <button onClick={() => go("worksheets")} style={{ gridTemplateColumns: "1fr", color: "var(--forest-dk)", fontWeight: 800 }}>View all {handed.length}</button>}</div>
+      </div>
+      <div className="card"><div className="card-h"><div><h3>Reading levels</h3><p>Students per level</p></div></div>
+        <Bars data={dist.slice(lo, hi)} labels={TD.LEVELS.slice(lo, hi).map(l => "L" + l.n)} />
+      </div>
+    </div>
+    <div className="grid2" style={{ marginTop: 16 }}>
+      {links.map(([view, t, d]) => <button key={view} className="card live-go" onClick={() => go(view)}><h3>{t} →</h3><p>{d}</p></button>)}
+    </div>
+  </>;
+}
+
 /* ---------- teacher and school admin ---------- */
 function LiveStaff({ openPupil }) {
   const { state, setClassScores, setClassLibrary } = useHL();
@@ -79,7 +113,7 @@ function LiveStaff({ openPupil }) {
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
+  const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
   const ctx = <><div><b>{state.me.name}</b><span>{school ? school.name : ""}</span></div>
     {state.classes.length > 1
       ? <select value={cls.id} onChange={e => setClassId(e.target.value)} aria-label="Class">{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -94,7 +128,8 @@ function LiveStaff({ openPupil }) {
     {v === "teach" && <TTeach cls={cls} />}
     {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
     {v === "benchmarks" && <LiveBenchmarks key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
-    {v !== "pupils" && v !== "reports" && v !== "teach" && v !== "benchmarks" && v !== "spag" && <TWorksheetGroups key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
+    {(v === "overview" || !nav.find(n => n[0] === v)) && <LiveOverview key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
+    {v === "worksheets" && <TWorksheetGroups key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
     {v === "reports" && <LiveReports key={cls.id} cls={cls} school={school} learners={learners} />}
     {v === "pupils" && <LivePupils cls={cls} learners={learners} openPupil={openPupil} openRecords={setDrawer} />}
     {drawer && state.learners[drawer] && <Drawer onClose={() => setDrawer(null)}><div className="live-drawer">
