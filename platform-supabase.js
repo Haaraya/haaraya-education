@@ -429,7 +429,7 @@
       if (s.booksCompleted === 0) {
         alerts.push({ child: c, severity: "warn", reason: "not started", detail: "No books completed yet" });
       } else if (s.currentLevelCompleted < 2 && c.currentLevelId > 1) {
-        alerts.push({ child: c, severity: "info", reason: "stuck", detail: "Only " + s.currentLevelCompleted + " books at L" + c.currentLevelId });
+        alerts.push({ child: c, severity: "info", reason: "stuck", detail: "Only " + s.currentLevelCompleted + (s.currentLevelCompleted === 1 ? " book" : " books") + " at L" + c.currentLevelId });
       }
     });
     return alerts;
