@@ -60,11 +60,32 @@ function LiveApp() {
   const [pupil, setPupil] = React.useState(null);
   if (pupil && state.learners[pupil]) return <LivePupil L={state.learners[pupil]} onExit={() => setPupil(null)} />;
   if (state.role === "admin") return <LiveAdmin />;
+  if (state.role === "pupil") return <LiveHomeworkApp />;
   return <LiveStaff openPupil={setPupil} />;
 }
 
 function LiveEmpty({ title, body }) {
   return <><TopNav items={null} /><main className="live-gate"><div className="live-card"><h1>{title}</h1><p>{body}</p><div className="live-acts"><a className="hl-btn" href={LIVE_HOME}>Back to Haaraya</a></div></div></main></>;
+}
+
+/* ---------- a student signed in with their own login: their homework ---------- */
+function LiveHomeworkApp() {
+  const { state, go } = useHL();
+  const L = state.learners[state.personaId];
+  const v = state.route.view;
+  return <>
+    <header className="hl-top">
+      <span className="hl-brand"><img className="hl-logo" src="assets/logo-gemmanti.png" alt="Gemmanti" /></span>
+      <div className="hl-spacer"></div>
+      <a className="hl-btn ghost sm" href={LIVE_HOME}><Icon n="back" s={16} />Back to Haaraya</a>
+    </header>
+    <main className="kid">
+      {!L ? <div className="kid-wrap"><h1>Homework</h1><p>We couldn’t find your class. Ask your teacher.</p></div>
+        : v === "homework" ? <HomeworkPlayer L={L} code={state.route.code} />
+        : <div className="kid-wrap"><h1>My homework</h1>
+            {Object.keys(L.homework || {}).length ? <HwCard L={L} /> : <p className="hw-dim">No homework yet. When your teacher sets some, it will be here.</p>}</div>}
+    </main>
+  </>;
 }
 
 /* ---------- class overview: the teacher's first page ---------- */
@@ -113,7 +134,8 @@ function LiveStaff({ openPupil }) {
   const school = state.schools.find(s => s.id === cls.schoolId);
   const toRecord = learners.filter(l => Object.values(l.worksheets || {}).some(r => r.status === "handed_in")).length;
   const v = state.route.view;
-  const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
+  const hwToMark = learners.filter(l => Object.values(l.homework || {}).some(r => r.status === "handed_in")).length;
+  const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["homework", "Homework", "clip", hwToMark], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
   const ctx = <><div><b>{state.me.name}</b><span>{school ? school.name : ""}</span></div>
     {state.classes.length > 1
       ? <select value={cls.id} onChange={e => setClassId(e.target.value)} aria-label="Class">{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -130,6 +152,7 @@ function LiveStaff({ openPupil }) {
     {v === "benchmarks" && <LiveBenchmarks key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
     {(v === "overview" || !nav.find(n => n[0] === v)) && <LiveOverview key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
     {v === "worksheets" && <TWorksheetGroups key={cls.id} cls={cls} learners={learners} showScores={cls.showScores} />}
+    {v === "homework" && <THomework key={cls.id} cls={cls} learners={learners} />}
     {v === "reports" && <LiveReports key={cls.id} cls={cls} school={school} learners={learners} />}
     {v === "pupils" && <LivePupils cls={cls} learners={learners} openPupil={openPupil} openRecords={setDrawer} />}
     {drawer && state.learners[drawer] && <Drawer onClose={() => setDrawer(null)}><div className="live-drawer">

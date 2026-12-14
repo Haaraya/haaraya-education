@@ -95,6 +95,7 @@ function HLProvider({
   const latest = React.useRef(state);
   latest.current = state;
   const queue = React.useRef({});
+  const hwTimers = React.useRef({});
   /* Each save reads the latest record when it runs. A failed save is tried once more,
      and anything waiting is sent at once if the page is hidden or closed, so no tap is lost. */
   const run = (k, retry) => {
@@ -320,7 +321,8 @@ function HLProvider({
       });
       if (latest.current.live) save("review", lid, code);else toast("Record saved");
     },
-    /* Homework (demo): set, answer, hand in, mark. Stored on the student as L.homework[code]. */
+    /* Homework: set, answer, hand in, mark. Stored on the student as L.homework[code].
+       Demo: kept in this browser. Live: saved to the homework table (HLLive). */
     hwSet: (lids, code, acts) => {
       up(s => {
         lids.forEach(id => {
@@ -339,17 +341,33 @@ function HLProvider({
           };
         });
       });
-      toast("Homework set");
+      if (latest.current.live && window.HLLive) HLLive.setHomework(lids, code, acts, latest.current.me && latest.current.me.id).then(() => toast("Homework set")).catch(e => {
+        console.warn(e);
+        toast("Couldn’t set the homework. Try again.");
+      });else toast("Homework set");
     },
-    hwResp: (lid, code, id, val) => up(s => {
-      const r = s.learners[lid].homework[code];
-      if (!r) return;
-      if (r.status === "set") r.status = "in_progress";
-      r.resp = {
-        ...r.resp,
-        [id]: val
-      };
-    }),
+    hwResp: (lid, code, id, val) => {
+      up(s => {
+        const r = s.learners[lid].homework[code];
+        if (!r) return;
+        if (r.status === "set") r.status = "in_progress";
+        r.resp = {
+          ...r.resp,
+          [id]: val
+        };
+      });
+      if (latest.current.live && window.HLLive) {
+        const k = "hw|" + code;
+        clearTimeout(hwTimers.current[k]);
+        hwTimers.current[k] = setTimeout(() => {
+          const r = latest.current.learners[lid].homework[code];
+          HLLive.saveHomework(code, r.resp, false).catch(e => {
+            console.warn(e);
+            toast("Couldn’t save. Check your connection.");
+          });
+        }, 1200);
+      }
+    },
     hwHandIn: (lid, code) => {
       up(s => {
         const L = s.learners[lid];
@@ -357,7 +375,7 @@ function HLProvider({
         if (!r) return;
         r.status = "handed_in";
         r.handedAt = hlToday();
-        s.events.unshift({
+        if (s.events) s.events.unshift({
           at: nowLabel(),
           who: first(L.name),
           text: `handed in the ${window.HLHW.get(code).title} homework`,
@@ -365,7 +383,17 @@ function HLProvider({
           live: true
         });
       });
-      toast("Homework handed in");
+      if (latest.current.live && window.HLLive) {
+        clearTimeout(hwTimers.current["hw|" + code]);
+        const r = latest.current.learners[lid].homework[code];
+        HLLive.saveHomework(code, r.resp, true).then(() => toast("Homework handed in")).catch(e => {
+          console.warn(e);
+          up(s => {
+            s.learners[lid].homework[code].status = "in_progress";
+          });
+          toast("Couldn’t hand in. Check your connection and try again.");
+        });
+      } else toast("Homework handed in");
     },
     hwMark: (lid, code, marks) => {
       up(s => {
@@ -376,12 +404,18 @@ function HLProvider({
         r.markedAt = hlToday();
         r.seen = false;
       });
-      toast("Marks saved");
+      if (latest.current.live && window.HLLive) HLLive.markHomework(lid, code, marks, latest.current.me && latest.current.me.id).then(() => toast("Marks saved")).catch(e => {
+        console.warn(e);
+        toast("Couldn’t save the marks. Try again.");
+      });else toast("Marks saved");
     },
-    hwSeen: (lid, code) => up(s => {
-      const r = s.learners[lid].homework[code];
-      if (r) r.seen = true;
-    }),
+    hwSeen: (lid, code) => {
+      up(s => {
+        const r = s.learners[lid].homework[code];
+        if (r) r.seen = true;
+      });
+      if (latest.current.live && window.HLLive) HLLive.seenHomework(code);
+    },
     wsSeen: (lid, code) => up(s => {
       const r = s.learners[lid].worksheets[code];
       if (r) r.seen = true;

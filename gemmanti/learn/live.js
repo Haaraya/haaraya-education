@@ -12,7 +12,7 @@
   window.HL_LIVE_ON = !DEMO;
 
   // School accounts only. Parent accounts are a separate product and never use Gemmanti.
-  var ROLE = { teacher: "teacher", school_admin: "school", haaraya_admin: "admin" };
+  var ROLE = { teacher: "teacher", school_admin: "school", haaraya_admin: "admin", pupil: "pupil" };
   var HELP_TO_DB = { M: "modelled", P: "prompted", I: "independent" };
   var HELP_FROM_DB = { modelled: "M", prompted: "P", independent: "I" };
 
@@ -163,7 +163,7 @@
     s.learners = await buildPeople(Object.keys(classOf), classOf, true);
     var kidIds = Object.keys(s.learners);
     if (kidIds.length) {
-      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners), spagPractice(kidIds, s.learners), spagOwnWeeks(kidIds, s.learners)]);
+      await Promise.all([libraryReading(kidIds, s.learners), pupilLogins(kidIds, s.learners), benchmarkResults(kidIds, s.learners), spagPractice(kidIds, s.learners), spagOwnWeeks(kidIds, s.learners), homeworkRecords(kidIds, s.learners)]);
       s.assignments = await bookAssignments(kidIds, s.learners);
       var con = await sb().from("school_pupil_contacts").select("child_id,family_email").in("child_id", kidIds);
       if (!con.error) con.data.forEach(function (c) { if (s.learners[c.child_id]) s.learners[c.child_id].familyEmail = c.family_email || ""; });
@@ -200,9 +200,66 @@
     if (!who.role) return { unsupported: true, parentAccount: p.role === "parent", me: me };
     var state;
     if (who.role === "admin") state = await loadAdmin(me);
+    else if (who.role === "pupil") state = await loadPupil(me);
     else state = await loadStaff(me, who.role);
     return { state: state };
   }
+
+  /* ---------- homework (homework table, gemmanti_homework migration) ---------- */
+  function hwFrom(r) {
+    return { set: r.set_acts || [], status: r.status, resp: r.responses || {}, marks: r.marks || {}, seen: !!r.seen,
+      at: day(r.set_at), handedAt: r.handed_in_at ? day(r.handed_in_at) : null, markedAt: r.marked_at ? day(r.marked_at) : null };
+  }
+  /* Staff: every homework row for the class. Missing table: no homework shown. */
+  async function homeworkRecords(childIds, learners) {
+    try {
+      var r = await sb().from("homework").select("*").in("child_id", childIds);
+      if (r.error) return;
+      (r.data || []).forEach(function (x) { var L = learners[x.child_id]; if (!L) return; L.homework = L.homework || {}; L.homework[x.code] = hwFrom(x); });
+    } catch (e) { /* no homework */ }
+  }
+  /* A student signed in with their own login: only their own homework. */
+  async function loadPupil(me) {
+    var s = baseState(me, "pupil");
+    var c = await sb().from("children").select("*").eq("pupil_user_id", me.id).limit(1).maybeSingle();
+    if (c.error || !c.data) return Object.assign(s, { learners: {}, route: { view: "hwlist" } });
+    var lv = await levelNumbers([c.data.current_level_id]);
+    var L = learnerFrom(c.data, null, lv[c.data.current_level_id], {});
+    L.homework = {};
+    var h = await sb().rpc("homework_my");
+    if (!h.error) (h.data || []).forEach(function (x) { L.homework[x.code] = hwFrom(x); });
+    s.learners = {}; s.learners[L.id] = L; s.personaId = L.id; s.route = { view: "hwlist" };
+    return s;
+  }
+  /* Teacher sets homework (the activities ticked). Work already started keeps its answers. */
+  async function setHomework(childIds, code, acts, meId) {
+    var ex = await sb().from("homework").select("child_id,status").eq("code", code).in("child_id", childIds);
+    if (ex.error) throw ex.error;
+    var started = {}; (ex.data || []).forEach(function (x) { started[x.child_id] = x.status; });
+    var fresh = childIds.filter(function (id) { return !started[id] || started[id] === "set"; });
+    var going = childIds.filter(function (id) { return started[id] && started[id] !== "set"; });
+    if (fresh.length) {
+      var r1 = await sb().from("homework").upsert(fresh.map(function (id) { return { child_id: id, code: code, set_acts: acts, status: "set", responses: {}, marks: {}, seen: false, set_by: meId || null, set_at: new Date().toISOString(), updated_at: new Date().toISOString() }; }), { onConflict: "child_id,code" });
+      if (r1.error) throw r1.error;
+    }
+    if (going.length) {
+      var r2 = await sb().from("homework").update({ set_acts: acts, updated_at: new Date().toISOString() }).eq("code", code).in("child_id", going);
+      if (r2.error) throw r2.error;
+    }
+  }
+  async function markHomework(childId, code, marks, meId) {
+    var r = await sb().from("homework").update({ marks: marks || {}, status: "marked", seen: false, marked_at: new Date().toISOString(), marked_by: meId || null, updated_at: new Date().toISOString() })
+      .eq("child_id", childId).eq("code", code).select("child_id");
+    if (r.error) throw r.error;
+    if (!r.data || !r.data.length) throw new Error("not allowed");
+  }
+  /* The student saves their answers, or hands in. */
+  async function saveHomework(code, resp, handIn) {
+    var r = await sb().rpc("homework_save", { p_code: code, p_responses: resp || {}, p_hand_in: !!handIn });
+    if (r.error) throw r.error;
+    return r.data;
+  }
+  async function seenHomework(code) { try { await sb().rpc("homework_seen", { p_code: code }); } catch (e) { /* ignore */ } }
 
   /* Reading done in the main Haaraya library, under the pupil's own login.
      Same tables the website saves to: reading_progress and reading_check_results. */
@@ -430,5 +487,5 @@
 
   async function signOut() { try { await window.HaarayaAuth.signOut(); } catch (e) {} }
 
-  window.HLLive = { demo: DEMO, load: load, saveWork: saveWork, saveReview: saveReview, setGemmanti: setGemmanti, setShowScores: setShowScores, setShowLibrary: setShowLibrary, setSpagWeek: setSpagWeek, saveSpag: saveSpag, setPupilSpag: setPupilSpag, assignBook: assignBook, unassign: unassign, reloadAssignments: reloadAssignments, books: books, setFamilyEmail: setFamilyEmail, emailReports: emailReports, ensureLogins: ensureLogins, resetPin: resetPin, signOut: signOut };
+  window.HLLive = { demo: DEMO, load: load, setHomework: setHomework, markHomework: markHomework, saveHomework: saveHomework, seenHomework: seenHomework, saveWork: saveWork, saveReview: saveReview, setGemmanti: setGemmanti, setShowScores: setShowScores, setShowLibrary: setShowLibrary, setSpagWeek: setSpagWeek, saveSpag: saveSpag, setPupilSpag: setPupilSpag, assignBook: assignBook, unassign: unassign, reloadAssignments: reloadAssignments, books: books, setFamilyEmail: setFamilyEmail, emailReports: emailReports, ensureLogins: ensureLogins, resetPin: resetPin, signOut: signOut };
 })();
