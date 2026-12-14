@@ -3380,6 +3380,17 @@ body[data-hero-variant="journey"] .hero-subject .passport-card { display: none; 
 .dgg-shot img { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) { .dgg { grid-template-columns: 1fr; } .dgg-shot { display: none; } }
 
+/* Demo guide: short page intro with numbered quick links */
+.dg-intro { margin: 0 0 12px; max-width: 760px; font-size: 15px; line-height: 1.5; color: #3a443a; }
+.dg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dg-chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #EBD9A0; background: #fff; border-radius: 999px; padding: 5px 14px 5px 5px; font: inherit; font-weight: 800; font-size: 14px; color: #1f2a1f; cursor: pointer; }
+.dg-chip:hover { border-color: var(--forest, #228B22); }
+.dg-chip .dg-num { width: 22px; height: 22px; font-size: 12px; }
+.dg-end { margin: 22px 0 8px; }
+.dgg--strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; grid-template-columns: none; padding: 14px 20px; }
+.dgg--strip .dgg-copy { flex: 1 1 280px; }
+.dgg--strip .dgg-lede { margin: 2px 0 0; }
+
 /* Pupil logins (teacher and school admin pages) */
 .pl-card { margin-top: 18px; }
 .pl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }

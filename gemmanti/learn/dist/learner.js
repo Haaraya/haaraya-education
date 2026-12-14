@@ -1087,6 +1087,13 @@ const GDG_CARDS = {
   school: [["Your school", "Classes, teachers, enrolment and reports for the whole school.", "overview", "School overview"]],
   admin: [["Platform view", "Schools, content and usage across Haaraya.", "overview", "Overview"]]
 };
+/* What the page is and how to find your way round it, by role and page. */
+const GDG_INTRO = {
+  "teacher:overview": ["Your class", "This is the class overview: 12 students, one at each reading level, with their work and progress. Use the menu on the left to teach a lesson, mark worksheets and see reports. To see a student’s side, use the button at the top right."],
+  "learner:home": ["The student’s page", "This is what a student sees: the book their teacher set and its worksheet. Read the book first, then do the worksheet and hand it in."],
+  "parent:overview": ["Your children", "Amara and Emeka’s reading, lessons and worksheets."],
+  "school:overview": ["Your school", "Classes, teachers, enrolment and reports for the whole school."]
+};
 const GDG_LANDING = {
   teacher: ["overview"],
   learner: ["pick", "home"],
@@ -1127,6 +1134,7 @@ function GDemoGuide() {
     if (!view) return;
     if (view === "pick") go("pick");else go(view);
   };
+  const intro = GDG_INTRO[state.role + ":" + v];
   return /*#__PURE__*/React.createElement("section", {
     className: "gdg" + (full ? " gdg--full" : ""),
     "aria-label": "Demo guide"
@@ -1136,27 +1144,27 @@ function GDemoGuide() {
     className: "gdg-pill"
   }, "Demo"), /*#__PURE__*/React.createElement("span", {
     className: "gdg-note"
-  }, /*#__PURE__*/React.createElement("b", null, "Demo school."), " The students, teachers and results are examples, so try anything. Use the button at the top right to see it as a teacher, student or parent."), full ? /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("b", null, "Demo school."), " Everything here is an example, so try anything."), full ? /*#__PURE__*/React.createElement("button", {
     className: "gdg-link",
     onClick: () => hide(true)
-  }, "Got it") : cards.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, "Hide") : cards.length > 0 && /*#__PURE__*/React.createElement("button", {
     className: "gdg-link",
     onClick: () => {
       hide(false);
       open((GDG_LANDING[state.role] || [])[0]);
     }
-  }, "Demo guide")), full && /*#__PURE__*/React.createElement("div", {
-    className: "gdg-grid"
-  }, cards.map(([t, d, view, cta], i) => /*#__PURE__*/React.createElement("button", {
+  }, "Demo guide")), full && intro && /*#__PURE__*/React.createElement("div", {
+    className: "gdg-intro"
+  }, /*#__PURE__*/React.createElement("h2", null, intro[0]), /*#__PURE__*/React.createElement("p", null, intro[1])), full && /*#__PURE__*/React.createElement("div", {
+    className: "gdg-chips"
+  }, cards.filter(c => c[2]).map(([t, d, view, cta], i) => /*#__PURE__*/React.createElement("button", {
     key: t,
-    className: "gdg-card",
-    disabled: !view,
+    className: "gdg-chip",
+    title: d,
     onClick: () => open(view)
   }, /*#__PURE__*/React.createElement("span", {
     className: "gdg-num"
-  }, i + 1), /*#__PURE__*/React.createElement("b", null, t), /*#__PURE__*/React.createElement("span", null, d), cta && /*#__PURE__*/React.createElement("span", {
-    className: "gdg-cta"
-  }, cta, " \u2192")))));
+  }, i + 1), t))));
 }
 
 /* Back to the main Haaraya Literacy site: its home page and its full library. */
