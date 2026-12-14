@@ -44,6 +44,9 @@ function Hero({ onNavigate }) {
               <button className="btn btn-ghost-light" onClick={() => onNavigate("library")}>
                 Explore the library
               </button>
+              <button className="btn btn-ghost-light" onClick={() => window.dispatchEvent(new Event("haaraya:how"))}>
+                See how it works
+              </button>
             </div>
           </div>
         </div>
