@@ -16,7 +16,7 @@ function HwCard({ L }) {
   return <div className="hw-cards">{list.map(([c, r]) => { const h = HWX.get(c); const sc = HWX.score(h, r.set, r.resp, r.marks);
     return <button key={c} className={"hw-card " + r.status} onClick={() => go("homework", { code: c })}>
       <span className="hw-ic"><Icon n="sheet" s={22} /></span>
-      <div><div className="eyebrow">{r.status === "marked" ? (r.seen ? "Homework marked" : "Your teacher has marked your homework") : r.status === "handed_in" ? "Homework handed in" : "Homework"}</div>
+      <div><div className="eyebrow">{h.kind} · {r.status === "marked" ? (r.seen ? "marked" : "your teacher has marked it") : r.status === "handed_in" ? "handed in" : "to do"}</div>
         <b>{h.title}</b>
         <span className="sub">{r.status === "marked" ? `Your mark: ${hwText(sc, true)}` : `${r.set.length} ${r.set.length === 1 ? "activity" : "activities"} to do`}</span></div>
       <span className={"hl-btn go " + (r.status === "set" || r.status === "in_progress" ? "yellow" : "ghost")}>{r.status === "set" ? "Start" : r.status === "in_progress" ? "Resume" : "Open"}</span>
@@ -37,7 +37,7 @@ function HomeworkPlayer({ L, code }) {
   const handIn = () => { const m = HWX.missing(h, r.set, r.resp); if (m.length) { setNeed(m); const el = document.getElementById("ws-" + m[0]); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); return; } hwHandIn(L.id, code); window.scrollTo(0, 0); };
   return <div className="kid-wrap hw-play"><WsCodeCtx.Provider value={code}><WsMarkCtx.Provider value={{ marks: r.marks || {}, edit: false }}>
     <button className="back" onClick={() => go("home")}><Icon n="back" />Home</button>
-    <div className="hw-head"><div><div className="eyebrow">Homework · Level {h.level}</div><h1>{h.title}</h1>
+    <div className="hw-head"><div><div className="eyebrow">{h.kind} · Level {h.level}</div><h1>{h.title}</h1>
       <p>{done ? (marked ? "Your teacher has marked it. Look at your marks below." : "Handed in. Your teacher will mark it.") : "Do the activities on your own. Number the stretch only if you want more."}</p></div>
       {marked && <div className="hw-score"><span>Your mark</span><b>{hlHalf(sc.got)}/{sc.max}</b>{sc.bonus > 0 && <em>+ {hlHalf(sc.bonus)} bonus</em>}</div>}</div>
     {acts.map(a => <section key={a.n} className={"card hw-act" + (a.stretch ? " stretch" : "")}>
@@ -56,22 +56,23 @@ function THomework({ cls, learners }) {
   const { state } = useHL();
   const [setFor, setSetFor] = React.useState(null);   // { ids, code }
   const [mark, setMark] = React.useState(null);       // { id, code }
-  const rows = learners.map(L => { const b = (hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
-    return { L, code: b && HWX.forBook(b) ? "HL-" + b : null }; }).sort((a, b) => a.L.level - b.L.level);
+  /* Each student: the Home Link for their book, and the spelling and grammar homework for its SPaG week. */
+  const rows = learners.slice().sort((a, b) => a.level - b.level).flatMap(L => { const b = (hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
+    const all = b ? HWX.allFor(b) : []; return all.length ? all.map((h, i) => ({ L, code: h.code, first: i === 0 })) : [{ L, code: null, first: true }]; });
   const toMark = rows.filter(x => x.code && (hwRec(x.L, x.code) || {}).status === "handed_in").length;
   return <>
-    <div className="ph-h"><div><h1>Homework</h1><p>{cls.name} · each student’s homework is the Home Link for their book. {toMark ? `${toMark} handed in, waiting for you.` : ""}</p></div></div>
+    <div className="ph-h"><div><h1>Homework</h1><p>{cls.name} · for each student: the Home Link for their book, and the spelling and grammar homework for its week. {toMark ? `${toMark} handed in, waiting for you.` : ""}</p></div></div>
     <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
       <thead><tr><th>Student</th><th>Homework</th><th>Status</th><th>Mark</th><th></th></tr></thead>
-      <tbody>{rows.map(({ L, code }) => { const h = code && HWX.get(code); const r = code && hwRec(L, code); const sc = r && HWX.score(h, r.set, r.resp, r.marks);
-        return <tr key={L.id}><td><b>{L.name}</b> <LevelTag l={L.level} /></td><td>{h ? h.title : <span className="hw-dim">No homework for this book yet</span>}</td>
+      <tbody>{rows.map(({ L, code, first }) => { const h = code && HWX.get(code); const r = code && hwRec(L, code); const sc = r && HWX.score(h, r.set, r.resp, r.marks);
+        return <tr key={L.id + (code || "")} className={first ? "hw-first" : "hw-more"}><td>{first && <><b>{L.name}</b> <LevelTag l={L.level} /></>}</td><td>{h ? <><span className="hw-kind">{h.kind}</span> {h.title}</> : <span className="hw-dim">No homework for this book yet</span>}</td>
           <td>{r ? <span className={"hw-st " + r.status}>{HW_STATUS[r.status]}</span> : h ? <span className="hw-dim">Not set</span> : ""}</td>
           <td>{r && (r.status === "handed_in" || r.status === "marked") ? hwText(sc) : ""}</td>
           <td className="hw-acts">{h && <>
             {(!r || r.status === "set") && <button className="hl-btn sm" onClick={() => setSetFor({ ids: [L.id], code })}>{r ? "Change" : "Set"}</button>}
             {r && r.status === "handed_in" && <button className="hl-btn sm yellow" onClick={() => setMark({ id: L.id, code })}>Mark</button>}
             {r && r.status === "marked" && <button className="hl-btn ghost sm" onClick={() => setMark({ id: L.id, code })}>Open</button>}
-            <MaterialDownload code={h.book} kind="homelink" small /></>}</td></tr>; })}</tbody></table></div></div>
+            {h.kind === "Home Link" ? <MaterialDownload code={h.book} kind="homelink" small /> : <MaterialDownload code={h.book} kind={h.kind === "Spelling homework" ? "spelling-homework" : "grammar-homework"} small />}</>}</td></tr>; })}</tbody></table></div></div>
     <p className="hw-dim" style={{ marginTop: 12 }}>Students do homework on their own, on a tablet or on paper. Print is always there for paper.</p>
     {setFor && <HwSetModal {...setFor} onClose={() => setSetFor(null)} />}
     {mark && <HwMarkDrawer L={state.learners[mark.id]} code={mark.code} onClose={() => setMark(null)} />}
@@ -100,7 +101,7 @@ function HwMarkDrawer({ L, code, onClose }) {
   const sc = HWX.score(h, r.set, r.resp, marks);
   const acts = h.acts.filter(a => r.set.includes(a.n));
   return <Drawer onClose={onClose}><div className="ws-rev hw-rev"><WsCodeCtx.Provider value={code}><WsMarkCtx.Provider value={{ marks, edit: true, setMark: (k, v) => setMarks(m => { const n = { ...m }; if (v == null) delete n[k]; else n[k] = v; return n; }) }}>
-    <div className="ws-rev-h"><Avatar name={L.name} size="lg" /><div><h2>{L.name}</h2><p>{h.title} · Home Link homework · {HW_STATUS[r.status]}</p></div></div>
+    <div className="ws-rev-h"><Avatar name={L.name} size="lg" /><div><h2>{L.name}</h2><p>{h.title} · {h.kind} · {HW_STATUS[r.status]}</p></div></div>
     <div className="hw-score wide"><span>Mark</span><b>{hlHalf(sc.got)}/{sc.max}</b>{sc.bonus > 0 && <em>+ {hlHalf(sc.bonus)} bonus</em>}{sc.toMark > 0 && <em>{sc.toMark} written {sc.toMark === 1 ? "answer" : "answers"} to mark</em>}</div>
     <p className="hw-dim">Ticks and crosses are a first check. Mark each written answer Right, Partly or Not yet; your mark decides. A blank is never marked wrong: it just earns no marks.</p>
     {acts.map(a => <section key={a.n} className={"card hw-act" + (a.stretch ? " stretch" : "")}>

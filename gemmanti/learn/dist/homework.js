@@ -41,7 +41,7 @@ function HwCard({
       s: 22
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
       className: "eyebrow"
-    }, r.status === "marked" ? r.seen ? "Homework marked" : "Your teacher has marked your homework" : r.status === "handed_in" ? "Homework handed in" : "Homework"), /*#__PURE__*/React.createElement("b", null, h.title), /*#__PURE__*/React.createElement("span", {
+    }, h.kind, " \xB7 ", r.status === "marked" ? r.seen ? "marked" : "your teacher has marked it" : r.status === "handed_in" ? "handed in" : "to do"), /*#__PURE__*/React.createElement("b", null, h.title), /*#__PURE__*/React.createElement("span", {
       className: "sub"
     }, r.status === "marked" ? `Your mark: ${hwText(sc, true)}` : `${r.set.length} ${r.set.length === 1 ? "activity" : "activities"} to do`)), /*#__PURE__*/React.createElement("span", {
       className: "hl-btn go " + (r.status === "set" || r.status === "in_progress" ? "yellow" : "ghost")
@@ -108,7 +108,7 @@ function HomeworkPlayer({
     className: "hw-head"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Homework \xB7 Level ", h.level), /*#__PURE__*/React.createElement("h1", null, h.title), /*#__PURE__*/React.createElement("p", null, done ? marked ? "Your teacher has marked it. Look at your marks below." : "Handed in. Your teacher will mark it." : "Do the activities on your own. Number the stretch only if you want more.")), marked && /*#__PURE__*/React.createElement("div", {
+  }, h.kind, " \xB7 Level ", h.level), /*#__PURE__*/React.createElement("h1", null, h.title), /*#__PURE__*/React.createElement("p", null, done ? marked ? "Your teacher has marked it. Look at your marks below." : "Handed in. Your teacher will mark it." : "Do the activities on your own. Number the stretch only if you want more.")), marked && /*#__PURE__*/React.createElement("div", {
     className: "hw-score"
   }, /*#__PURE__*/React.createElement("span", null, "Your mark"), /*#__PURE__*/React.createElement("b", null, hlHalf(sc.got), "/", sc.max), sc.bonus > 0 && /*#__PURE__*/React.createElement("em", null, "+ ", hlHalf(sc.bonus), " bonus"))), acts.map(a => /*#__PURE__*/React.createElement("section", {
     key: a.n,
@@ -162,17 +162,24 @@ function THomework({
   } = useHL();
   const [setFor, setSetFor] = React.useState(null); // { ids, code }
   const [mark, setMark] = React.useState(null); // { id, code }
-  const rows = learners.map(L => {
+  /* Each student: the Home Link for their book, and the spelling and grammar homework for its SPaG week. */
+  const rows = learners.slice().sort((a, b) => a.level - b.level).flatMap(L => {
     const b = (hlAssignedFor(state, L).find(a => a.type === "worksheet") || {}).ref || (LD.BOOKS.find(x => x.l === L.level) || {}).id;
-    return {
+    const all = b ? HWX.allFor(b) : [];
+    return all.length ? all.map((h, i) => ({
       L,
-      code: b && HWX.forBook(b) ? "HL-" + b : null
-    };
-  }).sort((a, b) => a.L.level - b.L.level);
+      code: h.code,
+      first: i === 0
+    })) : [{
+      L,
+      code: null,
+      first: true
+    }];
+  });
   const toMark = rows.filter(x => x.code && (hwRec(x.L, x.code) || {}).status === "handed_in").length;
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Homework"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 each student\u2019s homework is the Home Link for their book. ", toMark ? `${toMark} handed in, waiting for you.` : ""))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Homework"), /*#__PURE__*/React.createElement("p", null, cls.name, " \xB7 for each student: the Home Link for their book, and the spelling and grammar homework for its week. ", toMark ? `${toMark} handed in, waiting for you.` : ""))), /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
       padding: 0
@@ -183,16 +190,20 @@ function THomework({
     className: "tbl"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Student"), /*#__PURE__*/React.createElement("th", null, "Homework"), /*#__PURE__*/React.createElement("th", null, "Status"), /*#__PURE__*/React.createElement("th", null, "Mark"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, rows.map(({
     L,
-    code
+    code,
+    first
   }) => {
     const h = code && HWX.get(code);
     const r = code && hwRec(L, code);
     const sc = r && HWX.score(h, r.set, r.resp, r.marks);
     return /*#__PURE__*/React.createElement("tr", {
-      key: L.id
-    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, L.name), " ", /*#__PURE__*/React.createElement(LevelTag, {
+      key: L.id + (code || ""),
+      className: first ? "hw-first" : "hw-more"
+    }, /*#__PURE__*/React.createElement("td", null, first && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, L.name), " ", /*#__PURE__*/React.createElement(LevelTag, {
       l: L.level
-    })), /*#__PURE__*/React.createElement("td", null, h ? h.title : /*#__PURE__*/React.createElement("span", {
+    }))), /*#__PURE__*/React.createElement("td", null, h ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      className: "hw-kind"
+    }, h.kind), " ", h.title) : /*#__PURE__*/React.createElement("span", {
       className: "hw-dim"
     }, "No homework for this book yet")), /*#__PURE__*/React.createElement("td", null, r ? /*#__PURE__*/React.createElement("span", {
       className: "hw-st " + r.status
@@ -218,9 +229,13 @@ function THomework({
         id: L.id,
         code
       })
-    }, "Open"), /*#__PURE__*/React.createElement(MaterialDownload, {
+    }, "Open"), h.kind === "Home Link" ? /*#__PURE__*/React.createElement(MaterialDownload, {
       code: h.book,
       kind: "homelink",
+      small: true
+    }) : /*#__PURE__*/React.createElement(MaterialDownload, {
+      code: h.book,
+      kind: h.kind === "Spelling homework" ? "spelling-homework" : "grammar-homework",
       small: true
     }))));
   }))))), /*#__PURE__*/React.createElement("p", {
@@ -333,7 +348,7 @@ function HwMarkDrawer({
   }, /*#__PURE__*/React.createElement(Avatar, {
     name: L.name,
     size: "lg"
-  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, L.name), /*#__PURE__*/React.createElement("p", null, h.title, " \xB7 Home Link homework \xB7 ", HW_STATUS[r.status]))), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, L.name), /*#__PURE__*/React.createElement("p", null, h.title, " \xB7 ", h.kind, " \xB7 ", HW_STATUS[r.status]))), /*#__PURE__*/React.createElement("div", {
     className: "hw-score wide"
   }, /*#__PURE__*/React.createElement("span", null, "Mark"), /*#__PURE__*/React.createElement("b", null, hlHalf(sc.got), "/", sc.max), sc.bonus > 0 && /*#__PURE__*/React.createElement("em", null, "+ ", hlHalf(sc.bonus), " bonus"), sc.toMark > 0 && /*#__PURE__*/React.createElement("em", null, sc.toMark, " written ", sc.toMark === 1 ? "answer" : "answers", " to mark")), /*#__PURE__*/React.createElement("p", {
     className: "hw-dim"
