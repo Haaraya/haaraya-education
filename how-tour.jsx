@@ -23,7 +23,7 @@ const HOW_STEPS = [
     d: "Trickier spellings (catch, picture, knock, eight), words learnt whole (heart, island), and the first prefixes and suffixes. Stamina books stretch reading time." },
   { screen: "library", params: { levelId: 10 }, book: true, part: "Levels 10 to 12 · Fage, Sarari and Isa · White to Brown", t: "Confident readers",
     d: "-ough words, Latin and Greek word parts (anti-, auto-, -ation), and a full review. By the end, every spelling pattern in English has been taught. The last word of the last book is and." },
-  { screen: "odyssey-library", at: null, part: "Levels 13 to 15 · Ganowa, Hikima and Nasara", t: "Beyond Level 12: the Odyssey",
+  { screen: "odyssey-library", at: null, part: "Levels 13 to 15 · Ganowa, Hikima and Nasara", t: "Beyond Level 12: the Odyssey 100 Book Challenge",
     d: "Chapter books with no new teaching, building towards reading any children’s book without help. Free for everyone." },
   { screen: "passport", at: null, t: "The Reading Passport",
     d: "Every book a child finishes earns a stamp, and every level a badge. The passport is the record of their journey. To see how a teacher runs a lesson, open the Gemmanti demo from Sign in, then Explore a demo account." },
