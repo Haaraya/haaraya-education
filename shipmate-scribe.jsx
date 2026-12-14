@@ -309,7 +309,7 @@ function ShipmateScribePanel({ book, onClose, onSaved, embedded }) {
 
       {phase === "log" && log && (
         <React.Fragment>
-          <div className="sc-section-label">The Odyssey Log</div>
+          <div className="sc-section-label">Odyssey Log</div>
           <OdysseyLog log={log} book={book} spinning={spinning}
             onRespin={() => doSpin(true)}
             onEdit={() => setPhase("notes")} />

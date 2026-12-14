@@ -534,10 +534,10 @@ function Nav({ current, onNavigate, session, navKeys, homeScreen, onSignIn, onSi
           href="#odyssey"
           className={"nav-odyssey " + (current === "odyssey" ? "active" : "")}
           onClick={e => { e.preventDefault(); go("odyssey"); }}
-          title="The 100 Book Odyssey"
-          aria-label="The Odyssey"
+          title="Odyssey 100 Book Challenge"
+          aria-label="Odyssey 100 Book Challenge"
         >
-          <img src="assets/odyssey-logo-white-trim.png" alt="The Odyssey" />
+          <img src="assets/odyssey-logo-white-trim.png" alt="Odyssey 100 Book Challenge" />
         </a>
         <div className="nav-spacer" />
         <div className="nav-actions">
@@ -587,7 +587,7 @@ function Nav({ current, onNavigate, session, navKeys, homeScreen, onSignIn, onSi
             onClick={e => { e.preventDefault(); go("odyssey"); }}
             href="#odyssey"
           >
-            <img src="assets/odyssey-logo-white-trim.png" alt="The Odyssey" />
+            <img src="assets/odyssey-logo-white-trim.png" alt="Odyssey 100 Book Challenge" />
             <span aria-hidden="true">→</span>
           </a>
           {items.map(it => (

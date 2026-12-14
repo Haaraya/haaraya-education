@@ -965,7 +965,7 @@ function AdminOps({ live }) {
         </OpsSection>
       </div>
 
-      <OpsSection title={`The Odyssey${odyssey && odyssey.rows && !odyssey.denied && !odyssey.missing && !odyssey.error ? ` · ${odyssey.rows.length} books` : ""}`} res={odyssey} emptyNote="No Odyssey books in the database.">
+      <OpsSection title={`Odyssey${odyssey && odyssey.rows && !odyssey.denied && !odyssey.missing && !odyssey.error ? ` · ${odyssey.rows.length} books` : ""}`} res={odyssey} emptyNote="No Odyssey books in the database.">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
           {odyssey && odyssey.rows && odyssey.rows.slice(0, 24).map((b, i) => {
             const title = b.title || b.name || b.book_title || b.slug || (`Book ${b.book_number || b.number || b.id || i + 1}`);
