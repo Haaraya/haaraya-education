@@ -449,9 +449,13 @@ function App() {
   // On load, if the browser already holds a valid Supabase session, adopt the
   // role from that user's public.users profile so a refresh keeps them signed in.
   const bootDestRef = useRefApp(false);
+  // Until we know who is signed in, keep the loading screen up, so a link to a
+  // signed-in page goes straight there instead of showing Home first.
+  const [authReady, setAuthReady] = useStateApp(() => !(window.HaarayaAuth && window.HaarayaSession));
   useEffectApp(() => {
     if (!window.HaarayaAuth || !window.HaarayaSession) return;
     let cancelled = false;
+    const giveUp = setTimeout(() => setAuthReady(true), 6000);
     (async () => {
       try {
         const sess = await window.HaarayaAuth.getSession();
@@ -484,11 +488,14 @@ function App() {
           } else if (dest !== "home" && (!hash || hash === "home" || !validScreens.includes(hash))) {
             setScreen(dest);
             window.location.hash = dest;
+          } else if (validScreens.includes(hash) && canAccess(landed, hash) && !["reader", "odyssey-reader"].includes(hash)) {
+            setScreen(hash);
           }
         }
       } catch (e) { /* ignore */ }
+      finally { clearTimeout(giveUp); if (!cancelled) setAuthReady(true); }
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; clearTimeout(giveUp); };
   }, []);
 
   // Hash-based router (access-gated)
@@ -737,28 +744,28 @@ function App() {
         ) : navEl;
       })()}
 
-      {booted && typeof DemoGuide !== "undefined" && <DemoGuide role={role} screen={screen} onNavigate={navigate} />}
-      {booted && typeof HowTour !== "undefined" && <HowTour screen={screen} onNavigate={navigate} />}
-      {!booted && <BootSplash />}
-      {booted && screen === "home"     && <HomePage onNavigate={navigate} />}
-      {booted && screen === "faq"      && <FaqScreen onNavigate={navigate} />}
-      {booted && screen === "passport" && <PassportScreen onNavigate={navigate} gotoLevel={params.levelId} highlightBookId={params.highlightBookId} childId={params.childId} />}
-      {booted && screen === "child"    && <ChildDashScreen onNavigate={navigate} justEarned={params.justEarned} />}
-      {booted && screen === "library"  && <LibraryScreen key={"lib-" + (params.levelId || "all")} onNavigate={navigate} initialLevel={params.levelId} />}
-      {booted && screen === "reader"   && <ReaderScreen bookCode={params.bookCode || params.bookId} onNavigate={navigate} quizLayout={tweaks.quizLayout} />}
-      {booted && screen === "parent"   && <ParentDashScreen onNavigate={navigate} />}
-      {booted && screen === "teacher"  && <TeacherDashScreen onNavigate={navigate} />}
-      {booted && screen === "school"   && <SchoolAdminDashScreen onNavigate={navigate} />}
-      {booted && screen === "admin"    && <HaarayaAdminDashScreen onNavigate={navigate} />}
-      {booted && screen === "odyssey"  && <OdysseyScreen onNavigate={navigate} />}
-      {booted && screen === "odyssey-library" && <OdysseyLibraryScreen onNavigate={navigate} initialLevel={params.levelId} initialStream={params.stream} initialWorld={params.world} />}
-      {booted && screen === "odyssey-reader"  && <OdysseyBookReader code={params.bookCode} onNavigate={navigate} />}
-      {booted && screen === "odyssey-medals"  && <OdysseyMedals onNavigate={navigate} />}
-      {booted && screen === "odyssey-log"     && <OdysseyCaptainsLog onNavigate={navigate} initialBook={params.bookCode ? { book_code: params.bookCode, book_title: params.bookTitle, book_number: params.bookNumber, level: params.level } : null} />}
+      {booted && authReady && typeof DemoGuide !== "undefined" && <DemoGuide role={role} screen={screen} onNavigate={navigate} />}
+      {booted && authReady && typeof HowTour !== "undefined" && <HowTour screen={screen} onNavigate={navigate} />}
+      {!(booted && authReady) && <BootSplash />}
+      {booted && authReady && screen === "home"     && <HomePage onNavigate={navigate} />}
+      {booted && authReady && screen === "faq"      && <FaqScreen onNavigate={navigate} />}
+      {booted && authReady && screen === "passport" && <PassportScreen onNavigate={navigate} gotoLevel={params.levelId} highlightBookId={params.highlightBookId} childId={params.childId} />}
+      {booted && authReady && screen === "child"    && <ChildDashScreen onNavigate={navigate} justEarned={params.justEarned} />}
+      {booted && authReady && screen === "library"  && <LibraryScreen key={"lib-" + (params.levelId || "all")} onNavigate={navigate} initialLevel={params.levelId} />}
+      {booted && authReady && screen === "reader"   && <ReaderScreen bookCode={params.bookCode || params.bookId} onNavigate={navigate} quizLayout={tweaks.quizLayout} />}
+      {booted && authReady && screen === "parent"   && <ParentDashScreen onNavigate={navigate} />}
+      {booted && authReady && screen === "teacher"  && <TeacherDashScreen onNavigate={navigate} />}
+      {booted && authReady && screen === "school"   && <SchoolAdminDashScreen onNavigate={navigate} />}
+      {booted && authReady && screen === "admin"    && <HaarayaAdminDashScreen onNavigate={navigate} />}
+      {booted && authReady && screen === "odyssey"  && <OdysseyScreen onNavigate={navigate} />}
+      {booted && authReady && screen === "odyssey-library" && <OdysseyLibraryScreen onNavigate={navigate} initialLevel={params.levelId} initialStream={params.stream} initialWorld={params.world} />}
+      {booted && authReady && screen === "odyssey-reader"  && <OdysseyBookReader code={params.bookCode} onNavigate={navigate} />}
+      {booted && authReady && screen === "odyssey-medals"  && <OdysseyMedals onNavigate={navigate} />}
+      {booted && authReady && screen === "odyssey-log"     && <OdysseyCaptainsLog onNavigate={navigate} initialBook={params.bookCode ? { book_code: params.bookCode, book_title: params.bookTitle, book_number: params.bookNumber, level: params.level } : null} />}
 
       <PublisherMark />
 
-      {booted && typeof FirstRunGuide !== "undefined" && (
+      {booted && authReady && typeof FirstRunGuide !== "undefined" && (
         <FirstRunGuide role={role} screen={screen} session={session} onNavigate={navigate} />
       )}
 
