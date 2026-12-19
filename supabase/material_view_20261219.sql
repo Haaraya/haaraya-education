@@ -1,0 +1,5 @@
+-- 19 Dec 2026 (Kaha): looking at a teacher material on screen is not logged
+-- (material_view_info), and Haaraya admin downloads are not logged
+-- (issue_material_code returns HX-ADMIN without a print_log row).
+-- Applied through Supabase migration material_view_without_log_and_admin_downloads_unlogged.
+-- The teacher-material function (version 5) sends view: true requests to material_view_info.
