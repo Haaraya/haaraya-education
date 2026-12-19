@@ -739,10 +739,6 @@ function AdminSignInForm({ onSignedIn }) {
   };
   return (
     <div style={{ marginTop: 12 }}>
-      <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-        <button type="button" className={`btn btn-sm ${mode === "signin" ? "btn-primary" : "btn-ghost-dark"}`} onClick={() => { setMode("signin"); setErr(""); setMsg(""); }}>Sign in</button>
-        <button type="button" className={`btn btn-sm ${mode === "create" ? "btn-primary" : "btn-ghost-dark"}`} onClick={() => { setMode("create"); setErr(""); setMsg(""); }}>Create admin account</button>
-      </div>
       <form onSubmit={submit} style={{ display: "grid", gap: 8, maxWidth: 340 }}>
         {mode === "create" && <input required value={name} onChange={e => setName(e.target.value)} placeholder="Full name" autoComplete="name" style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid var(--sand, #ddd)", fontSize: 14 }} />}
         <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" autoComplete="username" style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid var(--sand, #ddd)", fontSize: 14 }} />
@@ -762,7 +758,7 @@ function OpsStat({ label, value, note, denied, missing }) {
       <div className="num" style={{ color: (denied || missing) ? "var(--ink-soft)" : "var(--ink)" }}>
         {denied ? "🔒" : missing ? "—" : (value == null ? "…" : value)}
       </div>
-      <div className="delta">{denied ? "Grant pending" : missing ? "Not in DB" : (note || "")}</div>
+      <div className="delta">{denied ? "Sign in to see" : missing ? "None yet" : (note || "")}</div>
     </div>
   );
 }
@@ -774,9 +770,9 @@ function OpsSection({ title, res, children, emptyNote }) {
   return (
     <div className="adash-card" style={{ marginBottom: 16 }}>
       <h5>{title}</h5>
-      {denied && <div style={{ fontSize: 13, color: "var(--ink-mid)", padding: "6px 0" }}>🔒 Locked — sign in as a Haaraya admin and run <code>supabase/admin_read_grants.sql</code> to unlock.</div>}
-      {missing && <div style={{ fontSize: 13, color: "var(--ink-soft)", padding: "6px 0" }}>This table isn’t in the database yet.</div>}
-      {err && <div style={{ fontSize: 13, color: "#B71C1C", padding: "6px 0" }}>{String(res.error)}</div>}
+      {denied && <div style={{ fontSize: 13, color: "var(--ink-mid)", padding: "6px 0" }}>Sign in with the Haaraya admin account to see this.</div>}
+      {missing && <div style={{ fontSize: 13, color: "var(--ink-soft)", padding: "6px 0" }}>Nothing here yet.</div>}
+      {err && <div style={{ fontSize: 13, color: "#B71C1C", padding: "6px 0" }}>This couldn’t load. Refresh the page to try again.</div>}
       {!denied && !missing && !err && (res ? children : <div style={{ padding: 10, color: "var(--ink-soft)" }}>Loading…</div>)}
       {!denied && !missing && !err && res && res.rows && res.rows.length === 0 && (
         <div style={{ padding: 10, color: "var(--ink-soft)" }}>{emptyNote || "No rows."}</div>
@@ -818,8 +814,8 @@ function AdminOps({ live }) {
     <div className="dash-main" style={{ padding: 0 }}>
       <div className="dash-header">
         <div>
-          <h3>Platform operations</h3>
-          <div className="sub">People · organisations · access · progress — live from Supabase</div>
+          <h3>People and schools</h3>
+          <div className="sub">People, schools, plans and reading progress</div>
         </div>
         <div style={{ textAlign: "right", fontSize: 13, display: "flex", alignItems: "center", gap: 12, justifyContent: "flex-end" }}>
           {signedIn
@@ -835,12 +831,9 @@ function AdminOps({ live }) {
 
       {!signedIn && (
         <div className="adash-card" style={{ marginBottom: 16 }}>
-          <h5>Sign in to view operational data</h5>
+          <h5>Sign in to see people and schools</h5>
           <p style={{ fontSize: 14, color: "var(--ink-mid)", margin: "0 0 6px", lineHeight: 1.5 }}>
-            People, schools, subscriptions and progress hold personal data, so they’re readable only by a signed-in Haaraya admin. Sign in — or create an admin account (name, email, password only) — below.
-          </p>
-          <p style={{ fontSize: 13, color: "var(--ink-soft)", margin: 0 }}>
-            Reference data below (strands, levels, Odyssey) becomes public once <code>supabase/admin_read_grants.sql</code> is applied.
+            People, schools, plans and progress hold personal details, so only the Haaraya admin account can see them.
           </p>
           <AdminSignInForm onSignedIn={() => setNonce(n => n + 1)} />
         </div>
@@ -900,7 +893,7 @@ function AdminOps({ live }) {
           {classrooms && classrooms.rows && classrooms.rows.slice(0, 8).map(c => (
             <div className="roster-row" key={c.id}>
               <div className="name">{c.name}</div>
-              <span className="adash-pill">School #{c.school_id}</span>
+              <span className="adash-pill">{((schools && schools.rows) || []).find(s => s.id === c.school_id)?.name || "School"}</span>
             </div>
           ))}
         </OpsSection>
@@ -979,11 +972,55 @@ function AdminOps({ live }) {
         </div>
       </OpsSection>
 
-      <div style={{ fontSize: 12, color: "var(--ink-soft)", marginTop: 16, lineHeight: 1.5 }}>
-        Live read of the operational tables. Personal data (people, subscriptions, progress) is gated behind a Haaraya-admin sign-in and row-level security — see <code>supabase/admin_read_grants.sql</code>.
-      </div>
     </div>
   );
+}
+
+/* Site pages: open the real website and Gemmanti pages from the admin account. */
+function AdminSiteLink({ title, note, href, onClick }) {
+  const body = <><strong style={{ display: "block", fontSize: 16, marginBottom: 4 }}>{title} <span aria-hidden="true">&rarr;</span></strong><span style={{ fontSize: 13, color: "var(--ink-mid)", lineHeight: 1.4 }}>{note}</span></>;
+  const st = { display: "block", textAlign: "left", padding: "14px 16px", border: "1px solid var(--d-line, #ddd)", borderRadius: 14, background: "#fff", color: "var(--ink)", textDecoration: "none", cursor: "pointer", font: "inherit" };
+  return href ? <a href={href} style={st}>{body}</a> : <button type="button" onClick={onClick} style={st}>{body}</button>;
+}
+function AdminSiteGroup({ title, intro, children }) {
+  return <div className="adash-card" style={{ marginBottom: 16 }}>
+    <h5>{title}</h5>
+    {intro && <p style={{ fontSize: 14, color: "var(--ink-mid)", margin: "4px 0 12px", lineHeight: 1.5 }}>{intro}</p>}
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>{children}</div>
+  </div>;
+}
+function AdminSitePages({ onNavigate }) {
+  const gem = v => "gemmanti/Gemmanti.html" + (v ? "?view=" + v : "");
+  const test = k => { if (window.HaarayaTestSwitch) window.HaarayaTestSwitch(k); else alert("Couldn’t switch just now. Please refresh and try again."); };
+  return <div className="dash-main" style={{ padding: 0 }}>
+    <div className="dash-header"><div><h3>Site pages</h3><div className="sub">Open the real pages of the website and Gemmanti. Use the tabs above for people, schools, books and print records.</div></div></div>
+    <AdminSiteGroup title="Gemmanti" intro="Opens Gemmanti with the Haaraya Test School and Haaraya Demo Primary classes. Choose the class at the top left. You can look at everything, but nothing is saved from the admin account.">
+      <AdminSiteLink title="Class overview" note="The teacher’s first page" href={gem("")} />
+      <AdminSiteLink title="Teach" note="Lesson guides for each book, with Show to class" href={gem("teach")} />
+      <AdminSiteLink title="Worksheets" note="Students’ worksheets and marking" href={gem("worksheets")} />
+      <AdminSiteLink title="Homework" note="Homework sheets and marking" href={gem("homework")} />
+      <AdminSiteLink title="SPaG" note="Spelling and grammar weeks, sheets and practice" href={gem("spag")} />
+      <AdminSiteLink title="Benchmarks" note="Each student’s latest Reading Benchmark" href={gem("benchmarks")} />
+      <AdminSiteLink title="Students" note="Reading, spelling, logins, and Open as student" href={gem("pupils")} />
+      <AdminSiteLink title="Reports" note="Class and family reports" href={gem("reports")} />
+      <AdminSiteLink title="Schools" note="Turn Gemmanti on or off for each school" href={gem("schools")} />
+    </AdminSiteGroup>
+    <AdminSiteGroup title="Library and reading">
+      <AdminSiteLink title="Library" note="All the Haaraya books" onClick={() => onNavigate("library")} />
+      <AdminSiteLink title="Odyssey library" note="The Odyssey 100 Book Challenge books" onClick={() => onNavigate("odyssey-library")} />
+      <AdminSiteLink title="Reading Passport" note="The passport page" onClick={() => onNavigate("passport")} />
+      <AdminSiteLink title="Reading Benchmarks" note="Give a benchmark: print, show or mark on screen" href="Haaraya%20Benchmarks.html" />
+    </AdminSiteGroup>
+    <AdminSiteGroup title="Use a test account" intro="To mark work, set homework or save anything, switch to a Haaraya Test School account. To come back to admin afterwards, sign out and sign in with the admin account.">
+      <AdminSiteLink title="Test teacher" note="Test Class · Levels 1–12, with saving" onClick={() => test("teacher")} />
+      <AdminSiteLink title="Test school admin" note="The Test School’s school page" onClick={() => test("school")} />
+      <AdminSiteLink title="Test parent" note="A family account" onClick={() => test("parent")} />
+    </AdminSiteGroup>
+    <AdminSiteGroup title="Demos" intro="What visitors see when they try the demo.">
+      <AdminSiteLink title="Gemmanti demo: teacher" note="The guided teacher demo" href="gemmanti/Gemmanti.html?demo=teacher" />
+      <AdminSiteLink title="Gemmanti demo: student" note="The student demo" href="gemmanti/Gemmanti.html?demo=child" />
+    </AdminSiteGroup>
+  </div>;
 }
 
 /* Print records: find who printed a copy from its print code (HX-…) or school code. */
@@ -1047,7 +1084,7 @@ function HaarayaAdminDashScreen({ onNavigate }) {
   const [levelF, setLevelF] = useStateAdult("");
   const [kindF, setKindF] = useStateAdult("");
   const [inspect, setInspect] = useStateAdult(null);
-  const [tab, setTab] = useStateAdult("ops");
+  const [tab, setTab] = useStateAdult("site");
   const { data: rows } = useApi(
     () => live ? HaarayaAdminDB.catalogue({ search, strandUi: strandF, level: levelF, kind: kindF }) : [],
     [live, search, strandF, levelF, kindF]
@@ -1066,7 +1103,8 @@ function HaarayaAdminDashScreen({ onNavigate }) {
           <div className="nd-word"><img className="nd-seal" src="assets/odyssey-seal.png" alt="" /><img className="nd-logo" src="assets/logo-haaraya-literacy.png" alt="Haaraya Literacy" /></div>
           <nav className="nd-nav">
             <a onClick={() => onNavigate("home")}>Home</a>
-            <a className={tab === "ops" ? "on" : ""} onClick={() => setTab("ops")}>Operations</a>
+            <a className={tab === "site" ? "on" : ""} onClick={() => setTab("site")}>Site pages</a>
+            <a className={tab === "ops" ? "on" : ""} onClick={() => setTab("ops")}>People and schools</a>
             <a className={tab === "content" ? "on" : ""} onClick={() => setTab("content")}>Content</a>
             <a className={tab === "prints" ? "on" : ""} onClick={() => setTab("prints")}>Print records</a>
             <a onClick={() => onNavigate("library")}>Library</a>
@@ -1082,27 +1120,21 @@ function HaarayaAdminDashScreen({ onNavigate }) {
           </div>
         </div>
         <div className="dash role-adult" style={{ display: "block", background: "transparent", border: "none", boxShadow: "none", padding: 0, minHeight: 0 }}>
+          {tab === "site" && <AdminSitePages onNavigate={onNavigate} />}
           {tab === "ops" && <AdminOps live={live} />}
           {tab === "prints" && <AdminPrints />}
           {tab === "content" && <div className="dash-main" style={{ padding: 0 }}>
             <div className="dash-header">
               <div>
                 <h3>Haaraya content library</h3>
-                <div className="sub" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 800, color: live ? "#1A6E1A" : "#B71C1C" }}>
-                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: live ? "#2E9E2E" : "#B71C1C", boxShadow: live ? "0 0 0 3px rgba(46,158,46,.2)" : "none" }} />
-                    {live ? "Live · Supabase" : "Supabase unavailable"}
-                  </span>
-                  {ov && <span>· {ov.total} books · About + Reading Checks served live</span>}
-                </div>
+                <div className="sub">{ov ? `${ov.total} books, with their About pages and reading checks` : "Books, About pages and reading checks"}</div>
               </div>
             </div>
 
-            {ovError && <div className="adash-card" style={{ color: "#B71C1C" }}>Could not reach Supabase: {String(ovError.message || ovError)}</div>}
-            {!live && <div className="adash-card" style={{ color: "#B71C1C" }}>The Supabase client isn’t loaded, so live content can’t be read. Check <code>supabase-client.js</code>.</div>}
+            {(ovError || !live) && <div className="adash-card" style={{ color: "#B71C1C" }}>The book list couldn’t load. Refresh the page to try again.</div>}
 
             <div className="adash-kpis">
-              <div className="adash-kpi"><div className="lbl">Books</div><div className="num">{ov ? ov.total : "…"}</div><div className="delta">Catalogue (live)</div></div>
+              <div className="adash-kpi"><div className="lbl">Books</div><div className="num">{ov ? ov.total : "…"}</div><div className="delta">In the library</div></div>
               <div className="adash-kpi"><div className="lbl">About pages</div><div className="num">{ov ? ov.aboutPages : "…"}</div><div className="delta">{ov ? `${ov.total - ov.aboutPages} missing` : ""}</div></div>
               <div className="adash-kpi"><div className="lbl">Reading checks</div><div className="num">{ov ? ov.readingChecks : "…"}</div><div className="delta">{ov ? Object.entries(ov.kinds).map(([k, v]) => `${v} ${k}`).join(" · ") : ""}</div></div>
               <div className="adash-kpi"><div className="lbl">Coverage</div><div className="num">{ov && ov.total ? `${Math.round((Math.min(ov.aboutPages, ov.readingChecks) / ov.total) * 100)}%` : "…"}</div><div className="delta">Books with both</div></div>
@@ -1168,9 +1200,6 @@ function HaarayaAdminDashScreen({ onNavigate }) {
               </tbody>
             </table>
 
-            <div style={{ fontSize: 12, color: "var(--ink-soft)", marginTop: 16, lineHeight: 1.5 }}>
-              This is a live read of the Supabase content that drives the site. Editing About text and reading-check questions is done through the reviewer sign-in / database — the reader picks up changes on next load, with nothing baked into the client.
-            </div>
           </div>}
         </div>
       </div>

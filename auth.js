@@ -183,6 +183,9 @@
     }
   }
 
+  // The admin page's "Use a test account" buttons call this.
+  window.HaarayaTestSwitch = function (key) { if (TEST[key]) switchTo(key); };
+
   function render(session) {
     if (!document.body) { document.addEventListener("DOMContentLoaded", function () { render(session); }); return; }
     if (!box) {
