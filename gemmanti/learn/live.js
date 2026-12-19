@@ -13,6 +13,8 @@
 
   // School accounts only. Parent accounts are a separate product and never use Gemmanti.
   var ROLE = { teacher: "teacher", school_admin: "school", haaraya_admin: "admin", pupil: "pupil" };
+  // Haaraya's own schools: the Haaraya Test School and Haaraya Demo Primary.
+  var HAARAYA_OWN_SCHOOLS = ["7e572000-0000-4000-8000-000000000001", "cccc0000-0000-4000-8000-000000000001"];
   var HELP_TO_DB = { M: "modelled", P: "prompted", I: "independent" };
   var HELP_FROM_DB = { modelled: "M", prompted: "P", independent: "I" };
 
@@ -116,12 +118,12 @@
   // ?view=benchmarks (etc.) opens that page, e.g. coming back from the benchmarks.
   function startView() {
     var v = new URLSearchParams(location.search).get("view");
-    return ["overview", "teach", "spag", "worksheets", "homework", "pupils", "reports", "benchmarks"].indexOf(v) >= 0 ? v : "overview";
+    return ["overview", "teach", "spag", "worksheets", "homework", "pupils", "reports", "benchmarks", "schools"].indexOf(v) >= 0 ? v : "overview";
   }
 
   function baseState(me, role) {
     return {
-      v: 3, live: true, role: role, personaId: null, route: { view: role === "admin" ? "schools" : startView() },
+      v: 3, live: true, role: role, personaId: null, route: { view: startView() },
       me: me, learners: {}, assignments: [], events: [], requests: [], teachers: [], classes: [], schools: [],
       orgCollections: {}, adminUsers: [], toast: null
     };
@@ -143,6 +145,11 @@
       classes = await classRows(function (cols) { return sb().from("classrooms").select(cols).eq("teacher_user_id", me.id).order("name"); });
       var sIds = uniq(classes.map(function (c) { return c.school_id; }));
       schools = sIds.length ? rows(await sb().from("schools").select("id,name,type").in("id", sIds), "schools") : [];
+    } else if (role === "admin") {
+      // A Haaraya admin looks at Haaraya's own schools only (Test School and Demo), never a real school.
+      schools = rows(await sb().from("schools").select("id,name,type").in("id", HAARAYA_OWN_SCHOOLS).order("name"), "schools");
+      var oIds = schools.map(function (x) { return x.id; });
+      classes = oIds.length ? await classRows(function (cols) { return sb().from("classrooms").select(cols).in("school_id", oIds).order("name"); }) : [];
     } else {
       schools = rows(await sb().from("schools").select("id,name,type").eq("admin_user_id", me.id), "schools");
       var ids = schools.map(function (x) { return x.id; });
@@ -179,10 +186,11 @@
   }
 
   async function loadAdmin(me) {
-    var s = baseState(me, "admin");
+    var s = await loadStaff(me, "admin");
+    s.ownSchools = s.schools;
     var schools = rows(await sb().from("schools").select("id,name,type,city,country").order("name"), "schools");
     var subs = rows(await sb().from("subscriptions").select("id,school_id,plan_type,status,addons,trial_ends_at").not("school_id", "is", null), "subscriptions");
-    s.schools = schools.map(function (x) {
+    s.allSchools = schools.map(function (x) {
       var mine = subs.filter(function (u) { return u.school_id === x.id; });
       var live = mine.find(function (u) { return u.status === "active" || u.status === "trial"; }) || mine[0] || null;
       return { id: x.id, name: x.name, type: x.type, city: x.city, country: x.country,

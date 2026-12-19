@@ -59,7 +59,6 @@ function LiveApp() {
   const { state } = useHL();
   const [pupil, setPupil] = React.useState(null);
   if (pupil && state.learners[pupil]) return <LivePupil L={state.learners[pupil]} onExit={() => setPupil(null)} />;
-  if (state.role === "admin") return <LiveAdmin />;
   if (state.role === "pupil") return <LiveHomeworkApp />;
   return <LiveStaff openPupil={setPupil} />;
 }
@@ -127,6 +126,8 @@ function LiveStaff({ openPupil }) {
   const { state, setClassScores, setClassLibrary } = useHL();
   const [classId, setClassId] = React.useState(() => { const q = new URLSearchParams(location.search).get("class"); return state.classes.some(c => c.id === q) ? q : state.classes[0] && state.classes[0].id; });
   const [drawer, setDrawer] = React.useState(null);
+  const admin = state.role === "admin";
+  if (admin && (state.route.view === "schools" || !state.classes.length)) return <AdultShell nav={[["overview", "Classes", "home"], ["schools", "Schools", "school"]]} ctx={<div><b>{state.me.name}</b><span>Haaraya admin</span></div>}><LiveAdmin /></AdultShell>;
   if (!state.schools.some(s => s.gemmanti)) return <LiveEmpty title="Gemmanti isn’t part of your school’s plan yet" body="Ask your school to add Gemmanti, or contact Haaraya." />;
   if (!state.classes.length) return <LiveEmpty title="No classes yet" body={state.role === "teacher" ? "You’ll see your class here once your school puts you in charge of one." : "Create a class and add students on your Haaraya school page, then come back."} />;
   const cls = state.classes.find(c => c.id === classId) || state.classes[0];
@@ -136,6 +137,7 @@ function LiveStaff({ openPupil }) {
   const v = state.route.view;
   const hwToMark = learners.filter(l => Object.values(l.homework || {}).some(r => r.status === "handed_in")).length;
   const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["homework", "Homework", "clip", hwToMark], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
+  if (admin) nav.push(["schools", "Schools", "school"]);
   const ctx = <><div><b>{state.me.name}</b><span>{school ? school.name : ""}</span></div>
     {state.classes.length > 1
       ? <select value={cls.id} onChange={e => setClassId(e.target.value)} aria-label="Class">{state.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -147,6 +149,7 @@ function LiveStaff({ openPupil }) {
       <button className={"live-switch" + (cls.showLibrary ? " on" : "")} role="switch" aria-checked={!!cls.showLibrary} onClick={() => setClassLibrary(cls.id, !cls.showLibrary)}><i></i></button>
       <span>Library for students</span></label>}</>;
   return <AdultShell nav={nav} ctx={ctx}>
+    {admin && <div className="live-look">You are looking as Haaraya admin, so nothing you do here is saved. To mark work or set homework, use the Test School button at the bottom left and choose Teacher.</div>}
     {v === "teach" && <TTeach cls={cls} />}
     {v === "spag" && <SpagModule key={(state.route.block || "spag") + cls.id} block={state.route.block} cls={cls} />}
     {v === "benchmarks" && <LiveBenchmarks key={cls.id} cls={cls} learners={learners} openRecords={setDrawer} />}
@@ -557,7 +560,7 @@ function LiveShelf({ L }) {
 /* ---------- Haaraya admin: who has Gemmanti ---------- */
 function LiveAdmin() {
   const { state, toast } = useHL();
-  const [schools, setSchools] = React.useState(state.schools);
+  const [schools, setSchools] = React.useState(state.allSchools || []);
   const [busy, setBusy] = React.useState(null);
   const [q, setQ] = React.useState("");
   const flip = async s => {
@@ -572,9 +575,7 @@ function LiveAdmin() {
   const shown = schools.filter(s => !q || s.name.toLowerCase().includes(q.toLowerCase()));
   const on = schools.filter(s => s.gemmanti).length;
   return <>
-    <TopNav items={null} />
-    <div style={{ background: "var(--cream)", minHeight: "calc(100vh - var(--top-h))" }}><main className="main" style={{ margin: "0 auto" }}>
-      <div className="ph-h"><div><h1>Schools</h1><p>{on} of {schools.length} have Gemmanti</p></div></div>
+      <div className="ph-h"><div><h1>Schools</h1><p>{on} of {schools.length} have Gemmanti. Turn Gemmanti on or off for each school.</p></div></div>
       <div className="filters"><input className="hl-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search schools" aria-label="Search schools" /></div>
       <div className="card" style={{ padding: 0 }}><div className="tbl-wrap"><table className="tbl">
         <thead><tr><th>School</th><th>Type</th><th>Place</th><th>Plan</th><th className="c">Gemmanti</th></tr></thead>
@@ -588,7 +589,6 @@ function LiveAdmin() {
         </tr>)}
         {!shown.length && <tr><td colSpan={5}><div className="empty" style={{ border: 0 }}>No schools found.</div></td></tr>}</tbody>
       </table></div></div>
-    </main></div>
   </>;
 }
 

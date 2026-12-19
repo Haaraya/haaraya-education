@@ -145,7 +145,6 @@ function LiveApp() {
     L: state.learners[pupil],
     onExit: () => setPupil(null)
   });
-  if (state.role === "admin") return /*#__PURE__*/React.createElement(LiveAdmin, null);
   if (state.role === "pupil") return /*#__PURE__*/React.createElement(LiveHomeworkApp, null);
   return /*#__PURE__*/React.createElement(LiveStaff, {
     openPupil: setPupil
@@ -308,6 +307,11 @@ function LiveStaff({
     return state.classes.some(c => c.id === q) ? q : state.classes[0] && state.classes[0].id;
   });
   const [drawer, setDrawer] = React.useState(null);
+  const admin = state.role === "admin";
+  if (admin && (state.route.view === "schools" || !state.classes.length)) return /*#__PURE__*/React.createElement(AdultShell, {
+    nav: [["overview", "Classes", "home"], ["schools", "Schools", "school"]],
+    ctx: /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, "Haaraya admin"))
+  }, /*#__PURE__*/React.createElement(LiveAdmin, null));
   if (!state.schools.some(s => s.gemmanti)) return /*#__PURE__*/React.createElement(LiveEmpty, {
     title: "Gemmanti isn\u2019t part of your school\u2019s plan yet",
     body: "Ask your school to add Gemmanti, or contact Haaraya."
@@ -323,6 +327,7 @@ function LiveStaff({
   const v = state.route.view;
   const hwToMark = learners.filter(l => Object.values(l.homework || {}).some(r => r.status === "handed_in")).length;
   const nav = [["overview", "Class overview", "home"], ["teach", "Teach", "book"], ["spag", "SPaG", "pen"], ["worksheets", "Worksheets", "sheet", toRecord], ["homework", "Homework", "clip", hwToMark], ["benchmarks", "Benchmarks", "chart"], ["pupils", "Students", "users"], ["reports", "Reports", "dl"]];
+  if (admin) nav.push(["schools", "Schools", "school"]);
   const ctx = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, state.me.name), /*#__PURE__*/React.createElement("span", null, school ? school.name : "")), state.classes.length > 1 ? /*#__PURE__*/React.createElement("select", {
     value: cls.id,
     onChange: e => setClassId(e.target.value),
@@ -350,7 +355,9 @@ function LiveStaff({
   return /*#__PURE__*/React.createElement(AdultShell, {
     nav: nav,
     ctx: ctx
-  }, v === "teach" && /*#__PURE__*/React.createElement(TTeach, {
+  }, admin && /*#__PURE__*/React.createElement("div", {
+    className: "live-look"
+  }, "You are looking as Haaraya admin, so nothing you do here is saved. To mark work or set homework, use the Test School button at the bottom left and choose Teacher."), v === "teach" && /*#__PURE__*/React.createElement(TTeach, {
     cls: cls
   }), v === "spag" && /*#__PURE__*/React.createElement(SpagModule, {
     key: (state.route.block || "spag") + cls.id,
@@ -1317,7 +1324,7 @@ function LiveAdmin() {
     state,
     toast
   } = useHL();
-  const [schools, setSchools] = React.useState(state.schools);
+  const [schools, setSchools] = React.useState(state.allSchools || []);
   const [busy, setBusy] = React.useState(null);
   const [q, setQ] = React.useState("");
   const flip = async s => {
@@ -1341,21 +1348,9 @@ function LiveAdmin() {
   };
   const shown = schools.filter(s => !q || s.name.toLowerCase().includes(q.toLowerCase()));
   const on = schools.filter(s => s.gemmanti).length;
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TopNav, {
-    items: null
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "var(--cream)",
-      minHeight: "calc(100vh - var(--top-h))"
-    }
-  }, /*#__PURE__*/React.createElement("main", {
-    className: "main",
-    style: {
-      margin: "0 auto"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Schools"), /*#__PURE__*/React.createElement("p", null, on, " of ", schools.length, " have Gemmanti"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Schools"), /*#__PURE__*/React.createElement("p", null, on, " of ", schools.length, " have Gemmanti. Turn Gemmanti on or off for each school."))), /*#__PURE__*/React.createElement("div", {
     className: "filters"
   }, /*#__PURE__*/React.createElement("input", {
     className: "hl-input",
@@ -1398,7 +1393,7 @@ function LiveAdmin() {
     style: {
       border: 0
     }
-  }, "No schools found."))))))))));
+  }, "No schools found."))))))));
 }
 Object.assign(window, {
   LiveGate,
