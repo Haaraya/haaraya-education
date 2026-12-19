@@ -510,7 +510,8 @@ async function wlFetchPdf(code, kind) {
     body: {
       book: code,
       kind,
-      paper: readPaper()
+      paper: readPaper(),
+      view: true
     }
   });
   if (r.error) {

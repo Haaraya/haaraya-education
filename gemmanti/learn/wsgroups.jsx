@@ -185,7 +185,7 @@ async function wlFetchPdf(code, kind) {
   const sb = window.HaarayaSupabase;
   const s = sb && (await sb.auth.getSession()).data.session;
   if (!s) throw new Error("Sign in on Haaraya as a teacher to see this.");
-  const r = await sb.functions.invoke("teacher-material", { body: { book: code, kind, paper: readPaper() } });
+  const r = await sb.functions.invoke("teacher-material", { body: { book: code, kind, paper: readPaper(), view: true } });
   if (r.error) {
     let m = r.error.message;
     try { const j = r.error.context && await r.error.context.json(); if (j && j.error) m = j.error; } catch (e) {}
