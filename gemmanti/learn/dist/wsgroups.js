@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /* Gemmanti — Worksheets page by reading group (Kaha, 7 December 2026).
    Pupils are grouped by the book they are on: the book assigned to them (a book's
    worksheet comes with it), else the worksheet they are working on, else the book
@@ -106,6 +107,13 @@ function TWorksheetGroups({
   const [open, setOpen] = React.useState(null); // { id, code }
   const [guide, setGuide] = React.useState(null);
   const [own, setOwn] = React.useState(null);
+  const [view, setView] = React.useState(() => {
+    try {
+      return new URLSearchParams(location.search).get("ws") === "all" ? "all" : "students";
+    } catch (e) {
+      return "students";
+    }
+  });
   const {
     list,
     none
@@ -124,6 +132,35 @@ function TWorksheetGroups({
     initial: marking.code,
     onBack: () => setMarking(null)
   });
+  const viewSwitch = /*#__PURE__*/React.createElement("div", {
+    className: "seg wg-view",
+    role: "group",
+    "aria-label": "Show"
+  }, [["students", "By student"], ["all", "All worksheets"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: view === k ? "on" : "",
+    "aria-pressed": view === k,
+    onClick: () => setView(k)
+  }, l)));
+  if (view === "all") return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ph-h"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, "Worksheets"), /*#__PURE__*/React.createElement("p", null, "Every worksheet in the programme. Open one to look through it, print it, or assign the book.")), /*#__PURE__*/React.createElement("div", {
+    className: "acts"
+  }, /*#__PURE__*/React.createElement(PaperPick, null))), viewSwitch, /*#__PURE__*/React.createElement(WsLibrary, {
+    onAssign: code => setAssign({
+      ids: [],
+      code
+    }),
+    openGuide: setGuide
+  }), assign && /*#__PURE__*/React.createElement(AssignBookModal, {
+    cls: cls,
+    learners: learners,
+    preset: assign,
+    onClose: () => setAssign(null)
+  }), guide && HLWS.get(guide) && /*#__PURE__*/React.createElement(WsGuide, {
+    w: HLWS.get(guide),
+    onClose: () => setGuide(null)
+  }));
   const shownNone = none.filter(p => (f === "all" || f === "not_started") && (!q.trim() || p.L.name.toLowerCase().includes(q.trim().toLowerCase())));
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "ph-h"
@@ -138,7 +175,7 @@ function TWorksheetGroups({
   }, /*#__PURE__*/React.createElement(Icon, {
     n: "plus",
     s: 16
-  }), "Assign a book"))), /*#__PURE__*/React.createElement(SpagStrip, {
+  }), "Assign a book"))), viewSwitch, /*#__PURE__*/React.createElement(SpagStrip, {
     cls: cls,
     learners: learners,
     openOwn: () => setOwn({
@@ -315,6 +352,288 @@ function WgSpell({
   return /*#__PURE__*/React.createElement("span", {
     className: "lib-none"
   }, cls.spagWeek ? "Class list" : "No week set");
+}
+
+/* All worksheets: every book that has a worksheet, to look through, print or assign. */
+const WL_KINDS = [["worksheet", "Student Worksheet"], ["homelink", "Home Link Sheet"], ["materials", "Lesson Materials"], ["guide", "Teacher’s Lesson Guide"]];
+function WsLibrary({
+  onAssign,
+  openGuide
+}) {
+  const {
+    books,
+    err
+  } = useTgBooks();
+  const [q, setQ] = React.useState("");
+  const [lvl, setLvl] = React.useState("all");
+  const [strand, setStrand] = React.useState("all");
+  const [show, setShow] = React.useState(null); // { code, kind, title }
+  if (err) return /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "The worksheets couldn\u2019t load. Check the connection and try again.");
+  if (!books) return /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "Loading worksheets\u2026");
+  const has = b => b.wsPdf || !!HLWS.get(b.id);
+  const all = books.filter(has);
+  if (!all.length) return /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "Worksheets are part of Gemmanti. Ask your school admin to switch it on for your school.");
+  const levels = [...new Set(all.map(b => b.l))].sort((a, b) => a - b);
+  const strands = [...new Set(all.map(b => b.s).filter(Boolean))].sort();
+  const n = x => String(x || "").toLowerCase(),
+    t = n(q.trim());
+  const shown = all.filter(b => (lvl === "all" || String(b.l) === lvl) && (strand === "all" || b.s === strand) && (!t || n(b.t).includes(t) || n(b.id).includes(t) || n(b.k).includes(t))).sort((a, b) => a.l - b.l || a.id.localeCompare(b.id, "en", {
+    numeric: true
+  }));
+  const byLevel = levels.map(l => [l, shown.filter(b => b.l === l)]).filter(([, bs]) => bs.length);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "filters"
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "hl-input s",
+    placeholder: "Search titles, codes or sounds",
+    value: q,
+    onChange: e => setQ(e.target.value),
+    "aria-label": "Search worksheets"
+  }), /*#__PURE__*/React.createElement("select", {
+    className: "hl-select",
+    value: lvl,
+    onChange: e => setLvl(e.target.value),
+    "aria-label": "Level"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "all"
+  }, "All levels"), levels.map(l => /*#__PURE__*/React.createElement("option", {
+    key: l,
+    value: String(l)
+  }, "Level ", l, " (", all.filter(b => b.l === l).length, ")"))), /*#__PURE__*/React.createElement("select", {
+    className: "hl-select",
+    value: strand,
+    onChange: e => setStrand(e.target.value),
+    "aria-label": "Strand"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "all"
+  }, "All strands"), strands.map(x => /*#__PURE__*/React.createElement("option", {
+    key: x,
+    value: x
+  }, x))), /*#__PURE__*/React.createElement("span", {
+    className: "wl-count"
+  }, shown.length, " worksheet", shown.length === 1 ? "" : "s")), !shown.length && /*#__PURE__*/React.createElement("div", {
+    className: "empty"
+  }, "No worksheets match."), byLevel.map(([l, bs]) => /*#__PURE__*/React.createElement("section", {
+    key: l,
+    className: "wl-level"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "tg-h2"
+  }, "Level ", l, " ", /*#__PURE__*/React.createElement("span", null, bs.length, " worksheet", bs.length === 1 ? "" : "s")), /*#__PURE__*/React.createElement("div", {
+    className: "wl-list"
+  }, bs.map(b => /*#__PURE__*/React.createElement("div", {
+    className: "card wl-row",
+    key: b.id
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "wg-cov"
+  }, /*#__PURE__*/React.createElement(Cover, {
+    book: b
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "wl-t"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "eyebrow"
+  }, b.id, b.s ? " · " + b.s : ""), /*#__PURE__*/React.createElement("h3", null, b.t), b.k && /*#__PURE__*/React.createElement("p", null, b.k)), /*#__PURE__*/React.createElement("div", {
+    className: "wg-acts"
+  }, b.wsPdf && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn sm",
+    onClick: () => setShow({
+      code: b.id,
+      kind: "worksheet",
+      title: b.t
+    })
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "sheet",
+    s: 15
+  }), "Look through"), !b.wsPdf && HLWS.get(b.id) && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn sm",
+    onClick: () => openGuide(b.id)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "sheet",
+    s: 15
+  }), "Answers and guidance"), b.wsPdf && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => setShow({
+      code: b.id,
+      kind: "homelink",
+      title: b.t
+    })
+  }, "Home Link Sheet"), b.wsPdf && /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => setShow({
+      code: b.id,
+      kind: "materials",
+      title: b.t
+    })
+  }, "Lesson Materials"), /*#__PURE__*/React.createElement("button", {
+    className: "hl-btn ghost sm",
+    onClick: () => onAssign(b.id)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "plus",
+    s: 15
+  }), "Assign"))))))), show && /*#__PURE__*/React.createElement(WsPdfViewer, _extends({}, show, {
+    onKind: kind => setShow({
+      ...show,
+      kind
+    }),
+    hasAnswers: !!HLWS.get(show.code),
+    openGuide: () => {
+      const c = show.code;
+      setShow(null);
+      openGuide(c);
+    },
+    onClose: () => setShow(null)
+  })));
+}
+
+/* Shows a book's PDF on the page, one picture per page, so it can be read on any phone. */
+let WL_PDFJS = null;
+function wlPdfjs() {
+  if (!WL_PDFJS) WL_PDFJS = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs").then(m => {
+    m.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+    return m;
+  }).catch(e => {
+    WL_PDFJS = null;
+    throw e;
+  });
+  return WL_PDFJS;
+}
+async function wlFetchPdf(code, kind) {
+  const sb = window.HaarayaSupabase;
+  const s = sb && (await sb.auth.getSession()).data.session;
+  if (!s) throw new Error("Sign in on Haaraya as a teacher to see this.");
+  const r = await sb.functions.invoke("teacher-material", {
+    body: {
+      book: code,
+      kind,
+      paper: readPaper()
+    }
+  });
+  if (r.error) {
+    let m = r.error.message;
+    try {
+      const j = r.error.context && (await r.error.context.json());
+      if (j && j.error) m = j.error;
+    } catch (e) {}
+    throw new Error(m);
+  }
+  const blob = r.data instanceof Blob ? r.data : new Blob([r.data], {
+    type: "application/pdf"
+  });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function WsPdfViewer({
+  code,
+  kind,
+  title,
+  hasAnswers,
+  onKind,
+  openGuide,
+  onClose
+}) {
+  const box = React.useRef(null);
+  const [st, setSt] = React.useState({
+    busy: true,
+    err: "",
+    pages: 0
+  });
+  React.useEffect(() => {
+    let on = true;
+    const el = box.current;
+    if (el) el.innerHTML = "";
+    setSt({
+      busy: true,
+      err: "",
+      pages: 0
+    });
+    (async () => {
+      try {
+        const [lib, data] = await Promise.all([wlPdfjs(), wlFetchPdf(code, kind)]);
+        const pdf = await lib.getDocument({
+          data
+        }).promise;
+        if (!on) return;
+        setSt({
+          busy: false,
+          err: "",
+          pages: pdf.numPages
+        });
+        const width = Math.min(900, el && el.clientWidth || 800);
+        for (let i = 1; i <= pdf.numPages && on; i++) {
+          const page = await pdf.getPage(i);
+          const base = page.getViewport({
+            scale: 1
+          });
+          const scale = width / base.width,
+            ratio = window.devicePixelRatio || 1;
+          const vp = page.getViewport({
+            scale: scale * ratio
+          });
+          const c = document.createElement("canvas");
+          c.width = vp.width;
+          c.height = vp.height;
+          c.style.width = "100%";
+          c.className = "wl-page";
+          c.setAttribute("aria-label", `Page ${i}`);
+          await page.render({
+            canvasContext: c.getContext("2d"),
+            viewport: vp
+          }).promise;
+          if (on && el) el.appendChild(c);
+        }
+      } catch (e) {
+        if (on) setSt({
+          busy: false,
+          err: e && e.message || "This couldn’t open just now.",
+          pages: 0
+        });
+      }
+    })();
+    return () => {
+      on = false;
+    };
+  }, [code, kind]);
+  return /*#__PURE__*/React.createElement(Modal, {
+    title: `${title} · ${code}`,
+    onClose: onClose,
+    wide: true,
+    foot: /*#__PURE__*/React.createElement(React.Fragment, null, hasAnswers && /*#__PURE__*/React.createElement("button", {
+      className: "hl-btn ghost",
+      onClick: openGuide
+    }, "Answers and guidance"), /*#__PURE__*/React.createElement(MaterialDownload, {
+      code: code,
+      kind: kind
+    }), /*#__PURE__*/React.createElement("button", {
+      className: "hl-btn",
+      onClick: onClose
+    }, "Close"))
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg wl-kinds",
+    role: "group",
+    "aria-label": "Which sheet"
+  }, WL_KINDS.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: kind === k ? "on" : "",
+    "aria-pressed": kind === k,
+    onClick: () => onKind(k)
+  }, l))), st.busy && /*#__PURE__*/React.createElement("div", {
+    className: "empty",
+    style: {
+      border: 0
+    }
+  }, "Opening\u2026"), st.err && /*#__PURE__*/React.createElement("div", {
+    className: "empty",
+    style: {
+      border: 0
+    }
+  }, st.err), /*#__PURE__*/React.createElement("div", {
+    className: "wl-pages",
+    ref: box
+  }));
 }
 
 /* One menu of printing and guides for a book. */

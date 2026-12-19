@@ -53,6 +53,7 @@ function TWorksheetGroups({ cls, learners, showScores }) {
   const [open, setOpen] = React.useState(null);       // { id, code }
   const [guide, setGuide] = React.useState(null);
   const [own, setOwn] = React.useState(null);
+  const [view, setView] = React.useState(() => { try { return new URLSearchParams(location.search).get("ws") === "all" ? "all" : "students"; } catch (e) { return "students"; } });
   const { list, none } = wgGroups(state, learners);
   const stOf = (p) => HLWS.get(p.code) ? hlWsRec(p.L, p.code).status : "not_started";
   const all = list.flatMap(g => g.pupils);
@@ -60,10 +61,20 @@ function TWorksheetGroups({ cls, learners, showScores }) {
   const keep = p => (f === "all" || stOf(p) === f) && (!q.trim() || p.L.name.toLowerCase().includes(q.trim().toLowerCase()));
   React.useEffect(() => { if (all.some(p => stOf(p) === "handed_in")) setF("handed_in"); }, [cls.id]);
   if (marking) return <TWorksheets cls={cls} learners={learners.filter(l => marking.ids.includes(l.id))} showScores={showScores} initial={marking.code} onBack={() => setMarking(null)} />;
+  const viewSwitch = <div className="seg wg-view" role="group" aria-label="Show">{[["students", "By student"], ["all", "All worksheets"]].map(([k, l]) => <button key={k} className={view === k ? "on" : ""} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}</div>;
+  if (view === "all") return <>
+    <div className="ph-h"><div><h1>Worksheets</h1><p>Every worksheet in the programme. Open one to look through it, print it, or assign the book.</p></div>
+      <div className="acts"><PaperPick /></div></div>
+    {viewSwitch}
+    <WsLibrary onAssign={code => setAssign({ ids: [], code })} openGuide={setGuide} />
+    {assign && <AssignBookModal cls={cls} learners={learners} preset={assign} onClose={() => setAssign(null)} />}
+    {guide && HLWS.get(guide) && <WsGuide w={HLWS.get(guide)} onClose={() => setGuide(null)} />}
+  </>;
   const shownNone = none.filter(p => (f === "all" || f === "not_started") && (!q.trim() || p.L.name.toLowerCase().includes(q.trim().toLowerCase())));
   return <>
     <div className="ph-h"><div><h1>Worksheets</h1><p>{cls.name} · {learners.length} student{learners.length === 1 ? "" : "s"} in {list.length} reading group{list.length === 1 ? "" : "s"} · ratings follow the Haaraya teacher guide</p></div>
       <div className="acts"><PaperPick /><button className="hl-btn" onClick={() => setAssign({ ids: [], code: null })}><Icon n="plus" s={16} />Assign a book</button></div></div>
+    {viewSwitch}
     <SpagStrip cls={cls} learners={learners} openOwn={() => setOwn({ ids: [] })} />
     <div className="filters">
       <input className="hl-input s" placeholder="Search students" value={q} onChange={e => setQ(e.target.value)} aria-label="Search students" />
@@ -117,6 +128,107 @@ function WgWhy({ p }) {
 function WgSpell({ L, cls }) {
   if (L.spagOwn) return <span className="wg-own" title="This student has their own spelling list">Own list · {wgSpagLabel(L.spagOwn)}</span>;
   return <span className="lib-none">{cls.spagWeek ? "Class list" : "No week set"}</span>;
+}
+
+/* All worksheets: every book that has a worksheet, to look through, print or assign. */
+const WL_KINDS = [["worksheet", "Student Worksheet"], ["homelink", "Home Link Sheet"], ["materials", "Lesson Materials"], ["guide", "Teacher’s Lesson Guide"]];
+function WsLibrary({ onAssign, openGuide }) {
+  const { books, err } = useTgBooks();
+  const [q, setQ] = React.useState(""); const [lvl, setLvl] = React.useState("all"); const [strand, setStrand] = React.useState("all");
+  const [show, setShow] = React.useState(null); // { code, kind, title }
+  if (err) return <div className="empty">The worksheets couldn’t load. Check the connection and try again.</div>;
+  if (!books) return <div className="empty">Loading worksheets…</div>;
+  const has = b => b.wsPdf || !!HLWS.get(b.id);
+  const all = books.filter(has);
+  if (!all.length) return <div className="empty">Worksheets are part of Gemmanti. Ask your school admin to switch it on for your school.</div>;
+  const levels = [...new Set(all.map(b => b.l))].sort((a, b) => a - b);
+  const strands = [...new Set(all.map(b => b.s).filter(Boolean))].sort();
+  const n = x => String(x || "").toLowerCase(), t = n(q.trim());
+  const shown = all.filter(b => (lvl === "all" || String(b.l) === lvl) && (strand === "all" || b.s === strand) && (!t || n(b.t).includes(t) || n(b.id).includes(t) || n(b.k).includes(t)))
+    .sort((a, b) => a.l - b.l || a.id.localeCompare(b.id, "en", { numeric: true }));
+  const byLevel = levels.map(l => [l, shown.filter(b => b.l === l)]).filter(([, bs]) => bs.length);
+  return <>
+    <div className="filters">
+      <input className="hl-input s" placeholder="Search titles, codes or sounds" value={q} onChange={e => setQ(e.target.value)} aria-label="Search worksheets" />
+      <select className="hl-select" value={lvl} onChange={e => setLvl(e.target.value)} aria-label="Level"><option value="all">All levels</option>{levels.map(l => <option key={l} value={String(l)}>Level {l} ({all.filter(b => b.l === l).length})</option>)}</select>
+      <select className="hl-select" value={strand} onChange={e => setStrand(e.target.value)} aria-label="Strand"><option value="all">All strands</option>{strands.map(x => <option key={x} value={x}>{x}</option>)}</select>
+      <span className="wl-count">{shown.length} worksheet{shown.length === 1 ? "" : "s"}</span>
+    </div>
+    {!shown.length && <div className="empty">No worksheets match.</div>}
+    {byLevel.map(([l, bs]) => <section key={l} className="wl-level">
+      <h2 className="tg-h2">Level {l} <span>{bs.length} worksheet{bs.length === 1 ? "" : "s"}</span></h2>
+      <div className="wl-list">{bs.map(b => <div className="card wl-row" key={b.id}>
+        <div className="wg-cov"><Cover book={b} /></div>
+        <div className="wl-t"><div className="eyebrow">{b.id}{b.s ? " · " + b.s : ""}</div><h3>{b.t}</h3>{b.k && <p>{b.k}</p>}</div>
+        <div className="wg-acts">
+          {b.wsPdf && <button className="hl-btn sm" onClick={() => setShow({ code: b.id, kind: "worksheet", title: b.t })}><Icon n="sheet" s={15} />Look through</button>}
+          {!b.wsPdf && HLWS.get(b.id) && <button className="hl-btn sm" onClick={() => openGuide(b.id)}><Icon n="sheet" s={15} />Answers and guidance</button>}
+          {b.wsPdf && <button className="hl-btn ghost sm" onClick={() => setShow({ code: b.id, kind: "homelink", title: b.t })}>Home Link Sheet</button>}
+          {b.wsPdf && <button className="hl-btn ghost sm" onClick={() => setShow({ code: b.id, kind: "materials", title: b.t })}>Lesson Materials</button>}
+          <button className="hl-btn ghost sm" onClick={() => onAssign(b.id)}><Icon n="plus" s={15} />Assign</button>
+        </div>
+      </div>)}</div>
+    </section>)}
+    {show && <WsPdfViewer {...show} onKind={kind => setShow({ ...show, kind })} hasAnswers={!!HLWS.get(show.code)} openGuide={() => { const c = show.code; setShow(null); openGuide(c); }} onClose={() => setShow(null)} />}
+  </>;
+}
+
+/* Shows a book's PDF on the page, one picture per page, so it can be read on any phone. */
+let WL_PDFJS = null;
+function wlPdfjs() {
+  if (!WL_PDFJS) WL_PDFJS = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs").then(m => {
+    m.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"; return m;
+  }).catch(e => { WL_PDFJS = null; throw e; });
+  return WL_PDFJS;
+}
+async function wlFetchPdf(code, kind) {
+  const sb = window.HaarayaSupabase;
+  const s = sb && (await sb.auth.getSession()).data.session;
+  if (!s) throw new Error("Sign in on Haaraya as a teacher to see this.");
+  const r = await sb.functions.invoke("teacher-material", { body: { book: code, kind, paper: readPaper() } });
+  if (r.error) {
+    let m = r.error.message;
+    try { const j = r.error.context && await r.error.context.json(); if (j && j.error) m = j.error; } catch (e) {}
+    throw new Error(m);
+  }
+  const blob = r.data instanceof Blob ? r.data : new Blob([r.data], { type: "application/pdf" });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function WsPdfViewer({ code, kind, title, hasAnswers, onKind, openGuide, onClose }) {
+  const box = React.useRef(null);
+  const [st, setSt] = React.useState({ busy: true, err: "", pages: 0 });
+  React.useEffect(() => {
+    let on = true; const el = box.current; if (el) el.innerHTML = "";
+    setSt({ busy: true, err: "", pages: 0 });
+    (async () => {
+      try {
+        const [lib, data] = await Promise.all([wlPdfjs(), wlFetchPdf(code, kind)]);
+        const pdf = await lib.getDocument({ data }).promise;
+        if (!on) return;
+        setSt({ busy: false, err: "", pages: pdf.numPages });
+        const width = Math.min(900, (el && el.clientWidth) || 800);
+        for (let i = 1; i <= pdf.numPages && on; i++) {
+          const page = await pdf.getPage(i);
+          const base = page.getViewport({ scale: 1 });
+          const scale = width / base.width, ratio = window.devicePixelRatio || 1;
+          const vp = page.getViewport({ scale: scale * ratio });
+          const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+          c.style.width = "100%"; c.className = "wl-page"; c.setAttribute("aria-label", `Page ${i}`);
+          await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+          if (on && el) el.appendChild(c);
+        }
+      } catch (e) { if (on) setSt({ busy: false, err: (e && e.message) || "This couldn’t open just now.", pages: 0 }); }
+    })();
+    return () => { on = false; };
+  }, [code, kind]);
+  return <Modal title={`${title} · ${code}`} onClose={onClose} wide foot={<>
+    {hasAnswers && <button className="hl-btn ghost" onClick={openGuide}>Answers and guidance</button>}
+    <MaterialDownload code={code} kind={kind} /><button className="hl-btn" onClick={onClose}>Close</button></>}>
+    <div className="seg wl-kinds" role="group" aria-label="Which sheet">{WL_KINDS.map(([k, l]) => <button key={k} className={kind === k ? "on" : ""} aria-pressed={kind === k} onClick={() => onKind(k)}>{l}</button>)}</div>
+    {st.busy && <div className="empty" style={{ border: 0 }}>Opening…</div>}
+    {st.err && <div className="empty" style={{ border: 0 }}>{st.err}</div>}
+    <div className="wl-pages" ref={box}></div>
+  </Modal>;
 }
 
 /* One menu of printing and guides for a book. */

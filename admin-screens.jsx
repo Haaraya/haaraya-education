@@ -997,6 +997,7 @@ function AdminSitePages({ onNavigate }) {
     <AdminSiteGroup title="Gemmanti" intro="Opens Gemmanti with the Haaraya Test School and Haaraya Demo Primary classes. Choose the class at the top left. You can look at everything, but nothing is saved from the admin account.">
       <AdminSiteLink title="Class overview" note="The teacher’s first page" href={gem("")} />
       <AdminSiteLink title="Teach" note="Lesson guides for each book, with Show to class" href={gem("teach")} />
+      <AdminSiteLink title="All worksheets" note="Look through every worksheet, level by level" href={gem("worksheets") + "&ws=all"} />
       <AdminSiteLink title="Worksheets" note="Students’ worksheets and marking" href={gem("worksheets")} />
       <AdminSiteLink title="Homework" note="Homework sheets and marking" href={gem("homework")} />
       <AdminSiteLink title="SPaG" note="Spelling and grammar weeks, sheets and practice" href={gem("spag")} />

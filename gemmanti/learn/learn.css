@@ -1188,3 +1188,15 @@ a.hl-brand{text-decoration:none;color:inherit}
 .hw-kind{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFF8E1;color:#7a5a00;margin-right:4px}
 tr.hw-more td{border-top-color:transparent}
 .live-look{background:#FFF8E1;border:1px solid #F0D58C;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:#5A4600;margin-bottom:16px}
+
+.wg-view{margin:0 0 14px}
+.wl-count{margin-left:auto;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.wl-level{margin-bottom:22px}
+.wl-list{display:grid;gap:10px}
+.wl-row{display:flex;gap:14px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.wl-t{flex:1 1 220px;min-width:0}
+.wl-t h3{font-size:16px;margin:2px 0}
+.wl-t p{font-size:13px;color:var(--ink-soft);margin:0}
+.wl-kinds{margin-bottom:12px;flex-wrap:wrap}
+.wl-pages{display:grid;gap:14px}
+.wl-page{display:block;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18);border-radius:4px}
