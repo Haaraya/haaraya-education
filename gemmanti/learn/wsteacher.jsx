@@ -84,13 +84,15 @@ function WsPicker({ code, setCode, asg, toRecord }) {
   </div>;
 }
 
+/* Worksheets built from a Level 1 book unit carry the printed guide's answers and Watch for (w.kit)
+   instead of per-rating descriptions, so the rating buttons show the rating names only. */
 function RubricPick({ w, k, val, set, disabled, challenge }) {
-  const desc = w.r[k];
+  const desc = w.r ? w.r[k] : ["", "", ""];
   const opts = [["NY", desc[0]], ["D", desc[1]], ["S", desc[2]]];
-  if (k === "sw") opts.push(["B", "Challenge: " + w.r.b]);
+  if (k === "sw") opts.push(["B", w.r ? "Challenge: " + w.r.b : "Through the Challenge"]);
   return <div className={"rub" + (disabled ? " off" : "")}>
     <div className="rub-g" style={{ gridTemplateColumns: `repeat(${opts.length},minmax(0,1fr))` }}>{opts.map(([r, d]) => <button key={r} disabled={disabled} className={"rub-c r-" + r + (val === r ? " on" : "")} onClick={() => set(val === r ? null : r)} aria-pressed={val === r}>
-      <span className="rub-t"><RateChip r={r} sm />{WT.RATINGS[r]}</span><span className="rub-d">{d}</span>{r === "B" && !challenge && <span className="rub-n">Challenge not attempted</span>}</button>)}</div>
+      <span className="rub-t"><RateChip r={r} sm />{WT.RATINGS[r]}</span>{d && <span className="rub-d">{d}</span>}{r === "B" && !challenge && <span className="rub-n">Challenge not attempted</span>}</button>)}</div>
     <div className="rub-x">{["-", "A"].map(r => <button key={r} disabled={disabled} className={"chip" + (val === r ? " on" : "")} onClick={() => set(val === r ? null : r)}>{r} {WT.RATINGS[r]}</button>)}{k !== "sw" && <span className="ws-hint">Beyond is not possible for this section.</span>}</div>
   </div>;
 }
@@ -106,20 +108,22 @@ function WsReview({ L, code, onClose }) {
   const marks = rt.marks || {};
   const markCtx = { marks, edit: true, setMark: (key, v) => { const m = { ...marks }; if (v == null) delete m[key]; else m[key] = v; setRt(Object.assign({}, rt, { marks: m })); } };
   const sc = hlWsScore({ ...rec, ratings: rt, status: rec.status === "not_started" ? "in_progress" : rec.status }, code);
+  const G = w.g || { crit: {}, next: {}, listen: w.kit && w.kit.listen };
   return <Drawer onClose={onClose}><WsMarkCtx.Provider value={markCtx}><div className="ws-rev">
     <div className="ws-rev-h"><Avatar name={L.name} size="lg" /><div style={{ flex: 1 }}><h2>{L.name}</h2><p>{w.title} · L{w.level} · <WsStatus s={rec.status} />{rec.handedAt || rec.at ? ` · ${rec.status === "reviewed" ? "recorded " + (rec.reviewedAt || "") : "handed in " + (rec.handedAt || rec.at)}` : ""}</p></div><button className="x-btn" onClick={onClose} aria-label="Close"><Icon n="x" /></button></div>
     <div className="note">Record only what you observed. Rate from the sheet, except Read It Again, which you rate only after hearing this child read alone. An answer given together by a group is not evidence for any one child. Ticks and crosses are a first check of the closed items — your judgement decides.</div>
     <div className="ws-score-bar"><div><span className="eyebrow">Score</span><b>{sc && sc.max ? `${hlHalf(sc.pts)} / ${sc.max}` : "—"}</b>{sc && sc.max ? <em>{sc.pct}%</em> : null}</div>
       <p>{sc && sc.toMark ? `${sc.toMark} written ${sc.toMark === 1 ? "answer" : "answers"} still to mark. Use Right, Partly or Not yet beside each one.` : "Every answer is marked. Right counts 1, Partly ½, Not yet 0."}</p></div>
+    {w.kit && <div className="ws-key ws-kit"><b>From the Teacher’s Lesson Guide</b>{w.kit.crit && <span><b>Success criteria:</b> {w.kit.crit}</span>}{w.kit.watch && <span><b>Watch for:</b> {w.kit.watch}</span>}</div>}
     <label className="ws-tog"><input type="checkbox" checked={keys} onChange={e => setKeys(e.target.checked)} />Show answers from the guide</label>
     {rec.status === "not_started" && <div className="empty">{L.name.split(" ")[0]} has not opened this worksheet. You can still record what you observed in a guided session.</div>}
     {WT.SECS.map(s => { const sg = WT.suggest(w, s.k, rec.resp || {}, marks);
       return <section className="ws-rev-s" key={s.k}>
-        <div className="ws-rev-sh"><h3>{s.i}. {s.n}</h3><span className="ws-crit">Success criterion: {w.g.crit[s.k]}</span></div>
+        <div className="ws-rev-sh"><h3>{s.i}. {s.n}</h3>{G.crit[s.k] && <span className="ws-crit">Success criterion: {G.crit[s.k]}</span>}</div>
         <div className="ws-rev-work">
           {s.k === "ra" ? <>
             <ReadAgain w={w} L={L} rec={rec} ro teacher setResp={() => {}} onReads={() => {}} />
-            <div className="ws-key"><b>Listen for</b><span>{w.g.listen}</span></div></>
+            {G.listen && <div className="ws-key"><b>Listen for</b><span>{G.listen}</span></div>}</>
             : <WorksheetSection w={w} k={s.k} L={L} rec={{ resp: rec.resp || {} }} ro teacher showFb showKey={keys} />}
         </div>
         <div className="ws-rate">
@@ -127,7 +131,7 @@ function WsReview({ L, code, onClose }) {
             : sg.r ? <div className="ws-sugg"><span>Suggested from the marks: <RateChip r={sg.r} sm /> <b>{WT.RATINGS[sg.r]}</b> — {sg.note}</span>{rt[s.k] !== sg.r && <button className="hl-btn quiet sm" onClick={() => set(s.k, sg.r)}>Use</button>}</div>
             : <div className="ws-sugg"><span>{sg.note}</span></div>}
           <RubricPick w={w} k={s.k} val={rt[s.k]} set={v => set(s.k, v)} disabled={s.k === "ra" && !heard} challenge={!!sg.challenge} />
-          {(rt[s.k] === "NY" || rt[s.k] === "D") && <div className="ws-next"><b>If a child struggles</b><span>{w.g.next[s.k]}</span></div>}
+          {(rt[s.k] === "NY" || rt[s.k] === "D") && G.next[s.k] && <div className="ws-next"><b>If a child struggles</b><span>{G.next[s.k]}</span></div>}
         </div>
       </section>; })}
     <section className="ws-rev-s">
@@ -146,6 +150,7 @@ function WsReview({ L, code, onClose }) {
 }
 
 function WsGuide({ w, onClose }) {
+  if (!w.g && w.kit) return <WsKitGuide w={w} onClose={onClose} />;
   const items = WT.SECS.filter(s => s.k !== "ra").flatMap(s => WT.secItems(w, s.k).filter(it => it.t !== "text").map((it, i) => [s, it]));
   return <Modal title={`Teacher’s Answers and Progress Guidance · ${w.title}`} onClose={onClose} wide>
     <div className="guide">
@@ -157,6 +162,21 @@ function WsGuide({ w, onClose }) {
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Section</th><th>Not Yet</th><th>Developing</th><th>Secure</th><th>Beyond</th></tr></thead><tbody>{WT.SECS.map(s => <tr key={s.k}><td><b>{s.n}</b></td>{w.r[s.k].map((d, i) => <td key={i}>{d}</td>)}<td>{s.k === "sw" ? "Through the Challenge: " + w.r.b : "Not possible"}</td></tr>)}</tbody></table></div>
       <h4>Linking to the lesson</h4>
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Section</th><th>Lesson success criterion</th><th>If a child struggles</th></tr></thead><tbody>{WT.SECS.map(s => <tr key={s.k}><td><b>{s.n}</b></td><td>{w.g.crit[s.k]}</td><td>{w.g.next[s.k]}</td></tr>)}</tbody></table></div>
+      <div className="note" style={{ marginTop: 14 }}>Judge accuracy, fluency and help separately. Hesitation lowers only the Read It Again rating. Never tell a child a decodable word: What sounds do you see? Blend them.</div>
+    </div>
+  </Modal>;
+}
+
+/* Level 1 guide: the answers, Watch for and success criteria exactly as printed in the Teacher's Lesson Guide. */
+function WsKitGuide({ w, onClose }) {
+  const K = w.kit;
+  return <Modal title={`Teacher’s Answers and Progress Guidance · ${w.title}`} onClose={onClose} wide>
+    <div className="guide">
+      <p className="eyebrow">Level {w.level} · {w.tafiya} · {w.band} band · {w.strand} · {w.focus}</p>
+      <div className="guide-g">{K.prep && <div><h4>Preparation</h4><p>{K.prep}</p></div>}{K.support && <div><h4>Support</h4><p>{K.support}</p></div>}<div><h4>Success criteria</h4><p>{K.crit}</p></div><div><h4>Read It Again: what to listen for</h4><p>{K.listen}</p></div></div>
+      <h4>Answers and what to look for</h4>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Task</th><th>Answer</th></tr></thead><tbody>{K.ans.map(([n, a]) => <tr key={n}><td><b>{n}</b></td><td>{a}</td></tr>)}</tbody></table></div>
+      {K.watch && <><h4>Watch for</h4><p>{K.watch}</p></>}
       <div className="note" style={{ marginTop: 14 }}>Judge accuracy, fluency and help separately. Hesitation lowers only the Read It Again rating. Never tell a child a decodable word: What sounds do you see? Blend them.</div>
     </div>
   </Modal>;

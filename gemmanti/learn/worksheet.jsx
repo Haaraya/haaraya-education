@@ -21,19 +21,39 @@ function WsMark({ u }) {
 /* Which worksheet is on screen, so a picture can find its drawing. */
 const WsCodeCtx = React.createContext(null);
 function wsPicId(code, label) { return code && window.HLWS_PICS && (window.HLWS_PICS[code] || {})[label] || null; }
+/* A picture given as "label|image ID" (Level 1) names its own drawing. The label is read out to
+   screen readers only, unless it starts with "!", which means the printed sheet shows it too. */
+function wsPicParse(code, label) {
+  const s = String(label || "");
+  const k = s.lastIndexOf("|");
+  if (k < 0) return { id: wsPicId(code, s), text: s, show: true };
+  const l = s.slice(0, k); const show = l.charAt(0) === "!";
+  return { id: s.slice(k + 1), text: show ? l.slice(1) : l, show };
+}
+function wsPicFolder(id, code) {
+  if (/^WS-/.test(id)) return id.slice(3).replace(/-\d+$/, "");
+  if (/^BOOK-/.test(id)) return id.slice(5).replace(/_P\d+$/, "");
+  return code;
+}
 function WsArt({ id, code }) {
   const [broken, setBroken] = React.useState(false);
   if (!id || broken) return <span className="ws-pic-art" aria-hidden="true"></span>;
   /* A picture's ID names the book it belongs to (WS-TP-04-01-04 is in TP-04-01), so homework can borrow pictures from any book. */
-  const folder = /^WS-/.test(id) ? id.slice(3).replace(/-\d+$/, "") : code;
+  const folder = wsPicFolder(id, code);
   return <span className="ws-pic-art has-img" aria-hidden="true"><img src={WSX.picUrl(folder, id)} alt="" loading="lazy" onError={() => setBroken(true)} /></span>;
 }
 function Pic({ label, on, good, bad, missed, onClick, ro, small }) {
   const code = React.useContext(WsCodeCtx);
   const tap = onClick && !ro;
   const El = tap ? "button" : "div";
-  return <El className={wsCls("ws-pic", on && "on", good && "good", bad && "bad", missed && "missed", small && "sm")} onClick={tap ? onClick : undefined} aria-pressed={tap ? !!on : undefined}>
-    <WsArt id={wsPicId(code, label)} code={code} /><span className="ws-pic-l">{label}</span></El>;
+  const p = wsPicParse(code, label);
+  return <El className={wsCls("ws-pic", on && "on", good && "good", bad && "bad", missed && "missed", small && "sm", !p.show && "nolab")} onClick={tap ? onClick : undefined} aria-pressed={tap ? !!on : undefined} aria-label={p.show ? undefined : p.text || "picture"} role={tap ? undefined : "img"}>
+    <WsArt id={p.id} code={code} />{p.show && <span className="ws-pic-l">{p.text}</span>}</El>;
+}
+/* Pictures shown with a task, to look at (not to tap). */
+function WsPics({ list }) {
+  if (!list || !list.length) return null;
+  return <div className="ws-pics ws-showpics">{list.map((x, i) => <Pic key={i} label={x} small />)}</div>;
 }
 /* One drawing shown above a line, for questions where the child compares things in the same picture. */
 function WsRef({ id }) {
@@ -59,13 +79,18 @@ function ItemPick({ it, v, set, ro, fb }) {
   const guard = useTapGuard();
   const tap = (li, oi) => guard(li + ":" + oi, () => { const n = it.lines.map((_, k) => (val[k] || []).slice()); const cur = n[li]; n[li] = it.single ? [oi] : cur.includes(oi) ? cur.filter(x => x !== oi) : [...cur, oi]; set(n); });
   const P = it.pic ? Pic : WordChip;
+  if (it.grid) return <div className="ws-grid-wrap"><div className="ws-grid" style={{ "--cols": it.lines[0].o.length }}>{it.lines.map((L, li) => L.o.map((o, oi) => { const on = (val[li] || []).includes(oi); const good = L.a.includes(oi);
+      return <button key={li + ":" + oi} type="button" className={wsCls("ws-cell", on && "on", fb && on && !good && "bad", fb && good && !on && "missed")} disabled={ro} aria-pressed={on} aria-label={`Row ${li + 1}, square ${oi + 1}: ${o}`} onClick={() => tap(li, oi)}>{o}</button>; }))}</div>
+    {fb && <div className="ws-row">{fb.units.map((u, i) => <WsMark key={i} u={u} />)}</div>}</div>;
   return <div className="ws-lines">{it.lines.map((L, li) => <div className="ws-line" key={li}>
     <BookTag i={li} />
+    {L.lead && <b className="ws-read ws-linelead">{L.lead}</b>}
     <div className={L.ref ? "ws-refline" : undefined}>{L.ref && <WsRef id={L.ref} />}
     <div className={it.pic ? "ws-pics" : "ws-words"}>{L.o.map((o, oi) => { const on = (val[li] || []).includes(oi); const good = L.a.includes(oi);
       return <P key={oi} label={o} on={on} good={fb && good} bad={fb && on && !good} missed={fb && good && !on && (val[li] || []).length > 0} onClick={() => tap(li, oi)} ro={ro} />; })}</div></div>
     {fb && <WsMark u={fb.units[li]} />}
-  </div>)}</div>;
+  </div>)}
+  {it.end && <div className="ws-end"><span>Finish</span><Pic label={it.end} small /></div>}</div>;
 }
 function ItemMatch({ it, v, set, ro, fb }) {
   const val = v || [];
@@ -86,23 +111,31 @@ function ItemMatch({ it, v, set, ro, fb }) {
 function ItemFill({ it, v, set, ro, fb }) {
   const val = v || it.blanks.map(() => "");
   const [sel, setSel] = React.useState(null);
-  const put = w => { const j = sel != null ? sel : it.blanks.findIndex((b, k) => !b.fixed && !val[k]); if (j < 0) return; const n = it.blanks.map((_, k) => val[k] || ""); n[j] = w; set(n); setSel(null); };
+  /* Some gaps must stay empty, so a word goes only into the gap the child picked. */
+  const pickFirst = it.blanks.some(b => b.empty);
+  const len = b => (b.a && b.a[0] ? b.a[0].length : 99);
+  const put = (w, only) => { const n = it.blanks.map((_, k) => val[k] || "");
+    if (it.spell) { const j = only != null ? only : sel != null && n[sel].length < len(it.blanks[sel]) ? sel : it.blanks.findIndex((b, k) => !b.fixed && !b.bank && n[k].length < len(b)); if (j < 0) return; n[j] = n[j] + w; set(n); setSel(n[j].length < len(it.blanks[j]) ? j : null); return; }
+    const j = sel != null ? sel : pickFirst ? -1 : it.blanks.findIndex((b, k) => !b.fixed && !val[k]); if (j < 0) return; n[j] = w; set(n); setSel(null); };
   const slotTap = i => { if (val[i]) { const n = it.blanks.map((_, k) => val[k] || ""); n[i] = ""; set(n); setSel(i); } else setSel(sel === i ? null : i); };
+  const hasBank = it.bank || it.blanks.some(b => b.bank);
   let u = -1;
   return <div>
     {it.lead && <p className="ws-lead">{it.lead}</p>}
-    {it.bank && !ro && <div className="ws-bank"><span>Word bank</span>{it.bank.map(w => <button key={w} className="ws-word" onClick={() => put(w)}>{w}</button>)}</div>}
-    <div className={wsCls("ws-blanks", it.blanks.some(b => b.pic) && "pics", it.bubble && "bubbles")}>{it.blanks.map((b, i) => { if (!b.fixed) u++; const unit = fb && !b.fixed ? fb.units[u] : null;
+    {it.bank && !ro && <div className="ws-bank"><span>{it.spell ? "Letters" : "Word bank"}</span>{it.bank.map(w => <button key={w} className="ws-word" onClick={() => put(w)}>{w}</button>)}</div>}
+    <div className={wsCls("ws-blanks", it.blanks.some(b => b.pic || b.pics) && "pics", it.bubble && "bubbles")}>{it.blanks.map((b, i) => { if (!b.fixed) u++; const unit = fb && !b.fixed ? fb.units[u] : null;
       return <div className="ws-blank" key={i}>
         {b.pic && <Pic label={b.pic} small />}
+        {b.pics && <div className="ws-pics">{b.pics.map((x, k) => <Pic key={k} label={x} small />)}</div>}
+        {b.bank && !ro && <div className="ws-bank in"><span>Letters</span>{b.bank.map((w, k) => <button key={k} className="ws-word" onClick={() => put(w, i)}>{w}</button>)}</div>}
         <div className="ws-sent">{b.pre && <span>{b.pre}</span>}
           {b.fixed ? <span className="ws-slot fixed">{b.fixed}</span>
-            : it.bank ? <button className={wsCls("ws-slot", sel === i && "sel", !val[i] && "empty")} disabled={ro} onClick={() => slotTap(i)} aria-label={val[i] ? `Gap: ${val[i]}. Tap to clear` : "Empty gap"}>{val[i] || "\u00A0"}</button>
+            : hasBank ? <button className={wsCls("ws-slot", sel === i && "sel", !val[i] && "empty")} disabled={ro} onClick={() => slotTap(i)} aria-label={val[i] ? `Gap: ${val[i]}. Tap to clear` : "Empty gap"}>{val[i] || "\u00A0"}</button>
             : <input className="ws-in" value={val[i] || ""} readOnly={ro} onChange={e => { const n = it.blanks.map((_, k) => val[k] || ""); n[i] = e.target.value; set(n); }} aria-label={b.pre || b.pic || "Answer"} />}
           {b.post && <span>{b.post}</span>}
           {unit && <WsMark u={unit} />}</div>
       </div>; })}</div>
-    {it.bank && !ro && <p className="ws-hint">Tap a word to put it in the next gap. Tap a gap to empty it.</p>}
+    {hasBank && !ro && <p className="ws-hint">{it.spell ? "Tap the letters in order. Tap a box to empty it." : pickFirst ? "Tap a gap, then tap the word. Leave some gaps empty. Tap a gap to empty it." : "Tap a word to put it in the next gap. Tap a gap to empty it."}</p>}
   </div>;
 }
 function ItemSort({ it, v, set, ro, fb }) {
@@ -130,8 +163,9 @@ function ItemOrder({ it, v, set, ro, fb }) {
 }
 function ItemYesNo({ it, v, set, ro, fb }) {
   const val = v || [];
+  const lab = b => it.tc ? (b ? "✓ Tick" : "✗ Cross") : b ? "Yes" : "No";
   return <div className="ws-lines">{it.lines.map((l, i) => <div className="ws-line" key={i}><BookTag i={i} />
-    <div className="ws-yn"><span className="ws-read">{l}</span><div className="ws-yn-b">{[true, false].map(b => <button key={String(b)} disabled={ro} className={wsCls("ws-word", val[i] === b && "on", fb && val[i] === b && (it.a[i] === b ? "good" : "bad"))} onClick={() => { const n = it.lines.map((_, k) => val[k]); n[i] = val[i] === b ? null : b; set(n); }}>{b ? "Yes" : "No"}</button>)}</div></div>
+    <div className="ws-yn">{it.pics && it.pics[i] && <Pic label={it.pics[i]} small />}{l && <span className="ws-read">{l}</span>}<div className="ws-yn-b">{[true, false].map(b => <button key={String(b)} disabled={ro} aria-label={(it.pics && it.pics[i] ? wsPicParse(null, it.pics[i]).text + ": " : "") + lab(b)} className={wsCls("ws-word", val[i] === b && "on", fb && val[i] === b && (it.a[i] === b ? "good" : "bad"))} onClick={() => { const n = it.lines.map((_, k) => val[k]); n[i] = val[i] === b ? null : b; set(n); }}>{lab(b)}</button>)}</div></div>
     {fb && <WsMark u={fb.units[i]} />}</div>)}</div>;
 }
 function ItemChoose({ it, v, set, ro, fb }) {
@@ -165,30 +199,47 @@ function ItemTable({ it, v, set, ro, fb }) {
         onChange={e => { const n = it.rows.map((r, k) => (val[k] || []).slice()); n[ri][ci] = e.target.value; set(n); }} />{unit && <WsMark u={unit} />}</div></td>; })}</tr>)}
   </tbody></table></div>;
 }
-function DrawPad({ value, onChange, ro }) {
+function DrawPad({ value, onChange, ro, bg, tall }) {
   const ref = React.useRef(); const on = React.useRef(false);
-  React.useEffect(() => { if (ro) return; const c = ref.current, x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  const code = React.useContext(WsCodeCtx);
+  const W = 600, H = tall ? 760 : bg ? 480 : 340;
+  /* With a picture underneath, the child draws on a clear layer and only the marks are saved. */
+  const wipe = (c, x) => { if (bg) x.clearRect(0, 0, c.width, c.height); else { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); } };
+  React.useEffect(() => { if (ro) return; const c = ref.current, x = c.getContext("2d"); wipe(c, x);
     if (value) { const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, c.width, c.height); im.src = value; } }, []);
-  if (ro) return value ? <img className="ws-drawn" src={value} alt="Child's drawing" /> : <div className="ws-drawn empty">No drawing</div>;
+  const under = bg ? <img className="ws-under" src={WSX.picUrl(wsPicFolder(bg, code), bg)} alt="" /> : null;
+  if (ro) { if (bg) return <div className={wsCls("ws-pdraw", tall && "tall")} style={{ aspectRatio: W + "/" + H }}>{under}{value ? <img className="ws-over" src={value} alt="Child's drawing" /> : <span className="ws-pd-none">No drawing</span>}</div>;
+    return value ? <img className="ws-drawn" src={value} alt="Child's drawing" /> : <div className="ws-drawn empty">No drawing</div>; }
   const pos = e => { const r = ref.current.getBoundingClientRect(); return [(e.clientX - r.left) * ref.current.width / r.width, (e.clientY - r.top) * ref.current.height / r.height]; };
   const ctx = () => { const x = ref.current.getContext("2d"); x.lineWidth = 6; x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = "#1A2A1A"; return x; };
   const down = e => { on.current = true; ref.current.setPointerCapture(e.pointerId); const x = ctx(); const [a, b] = pos(e); x.beginPath(); x.moveTo(a, b); x.lineTo(a + .1, b + .1); x.stroke(); };
   const move = e => { if (!on.current) return; const x = ctx(); const [a, b] = pos(e); x.lineTo(a, b); x.stroke(); };
-  const up = () => { if (!on.current) return; on.current = false; onChange(ref.current.toDataURL("image/jpeg", .6)); };
-  const clear = () => { const c = ref.current, x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); onChange(null); };
-  return <div className="ws-draw"><canvas ref={ref} width={600} height={340} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Drawing box: draw with your finger or mouse"></canvas>
+  const up = () => { if (!on.current) return; on.current = false; onChange(bg ? ref.current.toDataURL("image/png") : ref.current.toDataURL("image/jpeg", .6)); };
+  const clear = () => { const c = ref.current, x = c.getContext("2d"); wipe(c, x); onChange(null); };
+  const cv = <canvas ref={ref} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label={bg ? "Draw on the picture with your finger or mouse" : "Drawing box: draw with your finger or mouse"}></canvas>;
+  return <div className="ws-draw">{bg ? <div className={wsCls("ws-pdraw", tall && "tall")} style={{ aspectRatio: W + "/" + H }}>{under}{cv}</div> : cv}
     <button className="hl-btn quiet sm" onClick={clear}>Clear my drawing</button></div>;
 }
 function ItemDraw({ it, v, set, ro, fb }) {
   const val = v || {};
   return <div>{it.lead && <p className="ws-lead">{it.lead}</p>}
+    {it.copy && <p className="ws-copy"><span>Copy:</span> <b>{it.copy}</b></p>}
     <DrawPad value={val.img} ro={ro} onChange={img => set({ ...val, img })} />
-    <label className="ws-field" style={{ marginTop: 10 }}><span>{it.labelPre || "Label"}</span><input className="ws-in" value={val.label || ""} readOnly={ro} onChange={e => set({ ...val, label: e.target.value })} />{fb && <WsMark u={fb.units[1] || fb.units[0]} />}</label></div>;
+    {it.noLabel ? fb && <div className="ws-row"><WsMark u={fb.units[0]} /></div>
+      : <label className="ws-field" style={{ marginTop: 10 }}><span>{it.labelPre || "Label"}</span><input className="ws-in" value={val.label || ""} readOnly={ro} onChange={e => set({ ...val, label: e.target.value })} />{fb && <WsMark u={fb.units[1] || fb.units[0]} />}</label>}</div>;
+}
+/* Draw or write on a picture: a maze, a sign, a speech bubble, a ring round something. */
+function ItemPDraw({ it, v, set, ro, fb }) {
+  const val = v || {};
+  return <div>{it.copy && <p className="ws-copy"><span>Copy:</span> <b>{it.copy}</b></p>}
+    {it.imgs ? <div className="ws-pdraws">{it.imgs.map((id, i) => <DrawPad key={id} bg={id} value={(val.imgs || [])[i]} ro={ro} onChange={img => { const n = it.imgs.map((_, k) => (val.imgs || [])[k] || null); n[i] = img; set({ imgs: n }); }} />)}</div>
+      : <DrawPad bg={it.img} tall={it.tall} value={val.img} ro={ro} onChange={img => set({ img })} />}
+    {fb && <div className="ws-row"><WsMark u={fb.units[0]} /></div>}</div>;
 }
 function ItemText({ it }) {
   return <div className="ws-rc"><div className="ws-h">Read and Compare</div><h4>{it.title}</h4>{it.paras.map((p, i) => <p key={i}>{p}</p>)}</div>;
 }
-const WS_RENDER = { pick: ItemPick, match: ItemMatch, fill: ItemFill, sort: ItemSort, order: ItemOrder, yesno: ItemYesNo, choose: ItemChoose, write: ItemWrite, fields: ItemFields, table: ItemTable, draw: ItemDraw, text: ItemText };
+const WS_RENDER = { pick: ItemPick, match: ItemMatch, fill: ItemFill, sort: ItemSort, order: ItemOrder, yesno: ItemYesNo, choose: ItemChoose, write: ItemWrite, fields: ItemFields, table: ItemTable, draw: ItemDraw, pdraw: ItemPDraw, text: ItemText };
 
 function WsKey({ it }) { return it.key ? <div className="ws-key"><b>Answer</b><span>{it.key}</span>{it.at && <em>{it.at}</em>}</div> : null; }
 function WsItemArt({ it }) {
@@ -225,6 +276,7 @@ function WsItem({ it, n, v, set, ro, fb, teacher, showKey, need, voice }) {
     {it.h && it.t !== "text" && <div className="ws-h">{it.h}</div>}
     {it.t !== "text" && <p className="ws-q">{n != null && <span className="ws-qn">{n}</span>}<span>{it.q}</span>{voice && !teacher && <WsSpeak text={it.q} />}</p>}
     <WsItemArt it={it} />
+    {it.t !== "yesno" && <WsPics list={it.pics} />}
     <R it={it} v={v} set={set || (() => {})} ro={ro} fb={fb} />
     {it.say && <p className="ws-hint">Tell your teacher why.</p>}
     {showKey && <WsKey it={it} />}
@@ -277,7 +329,7 @@ function wsAnswered(w, k, rec) {
   if (k === "ra") return (rec.reads || []).some(Boolean);
   return WSX.secItems(w, k).filter(it => !it.challenge && it.t !== "text").some(it => WSX.check(it, rec.resp[it.id]).answered);
 }
-function wsKeyed(it, fb) { const wr = !!WSX.WRITTEN[it.t]; fb.units = fb.units.map((u, i) => ({ ...u, key: it.id + ":" + i, written: wr })); return fb; }
+function wsKeyed(it, fb) { const wr = WSX.isWritten(it); fb.units = fb.units.map((u, i) => ({ ...u, key: it.id + ":" + i, written: wr })); return fb; }
 function WorksheetSection({ w, k, L, rec, ro, setResp, onReads, teacher, showFb, showKey, need }) {
   if (k === "ra") return <ReadAgain w={w} L={L} rec={rec} ro={ro} setResp={setResp} onReads={onReads} teacher={teacher} />;
   let qn = 0;
@@ -348,4 +400,4 @@ function WorksheetPlayer({ L, code }) {
       {ask.groups.some(g => withTeacher(g.k)) && <p className="note" style={{ marginTop: 10 }}>If your teacher said to leave a part, that is fine.</p>}</Modal>}
   </div>;
 }
-Object.assign(window, { WsMarkCtx, WorksheetPlayer, WorksheetSection, WsItem, WsKey, WsMark, ReadAgain, wsAnswered, Pic });
+Object.assign(window, { wsPicParse, WsMarkCtx, WorksheetPlayer, WorksheetSection, WsItem, WsKey, WsMark, ReadAgain, wsAnswered, Pic });
