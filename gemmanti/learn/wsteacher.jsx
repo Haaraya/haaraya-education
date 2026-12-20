@@ -99,7 +99,7 @@ function RubricPick({ w, k, val, set, disabled, challenge }) {
 function WsReview({ L, code, onClose }) {
   const { wsReview } = useHL();
   const w = WT.get(code); const rec = hlWsRec(L, code);
-  const [rt, setRt] = React.useState(Object.assign({}, rec.ratings || {}));
+  const [rt, setRt] = React.useState(Object.assign({}, rec.ratings || {}, w.taOral ? { ta: "-" } : {}));
   const [help, setHelp] = React.useState(rec.help || null); const [note, setNote] = React.useState(rec.note || "");
   const [heard, setHeard] = React.useState(!!(rec.ratings && rec.ratings.ra && rec.ratings.ra !== "-"));
   const [keys, setKeys] = React.useState(true);
@@ -117,7 +117,7 @@ function WsReview({ L, code, onClose }) {
     {w.kit && <div className="ws-key ws-kit"><b>From the Teacher’s Lesson Guide</b>{w.kit.crit && <span><b>Success criteria:</b> {w.kit.crit}</span>}{w.kit.watch && <span><b>Watch for:</b> {w.kit.watch}</span>}</div>}
     <label className="ws-tog"><input type="checkbox" checked={keys} onChange={e => setKeys(e.target.checked)} />Show answers from the guide</label>
     {rec.status === "not_started" && <div className="empty">{L.name.split(" ")[0]} has not opened this worksheet. You can still record what you observed in a guided session.</div>}
-    {WT.SECS.map(s => { const sg = WT.suggest(w, s.k, rec.resp || {}, marks);
+    {WT.SECS.map(s => { const sg = WT.suggest(w, s.k, rec.resp || {}, marks); const oral = s.k === "ta" && w.taOral;
       return <section className="ws-rev-s" key={s.k}>
         <div className="ws-rev-sh"><h3>{s.i}. {s.n}</h3>{G.crit[s.k] && <span className="ws-crit">Success criterion: {G.crit[s.k]}</span>}</div>
         <div className="ws-rev-work">
@@ -126,13 +126,14 @@ function WsReview({ L, code, onClose }) {
             {G.listen && <div className="ws-key"><b>Listen for</b><span>{G.listen}</span></div>}</>
             : <WorksheetSection w={w} k={s.k} L={L} rec={{ resp: rec.resp || {} }} ro teacher showFb showKey={keys} />}
         </div>
+        {oral ? <div className="ws-rate"><div className="ws-sugg"><span>Not rated, as on the printed sheet: these questions are for talking about in the group, so the record shows <RateChip r="-" sm /> and they do not count in the score. The ticks and crosses show what {L.name.split(" ")[0]} tapped, as something to talk about.</span></div></div> :
         <div className="ws-rate">
           {s.k === "ra" ? <label className="ws-tog strong"><input type="checkbox" checked={heard} onChange={e => setHeard(e.target.checked)} />I heard {L.name.split(" ")[0]} read this alone{recorded ? " (or listened to the recording)" : ""}</label>
             : sg.r ? <div className="ws-sugg"><span>Suggested from the marks: <RateChip r={sg.r} sm /> <b>{WT.RATINGS[sg.r]}</b> — {sg.note}</span>{rt[s.k] !== sg.r && <button className="hl-btn quiet sm" onClick={() => set(s.k, sg.r)}>Use</button>}</div>
             : <div className="ws-sugg"><span>{sg.note}</span></div>}
           <RubricPick w={w} k={s.k} val={rt[s.k]} set={v => set(s.k, v)} disabled={s.k === "ra" && !heard} challenge={!!sg.challenge} />
           {(rt[s.k] === "NY" || rt[s.k] === "D") && G.next[s.k] && <div className="ws-next"><b>If a child struggles</b><span>{G.next[s.k]}</span></div>}
-        </div>
+        </div>}
       </section>; })}
     <section className="ws-rev-s">
       <div className="ws-rev-sh"><h3>Overall help</h3><span className="ws-crit">The most help you actually gave across the worksheet. Help is never an ability level.</span></div>

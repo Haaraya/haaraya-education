@@ -22,7 +22,7 @@ const BMD = window.HaarayaBenchmarks;
 const bmSb = () => window.HaarayaSupabase;
 const bmQS = new URLSearchParams(location.search);
 const BM_FROM_GEM = bmQS.get("from") === "gemmanti";
-const BM_LOGIN = "Haaraya%20Login.html?next=" + encodeURIComponent("Haaraya Benchmarks.html" + location.search);
+const BM_LOGIN = "Haaraya%20Home.html?signin=1&next=" + encodeURIComponent("Haaraya Benchmarks.html" + location.search);
 const BM_LEVEL_NAMES = ["", "Tashi", "Mataki", "Hanya", "Tafiya", "Kwararo", "Gada", "Kwari", "Tudun", "Kololuwa", "Fage", "Sarari", "Isa"];
 const BM_WINDOW = { mid: "Mid-level", end: "End of level" };
 const bmToday = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });

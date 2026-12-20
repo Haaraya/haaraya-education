@@ -36,8 +36,8 @@ function check(it,r){
   case "fill": var first=it.blanks.findIndex(function(b){return !b.fixed;});
    it.blanks.forEach(function(b,i){if(b.fixed)return;var v=r&&r[i];if(filled(v))ans=true;
     if(b.a==null){open=true;u(null,false,b.pre||b.pic||"Gap",!filled(v));return;}
-    /* A gap the child should leave empty (a:[""]) is right when left empty, and is never "not answered". */
-    if(!filled(v)&&b.a.indexOf("")>=0){u(true,false,b.pic||b.pre||"Gap "+(i+1),false);return;}
+    /* A gap the child should leave empty (a:[""]) is right when left empty, and is never "not answered", once the child has filled another gap. */
+    if(!filled(v)&&b.a.indexOf("")>=0){var some=it.blanks.some(function(bb,j){return !bb.fixed&&filled(r&&r[j]);});u(some,false,b.pic||b.pre||"Gap "+(i+1),!some);return;}
     u(b.a.some(function(x){return norm(x)===norm(v);}),it.book?isBook(i):(i===first&&first===0),b.pic||b.pre||"Gap "+(i+1),!filled(v));});break;
   case "sort": it.words.forEach(function(w,i){var v=r&&r[i];var f=filled(sortKey(v));if(f)ans=true;u(keyOf(it.a[i]).indexOf(sortKey(v))>=0,isBook(i,-1),w,!f);});break;
   case "order": var has=!!(r&&r.length);if(has)ans=true;u(has&&r.length===it.a.length&&r.every(function(x,i){return x===it.a[i];}),false,"Order",!has);break;
@@ -69,7 +69,8 @@ function isWritten(it){return !!WRITTEN[it.t]||(it.t==="choose"&&it.a==null);}
 function markOf(it,x,i,marks){if(x.blank)return 0;var m=marks&&marks[it.id+":"+i];if(isWritten(it)&&m!=null)return m;if(x.ok===null)return null;if(x.ok)return 1;return x.got>0?0.5:0;}
 function marksScore(w,resp,marks){
  var got=0,total=0,toMark=0;
- ["wf","ta","sw"].forEach(function(k){secItems(w,k).forEach(function(it){if(it.challenge||it.t==="text")return;
+ /* Think About It that the guide has talked about in the group (taOral) is not rated or counted, as on paper. */
+ ["wf","ta","sw"].forEach(function(k){if(k==="ta"&&w.taOral)return;secItems(w,k).forEach(function(it){if(it.challenge||it.t==="text")return;
   check(it,(resp||{})[it.id]).units.forEach(function(x,i){var m=markOf(it,x,i,marks);if(m==null){toMark++;return;}got+=m;total+=1;});});});
  return {got:got,total:total,toMark:toMark,pct:total?Math.round(got/total*100):null};
 }

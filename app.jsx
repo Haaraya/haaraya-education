@@ -431,6 +431,16 @@ function App() {
   const [signInOpen, setSignInOpen] = useStateApp(false);
   /* Login cards' QR codes open ?pupil=<username>: the pupil sign-in, username filled in. */
   const [pupilPrefill, setPupilPrefill] = useStateApp(() => { try { return new URLSearchParams(window.location.search).get("pupil"); } catch (e) { return null; } });
+  /* Other pages (Gemmanti, Benchmarks, Odyssey) send people here with ?signin=1&next=<page>:
+     the sign-in opens, and after signing in they go back to that page. Only a page on this site. */
+  const [nextUrl] = useStateApp(() => { try { const q = new URLSearchParams(window.location.search); const n = q.get("next");
+    return q.get("signin") && n && /^[A-Za-z0-9][^:\\]*$/.test(n) && n.indexOf("//") < 0 ? n : null; } catch (e) { return null; } });
+  useEffectApp(() => {
+    let q; try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (!q.get("signin")) return;
+    setSignInOpen(true);
+    try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) { /* ignore */ }
+  }, []);
   useEffectApp(() => {
     if (pupilPrefill == null) return;
     setSignInOpen(true);
@@ -772,7 +782,7 @@ function App() {
       <SignInPanel
         open={signInOpen}
         currentRole={role}
-        onChoose={applyRole}
+        onChoose={(r, p, d) => { if (nextUrl && p) { window.HaarayaSession.signInReal(p); window.location.href = nextUrl; return; } applyRole(r, p, d); }}
         pupilPrefill={pupilPrefill}
         onClose={() => { setSignInOpen(false); setPupilPrefill(null); }}
       />

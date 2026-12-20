@@ -2,7 +2,7 @@
    They reuse the worksheet screens; anything without real data behind it yet
    (lessons, journeys, reports, requests) is left out. */
 const LIVE_HOME = "../Haaraya%20Home.html";
-const LIVE_LOGIN = "../Haaraya%20Login.html?next=" + encodeURIComponent("gemmanti/Gemmanti.html");
+const LIVE_LOGIN = "../Haaraya%20Home.html?signin=1&next=" + encodeURIComponent("gemmanti/Gemmanti.html");
 const LIVE_ROLE_NAME = {
   teacher: "Teacher",
   school: "School admin",
