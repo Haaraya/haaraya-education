@@ -347,7 +347,9 @@ function WsReview({
   } = useHL();
   const w = WT.get(code);
   const rec = hlWsRec(L, code);
-  const [rt, setRt] = React.useState(Object.assign({}, rec.ratings || {}));
+  const [rt, setRt] = React.useState(Object.assign({}, rec.ratings || {}, w.taOral ? {
+    ta: "-"
+  } : {}));
   const [help, setHelp] = React.useState(rec.help || null);
   const [note, setNote] = React.useState(rec.note || "");
   const [heard, setHeard] = React.useState(!!(rec.ratings && rec.ratings.ra && rec.ratings.ra !== "-"));
@@ -421,6 +423,7 @@ function WsReview({
     className: "empty"
   }, L.name.split(" ")[0], " has not opened this worksheet. You can still record what you observed in a guided session."), WT.SECS.map(s => {
     const sg = WT.suggest(w, s.k, rec.resp || {}, marks);
+    const oral = s.k === "ta" && w.taOral;
     return /*#__PURE__*/React.createElement("section", {
       className: "ws-rev-s",
       key: s.k
@@ -451,7 +454,14 @@ function WsReview({
       teacher: true,
       showFb: true,
       showKey: keys
-    })), /*#__PURE__*/React.createElement("div", {
+    })), oral ? /*#__PURE__*/React.createElement("div", {
+      className: "ws-rate"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "ws-sugg"
+    }, /*#__PURE__*/React.createElement("span", null, "Not rated, as on the printed sheet: these questions are for talking about in the group, so the record shows ", /*#__PURE__*/React.createElement(RateChip, {
+      r: "-",
+      sm: true
+    }), " and they do not count in the score. The ticks and crosses show what ", L.name.split(" ")[0], " tapped, as something to talk about."))) : /*#__PURE__*/React.createElement("div", {
       className: "ws-rate"
     }, s.k === "ra" ? /*#__PURE__*/React.createElement("label", {
       className: "ws-tog strong"

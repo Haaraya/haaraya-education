@@ -202,6 +202,7 @@ Object.assign(window.HL_WS, {
 "key": "rice.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -444,6 +445,7 @@ Object.assign(window.HL_WS, {
 "key": "a and s written on the line: s a s a s.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -649,6 +651,7 @@ Object.assign(window.HL_WS, {
 "key": "taxi, tomato, tap, table, tree, then home. The path never crosses sun, sock, door, sandal, apple or ball.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -852,6 +855,7 @@ Object.assign(window.HL_WS, {
 "key": "Cross out the three taxis and the two sandals.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -1068,6 +1072,7 @@ Object.assign(window.HL_WS, {
 "key": "Water tap: t a p. Hand patting a goat: p a t.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -1294,6 +1299,7 @@ Object.assign(window.HL_WS, {
 "key": "Line 1: cross out tap. Line 2: cross out pat.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -1471,6 +1477,7 @@ false
 "key": "Nana snaps a bean 1, the full bowl 2, all asleep 3.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -1682,6 +1689,7 @@ false
 "key": "Keep Sani's on the mat. Nasa's on the sandpit. Nana's on the tin.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -1867,6 +1875,7 @@ false
 "key": "mat; map.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -2063,6 +2072,7 @@ false
 "key": "the pin 1, the tin 2, the mint 3.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -2266,6 +2276,7 @@ false
 "key": "I nap.: cross out the boy on a chair. I sip.: cross out the children sitting.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -2462,6 +2473,7 @@ true
 "key": "The child's own name in both gaps, such as Ada is Ada. The name's spelling is not marked.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -2635,6 +2647,7 @@ false
 "key": "Papa's face drawn, and a line he might say, such as Help! I am in a pit!",
 "at": "teacher judges"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -2857,6 +2870,7 @@ false
 "key": "Line 1: cross out sad, write mad. Line 2: cross out pats, write taps.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -3063,6 +3077,7 @@ false
 "key": "spade, goat, gate, girl, gum, then the gap. The path never crosses door, sun, drum, dog, desk or duck.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -3274,6 +3289,7 @@ false
 "key": "dot, then pot.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -3478,6 +3494,7 @@ false
 "key": "The cat got the cod. 1. The dog got the cod. 2. The cat sits. 3.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -3700,6 +3717,7 @@ false
 "key": "Line 1: cross out sit. Line 2: cross out dog.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -3879,6 +3897,7 @@ false
 "key": "Saka, with a reason, such as: he started the stomping. Accept another choice if the reason is sensible.",
 "at": "teacher judges"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -4084,6 +4103,7 @@ false
 "key": "sock, with ck at the end.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -4255,6 +4275,7 @@ false
 "key": "5: Get, the, The, the, pen.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -4463,6 +4484,7 @@ false
 "key": "cap, then cat.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -4622,6 +4644,7 @@ false
 "key": "One line from the pig to the pen, not crossing a wall.",
 "at": "teacher judges"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -4828,6 +4851,7 @@ false
 "key": "He spots it. 1. He gets it. 2. He sets it. 3.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -5001,6 +5025,7 @@ false
 "key": "The path runs rocket, rice, ring, rope, road, rain, rug. It never crosses moon, sun, mango or mud.",
 "at": "teacher judges"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -5217,6 +5242,7 @@ false
 "key": "Cross out He, write She.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -5415,6 +5441,7 @@ false
 "key": "The hen spots the hat. 1. The hen hops up. 2. The hen sits on the hat! 3.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -5624,6 +5651,7 @@ false
 "key": "Line 1: tick. Line 2: cross, because Hanan is a girl, so it is not his hat.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -5804,6 +5832,7 @@ false
 "key": "bus, bed.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -5959,6 +5988,7 @@ false
 "key": "1 was (the dog is gone).  2 is (the hen is there now).",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -6161,6 +6191,7 @@ false
 "key": "frog.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -6345,6 +6376,7 @@ false
 "key": "Line 1: tick. Line 2: cross (Isa is at the tap, not the bus).",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -6537,6 +6569,7 @@ false
 "key": "clip, then slip.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -6762,6 +6795,7 @@ false
 "key": "sun.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -6946,6 +6980,7 @@ false
 "key": "Any choice with a reason, such as: Mimi, because it is her spot.",
 "at": "teacher judges"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
@@ -7132,6 +7167,7 @@ true
 "key": "6.",
 "at": "one correct answer"
 },
+"taOral": true,
 "kit": {
 "ans": [
 [
