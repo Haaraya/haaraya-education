@@ -71,6 +71,29 @@ const WsCodeCtx = React.createContext(null);
 function wsPicId(code, label) {
   return code && window.HLWS_PICS && (window.HLWS_PICS[code] || {})[label] || null;
 }
+/* A picture given as "label|image ID" (Level 1) names its own drawing. The label is read out to
+   screen readers only, unless it starts with "!", which means the printed sheet shows it too. */
+function wsPicParse(code, label) {
+  const s = String(label || "");
+  const k = s.lastIndexOf("|");
+  if (k < 0) return {
+    id: wsPicId(code, s),
+    text: s,
+    show: true
+  };
+  const l = s.slice(0, k);
+  const show = l.charAt(0) === "!";
+  return {
+    id: s.slice(k + 1),
+    text: show ? l.slice(1) : l,
+    show
+  };
+}
+function wsPicFolder(id, code) {
+  if (/^WS-/.test(id)) return id.slice(3).replace(/-\d+$/, "");
+  if (/^BOOK-/.test(id)) return id.slice(5).replace(/_P\d+$/, "");
+  return code;
+}
 function WsArt({
   id,
   code
@@ -81,7 +104,7 @@ function WsArt({
     "aria-hidden": "true"
   });
   /* A picture's ID names the book it belongs to (WS-TP-04-01-04 is in TP-04-01), so homework can borrow pictures from any book. */
-  const folder = /^WS-/.test(id) ? id.slice(3).replace(/-\d+$/, "") : code;
+  const folder = wsPicFolder(id, code);
   return /*#__PURE__*/React.createElement("span", {
     className: "ws-pic-art has-img",
     "aria-hidden": "true"
@@ -105,16 +128,32 @@ function Pic({
   const code = React.useContext(WsCodeCtx);
   const tap = onClick && !ro;
   const El = tap ? "button" : "div";
+  const p = wsPicParse(code, label);
   return /*#__PURE__*/React.createElement(El, {
-    className: wsCls("ws-pic", on && "on", good && "good", bad && "bad", missed && "missed", small && "sm"),
+    className: wsCls("ws-pic", on && "on", good && "good", bad && "bad", missed && "missed", small && "sm", !p.show && "nolab"),
     onClick: tap ? onClick : undefined,
-    "aria-pressed": tap ? !!on : undefined
+    "aria-pressed": tap ? !!on : undefined,
+    "aria-label": p.show ? undefined : p.text || "picture",
+    role: tap ? undefined : "img"
   }, /*#__PURE__*/React.createElement(WsArt, {
-    id: wsPicId(code, label),
+    id: p.id,
     code: code
-  }), /*#__PURE__*/React.createElement("span", {
+  }), p.show && /*#__PURE__*/React.createElement("span", {
     className: "ws-pic-l"
-  }, label));
+  }, p.text));
+}
+/* Pictures shown with a task, to look at (not to tap). */
+function WsPics({
+  list
+}) {
+  if (!list || !list.length) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "ws-pics ws-showpics"
+  }, list.map((x, i) => /*#__PURE__*/React.createElement(Pic, {
+    key: i,
+    label: x,
+    small: true
+  })));
 }
 /* One drawing shown above a line, for questions where the child compares things in the same picture. */
 function WsRef({
@@ -183,6 +222,31 @@ function ItemPick({
     set(n);
   });
   const P = it.pic ? Pic : WordChip;
+  if (it.grid) return /*#__PURE__*/React.createElement("div", {
+    className: "ws-grid-wrap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ws-grid",
+    style: {
+      "--cols": it.lines[0].o.length
+    }
+  }, it.lines.map((L, li) => L.o.map((o, oi) => {
+    const on = (val[li] || []).includes(oi);
+    const good = L.a.includes(oi);
+    return /*#__PURE__*/React.createElement("button", {
+      key: li + ":" + oi,
+      type: "button",
+      className: wsCls("ws-cell", on && "on", fb && on && !good && "bad", fb && good && !on && "missed"),
+      disabled: ro,
+      "aria-pressed": on,
+      "aria-label": `Row ${li + 1}, square ${oi + 1}: ${o}`,
+      onClick: () => tap(li, oi)
+    }, o);
+  }))), fb && /*#__PURE__*/React.createElement("div", {
+    className: "ws-row"
+  }, fb.units.map((u, i) => /*#__PURE__*/React.createElement(WsMark, {
+    key: i,
+    u: u
+  }))));
   return /*#__PURE__*/React.createElement("div", {
     className: "ws-lines"
   }, it.lines.map((L, li) => /*#__PURE__*/React.createElement("div", {
@@ -190,7 +254,9 @@ function ItemPick({
     key: li
   }, /*#__PURE__*/React.createElement(BookTag, {
     i: li
-  }), /*#__PURE__*/React.createElement("div", {
+  }), L.lead && /*#__PURE__*/React.createElement("b", {
+    className: "ws-read ws-linelead"
+  }, L.lead), /*#__PURE__*/React.createElement("div", {
     className: L.ref ? "ws-refline" : undefined
   }, L.ref && /*#__PURE__*/React.createElement(WsRef, {
     id: L.ref
@@ -211,7 +277,12 @@ function ItemPick({
     });
   }))), fb && /*#__PURE__*/React.createElement(WsMark, {
     u: fb.units[li]
-  }))));
+  }))), it.end && /*#__PURE__*/React.createElement("div", {
+    className: "ws-end"
+  }, /*#__PURE__*/React.createElement("span", null, "Finish"), /*#__PURE__*/React.createElement(Pic, {
+    label: it.end,
+    small: true
+  })));
 }
 function ItemMatch({
   it,
@@ -278,10 +349,21 @@ function ItemFill({
 }) {
   const val = v || it.blanks.map(() => "");
   const [sel, setSel] = React.useState(null);
-  const put = w => {
-    const j = sel != null ? sel : it.blanks.findIndex((b, k) => !b.fixed && !val[k]);
-    if (j < 0) return;
+  /* Some gaps must stay empty, so a word goes only into the gap the child picked. */
+  const pickFirst = it.blanks.some(b => b.empty);
+  const len = b => b.a && b.a[0] ? b.a[0].length : 99;
+  const put = (w, only) => {
     const n = it.blanks.map((_, k) => val[k] || "");
+    if (it.spell) {
+      const j = only != null ? only : sel != null && n[sel].length < len(it.blanks[sel]) ? sel : it.blanks.findIndex((b, k) => !b.fixed && !b.bank && n[k].length < len(b));
+      if (j < 0) return;
+      n[j] = n[j] + w;
+      set(n);
+      setSel(n[j].length < len(it.blanks[j]) ? j : null);
+      return;
+    }
+    const j = sel != null ? sel : pickFirst ? -1 : it.blanks.findIndex((b, k) => !b.fixed && !val[k]);
+    if (j < 0) return;
     n[j] = w;
     set(n);
     setSel(null);
@@ -294,17 +376,18 @@ function ItemFill({
       setSel(i);
     } else setSel(sel === i ? null : i);
   };
+  const hasBank = it.bank || it.blanks.some(b => b.bank);
   let u = -1;
   return /*#__PURE__*/React.createElement("div", null, it.lead && /*#__PURE__*/React.createElement("p", {
     className: "ws-lead"
   }, it.lead), it.bank && !ro && /*#__PURE__*/React.createElement("div", {
     className: "ws-bank"
-  }, /*#__PURE__*/React.createElement("span", null, "Word bank"), it.bank.map(w => /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", null, it.spell ? "Letters" : "Word bank"), it.bank.map(w => /*#__PURE__*/React.createElement("button", {
     key: w,
     className: "ws-word",
     onClick: () => put(w)
   }, w))), /*#__PURE__*/React.createElement("div", {
-    className: wsCls("ws-blanks", it.blanks.some(b => b.pic) && "pics", it.bubble && "bubbles")
+    className: wsCls("ws-blanks", it.blanks.some(b => b.pic || b.pics) && "pics", it.bubble && "bubbles")
   }, it.blanks.map((b, i) => {
     if (!b.fixed) u++;
     const unit = fb && !b.fixed ? fb.units[u] : null;
@@ -314,11 +397,23 @@ function ItemFill({
     }, b.pic && /*#__PURE__*/React.createElement(Pic, {
       label: b.pic,
       small: true
-    }), /*#__PURE__*/React.createElement("div", {
+    }), b.pics && /*#__PURE__*/React.createElement("div", {
+      className: "ws-pics"
+    }, b.pics.map((x, k) => /*#__PURE__*/React.createElement(Pic, {
+      key: k,
+      label: x,
+      small: true
+    }))), b.bank && !ro && /*#__PURE__*/React.createElement("div", {
+      className: "ws-bank in"
+    }, /*#__PURE__*/React.createElement("span", null, "Letters"), b.bank.map((w, k) => /*#__PURE__*/React.createElement("button", {
+      key: k,
+      className: "ws-word",
+      onClick: () => put(w, i)
+    }, w))), /*#__PURE__*/React.createElement("div", {
       className: "ws-sent"
     }, b.pre && /*#__PURE__*/React.createElement("span", null, b.pre), b.fixed ? /*#__PURE__*/React.createElement("span", {
       className: "ws-slot fixed"
-    }, b.fixed) : it.bank ? /*#__PURE__*/React.createElement("button", {
+    }, b.fixed) : hasBank ? /*#__PURE__*/React.createElement("button", {
       className: wsCls("ws-slot", sel === i && "sel", !val[i] && "empty"),
       disabled: ro,
       onClick: () => slotTap(i),
@@ -336,9 +431,9 @@ function ItemFill({
     }), b.post && /*#__PURE__*/React.createElement("span", null, b.post), unit && /*#__PURE__*/React.createElement(WsMark, {
       u: unit
     })));
-  })), it.bank && !ro && /*#__PURE__*/React.createElement("p", {
+  })), hasBank && !ro && /*#__PURE__*/React.createElement("p", {
     className: "ws-hint"
-  }, "Tap a word to put it in the next gap. Tap a gap to empty it."));
+  }, it.spell ? "Tap the letters in order. Tap a box to empty it." : pickFirst ? "Tap a gap, then tap the word. Leave some gaps empty. Tap a gap to empty it." : "Tap a word to put it in the next gap. Tap a gap to empty it."));
 }
 function ItemSort({
   it,
@@ -431,6 +526,7 @@ function ItemYesNo({
   fb
 }) {
   const val = v || [];
+  const lab = b => it.tc ? b ? "✓ Tick" : "✗ Cross" : b ? "Yes" : "No";
   return /*#__PURE__*/React.createElement("div", {
     className: "ws-lines"
   }, it.lines.map((l, i) => /*#__PURE__*/React.createElement("div", {
@@ -440,20 +536,24 @@ function ItemYesNo({
     i: i
   }), /*#__PURE__*/React.createElement("div", {
     className: "ws-yn"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, it.pics && it.pics[i] && /*#__PURE__*/React.createElement(Pic, {
+    label: it.pics[i],
+    small: true
+  }), l && /*#__PURE__*/React.createElement("span", {
     className: "ws-read"
   }, l), /*#__PURE__*/React.createElement("div", {
     className: "ws-yn-b"
   }, [true, false].map(b => /*#__PURE__*/React.createElement("button", {
     key: String(b),
     disabled: ro,
+    "aria-label": (it.pics && it.pics[i] ? wsPicParse(null, it.pics[i]).text + ": " : "") + lab(b),
     className: wsCls("ws-word", val[i] === b && "on", fb && val[i] === b && (it.a[i] === b ? "good" : "bad")),
     onClick: () => {
       const n = it.lines.map((_, k) => val[k]);
       n[i] = val[i] === b ? null : b;
       set(n);
     }
-  }, b ? "Yes" : "No")))), fb && /*#__PURE__*/React.createElement(WsMark, {
+  }, lab(b))))), fb && /*#__PURE__*/React.createElement(WsMark, {
     u: fb.units[i]
   }))));
 }
@@ -601,29 +701,59 @@ function ItemTable({
 function DrawPad({
   value,
   onChange,
-  ro
+  ro,
+  bg,
+  tall
 }) {
   const ref = React.useRef();
   const on = React.useRef(false);
+  const code = React.useContext(WsCodeCtx);
+  const W = 600,
+    H = tall ? 760 : bg ? 480 : 340;
+  /* With a picture underneath, the child draws on a clear layer and only the marks are saved. */
+  const wipe = (c, x) => {
+    if (bg) x.clearRect(0, 0, c.width, c.height);else {
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+    }
+  };
   React.useEffect(() => {
     if (ro) return;
     const c = ref.current,
       x = c.getContext("2d");
-    x.fillStyle = "#fff";
-    x.fillRect(0, 0, c.width, c.height);
+    wipe(c, x);
     if (value) {
       const im = new Image();
       im.onload = () => x.drawImage(im, 0, 0, c.width, c.height);
       im.src = value;
     }
   }, []);
-  if (ro) return value ? /*#__PURE__*/React.createElement("img", {
-    className: "ws-drawn",
-    src: value,
-    alt: "Child's drawing"
-  }) : /*#__PURE__*/React.createElement("div", {
-    className: "ws-drawn empty"
-  }, "No drawing");
+  const under = bg ? /*#__PURE__*/React.createElement("img", {
+    className: "ws-under",
+    src: WSX.picUrl(wsPicFolder(bg, code), bg),
+    alt: ""
+  }) : null;
+  if (ro) {
+    if (bg) return /*#__PURE__*/React.createElement("div", {
+      className: wsCls("ws-pdraw", tall && "tall"),
+      style: {
+        aspectRatio: W + "/" + H
+      }
+    }, under, value ? /*#__PURE__*/React.createElement("img", {
+      className: "ws-over",
+      src: value,
+      alt: "Child's drawing"
+    }) : /*#__PURE__*/React.createElement("span", {
+      className: "ws-pd-none"
+    }, "No drawing"));
+    return value ? /*#__PURE__*/React.createElement("img", {
+      className: "ws-drawn",
+      src: value,
+      alt: "Child's drawing"
+    }) : /*#__PURE__*/React.createElement("div", {
+      className: "ws-drawn empty"
+    }, "No drawing");
+  }
   const pos = e => {
     const r = ref.current.getBoundingClientRect();
     return [(e.clientX - r.left) * ref.current.width / r.width, (e.clientY - r.top) * ref.current.height / r.height];
@@ -656,27 +786,32 @@ function DrawPad({
   const up = () => {
     if (!on.current) return;
     on.current = false;
-    onChange(ref.current.toDataURL("image/jpeg", .6));
+    onChange(bg ? ref.current.toDataURL("image/png") : ref.current.toDataURL("image/jpeg", .6));
   };
   const clear = () => {
     const c = ref.current,
       x = c.getContext("2d");
-    x.fillStyle = "#fff";
-    x.fillRect(0, 0, c.width, c.height);
+    wipe(c, x);
     onChange(null);
   };
-  return /*#__PURE__*/React.createElement("div", {
-    className: "ws-draw"
-  }, /*#__PURE__*/React.createElement("canvas", {
+  const cv = /*#__PURE__*/React.createElement("canvas", {
     ref: ref,
-    width: 600,
-    height: 340,
+    width: W,
+    height: H,
     onPointerDown: down,
     onPointerMove: move,
     onPointerUp: up,
     onPointerCancel: up,
-    "aria-label": "Drawing box: draw with your finger or mouse"
-  }), /*#__PURE__*/React.createElement("button", {
+    "aria-label": bg ? "Draw on the picture with your finger or mouse" : "Drawing box: draw with your finger or mouse"
+  });
+  return /*#__PURE__*/React.createElement("div", {
+    className: "ws-draw"
+  }, bg ? /*#__PURE__*/React.createElement("div", {
+    className: wsCls("ws-pdraw", tall && "tall"),
+    style: {
+      aspectRatio: W + "/" + H
+    }
+  }, under, cv) : cv, /*#__PURE__*/React.createElement("button", {
     className: "hl-btn quiet sm",
     onClick: clear
   }, "Clear my drawing"));
@@ -691,14 +826,20 @@ function ItemDraw({
   const val = v || {};
   return /*#__PURE__*/React.createElement("div", null, it.lead && /*#__PURE__*/React.createElement("p", {
     className: "ws-lead"
-  }, it.lead), /*#__PURE__*/React.createElement(DrawPad, {
+  }, it.lead), it.copy && /*#__PURE__*/React.createElement("p", {
+    className: "ws-copy"
+  }, /*#__PURE__*/React.createElement("span", null, "Copy:"), " ", /*#__PURE__*/React.createElement("b", null, it.copy)), /*#__PURE__*/React.createElement(DrawPad, {
     value: val.img,
     ro: ro,
     onChange: img => set({
       ...val,
       img
     })
-  }), /*#__PURE__*/React.createElement("label", {
+  }), it.noLabel ? fb && /*#__PURE__*/React.createElement("div", {
+    className: "ws-row"
+  }, /*#__PURE__*/React.createElement(WsMark, {
+    u: fb.units[0]
+  })) : /*#__PURE__*/React.createElement("label", {
     className: "ws-field",
     style: {
       marginTop: 10
@@ -713,6 +854,45 @@ function ItemDraw({
     })
   }), fb && /*#__PURE__*/React.createElement(WsMark, {
     u: fb.units[1] || fb.units[0]
+  })));
+}
+/* Draw or write on a picture: a maze, a sign, a speech bubble, a ring round something. */
+function ItemPDraw({
+  it,
+  v,
+  set,
+  ro,
+  fb
+}) {
+  const val = v || {};
+  return /*#__PURE__*/React.createElement("div", null, it.copy && /*#__PURE__*/React.createElement("p", {
+    className: "ws-copy"
+  }, /*#__PURE__*/React.createElement("span", null, "Copy:"), " ", /*#__PURE__*/React.createElement("b", null, it.copy)), it.imgs ? /*#__PURE__*/React.createElement("div", {
+    className: "ws-pdraws"
+  }, it.imgs.map((id, i) => /*#__PURE__*/React.createElement(DrawPad, {
+    key: id,
+    bg: id,
+    value: (val.imgs || [])[i],
+    ro: ro,
+    onChange: img => {
+      const n = it.imgs.map((_, k) => (val.imgs || [])[k] || null);
+      n[i] = img;
+      set({
+        imgs: n
+      });
+    }
+  }))) : /*#__PURE__*/React.createElement(DrawPad, {
+    bg: it.img,
+    tall: it.tall,
+    value: val.img,
+    ro: ro,
+    onChange: img => set({
+      img
+    })
+  }), fb && /*#__PURE__*/React.createElement("div", {
+    className: "ws-row"
+  }, /*#__PURE__*/React.createElement(WsMark, {
+    u: fb.units[0]
   })));
 }
 function ItemText({
@@ -738,6 +918,7 @@ const WS_RENDER = {
   fields: ItemFields,
   table: ItemTable,
   draw: ItemDraw,
+  pdraw: ItemPDraw,
   text: ItemText
 };
 function WsKey({
@@ -842,6 +1023,8 @@ function WsItem({
     text: it.q
   })), /*#__PURE__*/React.createElement(WsItemArt, {
     it: it
+  }), it.t !== "yesno" && /*#__PURE__*/React.createElement(WsPics, {
+    list: it.pics
   }), /*#__PURE__*/React.createElement(R, {
     it: it,
     v: v,
@@ -1014,7 +1197,7 @@ function wsAnswered(w, k, rec) {
   return WSX.secItems(w, k).filter(it => !it.challenge && it.t !== "text").some(it => WSX.check(it, rec.resp[it.id]).answered);
 }
 function wsKeyed(it, fb) {
-  const wr = !!WSX.WRITTEN[it.t];
+  const wr = WSX.isWritten(it);
   fb.units = fb.units.map((u, i) => ({
     ...u,
     key: it.id + ":" + i,
@@ -1283,6 +1466,7 @@ function WorksheetPlayer({
   }, "If your teacher said to leave a part, that is fine.")));
 }
 Object.assign(window, {
+  wsPicParse,
   WsMarkCtx,
   WorksheetPlayer,
   WorksheetSection,

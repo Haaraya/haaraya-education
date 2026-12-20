@@ -290,6 +290,9 @@ function WsPicker({
     className: "wsp-g"
   }, "No worksheets match."))));
 }
+
+/* Worksheets built from a Level 1 book unit carry the printed guide's answers and Watch for (w.kit)
+   instead of per-rating descriptions, so the rating buttons show the rating names only. */
 function RubricPick({
   w,
   k,
@@ -298,9 +301,9 @@ function RubricPick({
   disabled,
   challenge
 }) {
-  const desc = w.r[k];
+  const desc = w.r ? w.r[k] : ["", "", ""];
   const opts = [["NY", desc[0]], ["D", desc[1]], ["S", desc[2]]];
-  if (k === "sw") opts.push(["B", "Challenge: " + w.r.b]);
+  if (k === "sw") opts.push(["B", w.r ? "Challenge: " + w.r.b : "Through the Challenge"]);
   return /*#__PURE__*/React.createElement("div", {
     className: "rub" + (disabled ? " off" : "")
   }, /*#__PURE__*/React.createElement("div", {
@@ -319,7 +322,7 @@ function RubricPick({
   }, /*#__PURE__*/React.createElement(RateChip, {
     r: r,
     sm: true
-  }), WT.RATINGS[r]), /*#__PURE__*/React.createElement("span", {
+  }), WT.RATINGS[r]), d && /*#__PURE__*/React.createElement("span", {
     className: "rub-d"
   }, d), r === "B" && !challenge && /*#__PURE__*/React.createElement("span", {
     className: "rub-n"
@@ -372,6 +375,11 @@ function WsReview({
     ratings: rt,
     status: rec.status === "not_started" ? "in_progress" : rec.status
   }, code);
+  const G = w.g || {
+    crit: {},
+    next: {},
+    listen: w.kit && w.kit.listen
+  };
   return /*#__PURE__*/React.createElement(Drawer, {
     onClose: onClose
   }, /*#__PURE__*/React.createElement(WsMarkCtx.Provider, {
@@ -401,7 +409,9 @@ function WsReview({
     className: "ws-score-bar"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     className: "eyebrow"
-  }, "Score"), /*#__PURE__*/React.createElement("b", null, sc && sc.max ? `${hlHalf(sc.pts)} / ${sc.max}` : "—"), sc && sc.max ? /*#__PURE__*/React.createElement("em", null, sc.pct, "%") : null), /*#__PURE__*/React.createElement("p", null, sc && sc.toMark ? `${sc.toMark} written ${sc.toMark === 1 ? "answer" : "answers"} still to mark. Use Right, Partly or Not yet beside each one.` : "Every answer is marked. Right counts 1, Partly ½, Not yet 0.")), /*#__PURE__*/React.createElement("label", {
+  }, "Score"), /*#__PURE__*/React.createElement("b", null, sc && sc.max ? `${hlHalf(sc.pts)} / ${sc.max}` : "—"), sc && sc.max ? /*#__PURE__*/React.createElement("em", null, sc.pct, "%") : null), /*#__PURE__*/React.createElement("p", null, sc && sc.toMark ? `${sc.toMark} written ${sc.toMark === 1 ? "answer" : "answers"} still to mark. Use Right, Partly or Not yet beside each one.` : "Every answer is marked. Right counts 1, Partly ½, Not yet 0.")), w.kit && /*#__PURE__*/React.createElement("div", {
+    className: "ws-key ws-kit"
+  }, /*#__PURE__*/React.createElement("b", null, "From the Teacher\u2019s Lesson Guide"), w.kit.crit && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Success criteria:"), " ", w.kit.crit), w.kit.watch && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Watch for:"), " ", w.kit.watch)), /*#__PURE__*/React.createElement("label", {
     className: "ws-tog"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -416,9 +426,9 @@ function WsReview({
       key: s.k
     }, /*#__PURE__*/React.createElement("div", {
       className: "ws-rev-sh"
-    }, /*#__PURE__*/React.createElement("h3", null, s.i, ". ", s.n), /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("h3", null, s.i, ". ", s.n), G.crit[s.k] && /*#__PURE__*/React.createElement("span", {
       className: "ws-crit"
-    }, "Success criterion: ", w.g.crit[s.k])), /*#__PURE__*/React.createElement("div", {
+    }, "Success criterion: ", G.crit[s.k])), /*#__PURE__*/React.createElement("div", {
       className: "ws-rev-work"
     }, s.k === "ra" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ReadAgain, {
       w: w,
@@ -428,9 +438,9 @@ function WsReview({
       teacher: true,
       setResp: () => {},
       onReads: () => {}
-    }), /*#__PURE__*/React.createElement("div", {
+    }), G.listen && /*#__PURE__*/React.createElement("div", {
       className: "ws-key"
-    }, /*#__PURE__*/React.createElement("b", null, "Listen for"), /*#__PURE__*/React.createElement("span", null, w.g.listen))) : /*#__PURE__*/React.createElement(WorksheetSection, {
+    }, /*#__PURE__*/React.createElement("b", null, "Listen for"), /*#__PURE__*/React.createElement("span", null, G.listen))) : /*#__PURE__*/React.createElement(WorksheetSection, {
       w: w,
       k: s.k,
       L: L,
@@ -466,9 +476,9 @@ function WsReview({
       set: v => set(s.k, v),
       disabled: s.k === "ra" && !heard,
       challenge: !!sg.challenge
-    }), (rt[s.k] === "NY" || rt[s.k] === "D") && /*#__PURE__*/React.createElement("div", {
+    }), (rt[s.k] === "NY" || rt[s.k] === "D") && G.next[s.k] && /*#__PURE__*/React.createElement("div", {
       className: "ws-next"
-    }, /*#__PURE__*/React.createElement("b", null, "If a child struggles"), /*#__PURE__*/React.createElement("span", null, w.g.next[s.k]))));
+    }, /*#__PURE__*/React.createElement("b", null, "If a child struggles"), /*#__PURE__*/React.createElement("span", null, G.next[s.k]))));
   }), /*#__PURE__*/React.createElement("section", {
     className: "ws-rev-s"
   }, /*#__PURE__*/React.createElement("div", {
@@ -535,6 +545,10 @@ function WsGuide({
   w,
   onClose
 }) {
+  if (!w.g && w.kit) return /*#__PURE__*/React.createElement(WsKitGuide, {
+    w: w,
+    onClose: onClose
+  });
   const items = WT.SECS.filter(s => s.k !== "ra").flatMap(s => WT.secItems(w, s.k).filter(it => it.t !== "text").map((it, i) => [s, it]));
   return /*#__PURE__*/React.createElement(Modal, {
     title: `Teacher’s Answers and Progress Guidance · ${w.title}`,
@@ -573,6 +587,36 @@ function WsGuide({
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Section"), /*#__PURE__*/React.createElement("th", null, "Lesson success criterion"), /*#__PURE__*/React.createElement("th", null, "If a child struggles"))), /*#__PURE__*/React.createElement("tbody", null, WT.SECS.map(s => /*#__PURE__*/React.createElement("tr", {
     key: s.k
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, s.n)), /*#__PURE__*/React.createElement("td", null, w.g.crit[s.k]), /*#__PURE__*/React.createElement("td", null, w.g.next[s.k])))))), /*#__PURE__*/React.createElement("div", {
+    className: "note",
+    style: {
+      marginTop: 14
+    }
+  }, "Judge accuracy, fluency and help separately. Hesitation lowers only the Read It Again rating. Never tell a child a decodable word: What sounds do you see? Blend them.")));
+}
+
+/* Level 1 guide: the answers, Watch for and success criteria exactly as printed in the Teacher's Lesson Guide. */
+function WsKitGuide({
+  w,
+  onClose
+}) {
+  const K = w.kit;
+  return /*#__PURE__*/React.createElement(Modal, {
+    title: `Teacher’s Answers and Progress Guidance · ${w.title}`,
+    onClose: onClose,
+    wide: true
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "guide"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "eyebrow"
+  }, "Level ", w.level, " \xB7 ", w.tafiya, " \xB7 ", w.band, " band \xB7 ", w.strand, " \xB7 ", w.focus), /*#__PURE__*/React.createElement("div", {
+    className: "guide-g"
+  }, K.prep && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", null, "Preparation"), /*#__PURE__*/React.createElement("p", null, K.prep)), K.support && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", null, "Support"), /*#__PURE__*/React.createElement("p", null, K.support)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", null, "Success criteria"), /*#__PURE__*/React.createElement("p", null, K.crit)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", null, "Read It Again: what to listen for"), /*#__PURE__*/React.createElement("p", null, K.listen))), /*#__PURE__*/React.createElement("h4", null, "Answers and what to look for"), /*#__PURE__*/React.createElement("div", {
+    className: "tbl-wrap"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Task"), /*#__PURE__*/React.createElement("th", null, "Answer"))), /*#__PURE__*/React.createElement("tbody", null, K.ans.map(([n, a]) => /*#__PURE__*/React.createElement("tr", {
+    key: n
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, n)), /*#__PURE__*/React.createElement("td", null, a)))))), K.watch && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h4", null, "Watch for"), /*#__PURE__*/React.createElement("p", null, K.watch)), /*#__PURE__*/React.createElement("div", {
     className: "note",
     style: {
       marginTop: 14

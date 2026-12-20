@@ -36,11 +36,15 @@ function check(it,r){
   case "fill": var first=it.blanks.findIndex(function(b){return !b.fixed;});
    it.blanks.forEach(function(b,i){if(b.fixed)return;var v=r&&r[i];if(filled(v))ans=true;
     if(b.a==null){open=true;u(null,false,b.pre||b.pic||"Gap",!filled(v));return;}
+    /* A gap the child should leave empty (a:[""]) is right when left empty, and is never "not answered". */
+    if(!filled(v)&&b.a.indexOf("")>=0){u(true,false,b.pic||b.pre||"Gap "+(i+1),false);return;}
     u(b.a.some(function(x){return norm(x)===norm(v);}),it.book?isBook(i):(i===first&&first===0),b.pic||b.pre||"Gap "+(i+1),!filled(v));});break;
   case "sort": it.words.forEach(function(w,i){var v=r&&r[i];var f=filled(sortKey(v));if(f)ans=true;u(keyOf(it.a[i]).indexOf(sortKey(v))>=0,isBook(i,-1),w,!f);});break;
   case "order": var has=!!(r&&r.length);if(has)ans=true;u(has&&r.length===it.a.length&&r.every(function(x,i){return x===it.a[i];}),false,"Order",!has);break;
   case "yesno": it.lines.forEach(function(l,i){var v=r&&r[i];if(v!=null)ans=true;u(v===it.a[i],i===0,l,v==null);});break;
-  case "choose": if(r!=null)ans=true;u(r===it.a,false,it.q,r==null);break;
+  case "choose": if(r!=null)ans=true;if(it.a==null){open=true;u(null,false,it.q,r==null);}else u(r===it.a,false,it.q,r==null);break;
+  /* Drawing on a picture (maze, sign, colouring): the teacher judges it. */
+  case "pdraw": var pd=r||{};var got=it.imgs?(pd.imgs||[]).some(Boolean):!!pd.img;if(got)ans=true;open=true;u(null,false,"Drawing",!got);break;
   case "write": var fw=filled(r);if(fw)ans=true;
    if(it.kw)u(fw&&hasKw(r,it.kw),false,it.q,!fw);else if(it.kwAll)u(fw&&it.kwAll.every(function(g){return hasKw(r,g);}),false,it.q,!fw);else{open=true;u(null,false,it.q,!fw);}
    if(it.check)open=true;break;
@@ -60,8 +64,9 @@ function secItems(w,k){return k==="sw"?w.sw.concat(w.ch?[w.ch]:[]):(w[k]||[]);}
 /* Answer marks. Each part of an answer is worth 1: right 1, partly right 1/2, not yet or empty 0.
    Written answers count once the teacher marks them. Challenges are optional and never counted. */
 /* Written parts (typed or drawn) can be marked by the teacher; her mark replaces the automatic check. */
-var WRITTEN={write:1,fields:1,table:1,draw:1,fill:1};
-function markOf(it,x,i,marks){if(x.blank)return 0;var m=marks&&marks[it.id+":"+i];if(WRITTEN[it.t]&&m!=null)return m;if(x.ok===null)return null;if(x.ok)return 1;return x.got>0?0.5:0;}
+var WRITTEN={write:1,fields:1,table:1,draw:1,fill:1,pdraw:1};
+function isWritten(it){return !!WRITTEN[it.t]||(it.t==="choose"&&it.a==null);}
+function markOf(it,x,i,marks){if(x.blank)return 0;var m=marks&&marks[it.id+":"+i];if(isWritten(it)&&m!=null)return m;if(x.ok===null)return null;if(x.ok)return 1;return x.got>0?0.5:0;}
 function marksScore(w,resp,marks){
  var got=0,total=0,toMark=0;
  ["wf","ta","sw"].forEach(function(k){secItems(w,k).forEach(function(it){if(it.challenge||it.t==="text")return;
@@ -126,6 +131,6 @@ function pages(code){
   .catch(function(e){delete pageCache[code];throw e;});
  return pageCache[code];
 }
-window.HLWS={WS:WS,list:list,get:function(c){return WS[c];},SECS:SECS,RATINGS:RATINGS,HELP:HELP,BOOK_PAGES:BOOKS,check:check,unanswered:unanswered,marksScore:marksScore,WRITTEN:WRITTEN,suggest:suggest,secItems:secItems,simulate:simulate,coverUrl:coverUrl,picUrl:picUrl,pages:pages,norm:norm};
+window.HLWS={WS:WS,list:list,get:function(c){return WS[c];},SECS:SECS,RATINGS:RATINGS,HELP:HELP,BOOK_PAGES:BOOKS,check:check,unanswered:unanswered,marksScore:marksScore,WRITTEN:WRITTEN,isWritten:isWritten,suggest:suggest,secItems:secItems,simulate:simulate,coverUrl:coverUrl,picUrl:picUrl,pages:pages,norm:norm};
 window.HL_AUDIO=window.HL_AUDIO||{};
 })();
