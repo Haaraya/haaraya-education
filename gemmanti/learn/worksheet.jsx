@@ -31,6 +31,8 @@ function wsPicParse(code, label) {
   return { id: s.slice(k + 1), text: show ? l.slice(1) : l, show };
 }
 function wsPicFolder(id, code) {
+  /* WS-<book code>-<n>, or a named extra such as WS-TF-01-04-MAZE: the folder is the book code. */
+  const m = /^WS-([A-Z]+-\d+-\d+)-/.exec(id); if (m) return m[1];
   if (/^WS-/.test(id)) return id.slice(3).replace(/-\d+$/, "");
   if (/^BOOK-/.test(id)) return id.slice(5).replace(/_P\d+$/, "");
   return code;
