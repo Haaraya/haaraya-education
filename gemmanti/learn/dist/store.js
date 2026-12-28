@@ -58,6 +58,13 @@ function hlLoad() {
       at: new Date().toISOString().slice(0, 10)
     };
   }
+  /* Demo due dates always count from today, even when this browser saved the demo weeks ago. */
+  const fresh = Object.fromEntries(D.ASSIGNMENTS.map(a => [a.id, a]));
+  s.assignments = (s.assignments || []).map(a => fresh[a.id] ? {
+    ...a,
+    due: fresh[a.id].due,
+    created: fresh[a.id].created
+  } : a);
   /* A teacher always starts on the class overview, not the page they last left. */
   if (s.role === "teacher" && !/[?&]view=/.test(location.search)) s.route = {
     view: "overview"

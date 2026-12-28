@@ -26,6 +26,9 @@ function hlLoad() {
     s.hwSeed = 1; const A = s.learners.amara; A.homework = A.homework || {};
     if (!A.homework["HL-TP-04-01"]) A.homework["HL-TP-04-01"] = { set: [1, 2, 3, 4], status: "set", resp: {}, marks: {}, at: new Date().toISOString().slice(0, 10) };
   }
+  /* Demo due dates always count from today, even when this browser saved the demo weeks ago. */
+  const fresh = Object.fromEntries(D.ASSIGNMENTS.map(a => [a.id, a]));
+  s.assignments = (s.assignments || []).map(a => fresh[a.id] ? { ...a, due: fresh[a.id].due, created: fresh[a.id].created } : a);
   /* A teacher always starts on the class overview, not the page they last left. */
   if (s.role === "teacher" && !/[?&]view=/.test(location.search)) s.route = { view: "overview" };
   /* ?demo=teacher opens the demo class as its teacher; &view=teach opens a page of it. */

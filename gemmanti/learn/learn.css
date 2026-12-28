@@ -172,6 +172,9 @@ p{margin:0;text-wrap:pretty}
 .unit.cur .unit-h .n{background:var(--yellow);color:var(--ink)}
 .unit-h h3{font-family:var(--read);font-size:20px}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.steps.units{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:900px){.steps.units{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.steps.units{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stepc{border-radius:12px;padding:10px 12px;background:var(--cream);border:1px solid var(--line);min-height:84px;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;font-weight:700}
 .stepc .k{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
 .stepc.done{background:var(--g-lt);border-color:var(--g-mid)}
@@ -390,7 +393,7 @@ textarea.hl-input{height:auto;padding:10px;min-height:96px;width:100%;resize:ver
 .cover-strip .hl-cover.type{padding:8px}.cover-strip .hl-cover.type b{font-size:10px}.cover-strip .hl-cover.type small{display:none}
 .mobile-tabs{display:none}
 @media (max-width:1000px){
-.adult{grid-template-columns:1fr}
+.adult{grid-template-columns:minmax(0,1fr)}
 .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
 .side .ctx{display:flex;gap:12px;align-items:center;border:0;padding:4px 4px 8px;margin:0;flex-wrap:wrap}
 .side .ctx select{margin:0;width:auto}
@@ -398,7 +401,7 @@ textarea.hl-input{height:auto;padding:10px;min-height:96px;width:100%;resize:ver
 .side nav button{white-space:nowrap}
 .grid2,.grid3{grid-template-columns:1fr}
 .jr{grid-template-columns:1fr}
-.kid-two{grid-template-columns:1fr}
+.kid-two{grid-template-columns:minmax(0,1fr)}
 .lp-steps span b{display:none}
 }
 @media (max-width:760px){
@@ -1221,3 +1224,31 @@ tr.hw-more td{border-top-color:transparent}
 .ws-yn .ws-pic{flex:0 0 auto}
 .ws-kit{display:grid;gap:10px}
 .ws-kit dl{margin:0;display:grid;gap:8px}.ws-kit dt{font-weight:800}.ws-kit dd{margin:0 0 4px}
+
+/* Header on tablets and unfolded phones: the links to the main Haaraya site show as
+   icons and the menu tightens, so the account button always stays on the bar. */
+@media (max-width:1120px){
+.hl-outlinks .hl-btn span{display:none}
+.hl-outlinks .hl-btn{padding:8px 10px}
+.hl-role>button .nm{white-space:nowrap}
+}
+@media (min-width:761px) and (max-width:1000px){
+.hl-top{gap:12px;padding:0 16px}
+.hl-topnav{gap:0}
+.hl-topnav button{padding:10px 12px;font-size:15px}
+.hl-role>button{padding:5px}
+.hl-role>button .nm{display:none}
+}
+/* The round account button on phones has no name beside it, so it needs no side space. */
+@media (max-width:760px){.hl-role>button{padding:5px}.hl-role{margin-left:auto}}
+/* The seal sits above the bottom tabs, never on them. */
+@media (max-width:760px){.publisher-mark{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+/* Tour popup on phones: full width, clear of the bottom tabs, and it never runs off the screen. */
+.tour-pop{max-height:calc(100vh - 32px);overflow:auto}
+.tour-hl{scroll-margin-top:calc(var(--top-h) + 16px)}
+@media (max-width:760px){.tour-pop{width:auto;max-width:none}}
+/* Phones: long buttons wrap, and a table in an edge-to-edge card stays inside it. */
+@media (max-width:760px){.ph-h .acts{min-width:0}.ph-h .acts .hl-btn{white-space:normal;max-width:100%;text-align:left}.card[style*="padding: 0"]>.tbl-wrap{margin:0}}
+/* The tour button sits above the bottom tabs, the spelling card keeps its distance, and the lesson tile stays on one line. */
+.kid-hello+.sp-kid{margin-top:18px}
+@media (max-width:760px){body:has(.mobile-tabs) .tour-start{bottom:calc(80px + env(safe-area-inset-bottom,0px))}.lesson-tile b{font-size:24px;white-space:nowrap}.hl-role>button{min-width:44px;justify-content:center}}
