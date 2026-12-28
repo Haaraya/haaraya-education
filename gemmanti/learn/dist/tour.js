@@ -38,7 +38,7 @@ const TOUR_STEPS = [{
 }, {
   who: "learner",
   view: "home",
-  at: "main.kid",
+  at: ".kid-hero",
   part: "The student learns",
   t: "Amara’s page",
   d: "Now you are Amara. This is what she sees on a tablet: the book her teacher set, and its worksheet."
@@ -135,7 +135,9 @@ function GTour() {
   /* Keep the popup next to the part of the page it talks about. */
   React.useEffect(() => {
     if (!S) return;
-    let el = null;
+    let el = null,
+      ticks = 0,
+      scrolled = false;
     const place = () => {
       document.querySelectorAll(".tour-hl").forEach(n => n.classList.remove("tour-hl"));
       el = S.at ? S.at.split(",").map(q => document.querySelector(q.trim())).find(Boolean) : null;
@@ -144,7 +146,17 @@ function GTour() {
         return;
       }
       el.classList.add("tour-hl");
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
+      /* Bring the part into view once, after the step's screen has opened. */
+      if (++ticks > 1 && !scrolled && S.pos !== "left") {
+        scrolled = true;
+        if (r.top < 0 || Math.min(r.bottom, r.top + 200) > window.innerHeight * .55) {
+          el.scrollIntoView({
+            block: "start"
+          });
+          r = el.getBoundingClientRect();
+        }
+      }
       setBox({
         top: r.top,
         bottom: r.bottom,
@@ -184,7 +196,19 @@ function GTour() {
     right: 24,
     bottom: 24
   };
-  if (S.pos === "left") style = {
+  /* Phones: across the bottom, above the tabs. In a book it goes at the top, so the page arrows stay free. */
+  if (window.innerWidth <= 760) {
+    const tabs = document.querySelector(".mobile-tabs");
+    style = S.view === "reader" ? {
+      left: 12,
+      right: 12,
+      top: 68
+    } : {
+      left: 12,
+      right: 12,
+      bottom: tabs && tabs.offsetHeight ? tabs.offsetHeight + 10 : 12
+    };
+  } else if (S.pos === "left") style = {
     left: 20,
     bottom: 24
   };else if (box) {
@@ -192,7 +216,7 @@ function GTour() {
     if (box.bottom + 230 < box.h) style = {
       top: Math.max(16, box.bottom + 12),
       left
-    };else if (box.top > 250) style = {
+    };else if (box.top > 250 && box.top < box.h) style = {
       top: box.top - 12,
       left,
       transform: "translateY(-100%)"

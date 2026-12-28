@@ -147,7 +147,7 @@ function LearnerHome({ L }) {
       <div className="kid-sec-h"><h2>My learning journey</h2><button className="hl-btn quiet" onClick={() => go("journey")}>Open journey<Icon n="next" s={16} /></button></div>
       <div className="unit" style={{ padding: "16px 18px" }}>
         <div className="eyebrow">{J.title}</div>
-        <div className="steps" style={{ gridTemplateColumns: `repeat(${J.units.length},minmax(0,1fr))` }}>
+        <div className="steps units">
           {J.units.map((u, i) => { const st = u.done ? "done" : (u.live ? (rec.status === "complete" ? "done" : "cur") : u.cur ? "cur" : ""); return <div key={u.id} className={"stepc " + st}><span className="k">Unit {i + 1}</span>{u.title}<span className="ico">{st === "done" ? "Done" : st === "cur" ? "Now" : "Up next"}</span></div>; })}
         </div>
       </div>

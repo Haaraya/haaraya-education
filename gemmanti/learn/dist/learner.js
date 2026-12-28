@@ -346,10 +346,7 @@ function LearnerHome({
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
   }, J.title), /*#__PURE__*/React.createElement("div", {
-    className: "steps",
-    style: {
-      gridTemplateColumns: `repeat(${J.units.length},minmax(0,1fr))`
-    }
+    className: "steps units"
   }, J.units.map((u, i) => {
     const st = u.done ? "done" : u.live ? rec.status === "complete" ? "done" : "cur" : u.cur ? "cur" : "";
     return /*#__PURE__*/React.createElement("div", {

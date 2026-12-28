@@ -18,7 +18,7 @@ const TOUR_STEPS = [
   { who: "teacher", view: "teach", params: { code: TOUR_BOOK }, at: ".ph-h .acts", part: "The teacher teaches",
     t: "Books and sheets for the lesson",
     d: "Print the book, download the worksheet and the teacher’s guide, or press Show to class to put the book on a projector or TV." },
-  { who: "learner", view: "home", at: "main.kid", part: "The student learns",
+  { who: "learner", view: "home", at: ".kid-hero", part: "The student learns",
     t: "Amara’s page",
     d: "Now you are Amara. This is what she sees on a tablet: the book her teacher set, and its worksheet." },
   { who: "learner", view: "reader", params: { id: TOUR_BOOK }, at: null, part: "The student learns",
@@ -64,13 +64,18 @@ function GTour() {
   /* Keep the popup next to the part of the page it talks about. */
   React.useEffect(() => {
     if (!S) return;
-    let el = null;
+    let el = null, ticks = 0, scrolled = false;
     const place = () => {
       document.querySelectorAll(".tour-hl").forEach(n => n.classList.remove("tour-hl"));
       el = S.at ? S.at.split(",").map(q => document.querySelector(q.trim())).find(Boolean) : null;
       if (!el) { setBox(null); return; }
       el.classList.add("tour-hl");
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
+      /* Bring the part into view once, after the step's screen has opened. */
+      if (++ticks > 1 && !scrolled && S.pos !== "left") {
+        scrolled = true;
+        if (r.top < 0 || Math.min(r.bottom, r.top + 200) > window.innerHeight * .55) { el.scrollIntoView({ block: "start" }); r = el.getBoundingClientRect(); }
+      }
       setBox({ top: r.top, bottom: r.bottom, left: r.left, width: r.width, h: window.innerHeight });
     };
     place();
@@ -87,11 +92,16 @@ function GTour() {
 
   /* Below the target if there is room, else above it, else at the bottom of the screen. */
   let style = S.at ? { left: "50%", bottom: 24, transform: "translateX(-50%)" } : { right: 24, bottom: 24 };
-  if (S.pos === "left") style = { left: 20, bottom: 24 };
+  /* Phones: across the bottom, above the tabs. In a book it goes at the top, so the page arrows stay free. */
+  if (window.innerWidth <= 760) {
+    const tabs = document.querySelector(".mobile-tabs");
+    style = S.view === "reader" ? { left: 12, right: 12, top: 68 } : { left: 12, right: 12, bottom: tabs && tabs.offsetHeight ? tabs.offsetHeight + 10 : 12 };
+  }
+  else if (S.pos === "left") style = { left: 20, bottom: 24 };
   else if (box) {
     const left = Math.min(Math.max(16, box.left), window.innerWidth - 376);
     if (box.bottom + 230 < box.h) style = { top: Math.max(16, box.bottom + 12), left };
-    else if (box.top > 250) style = { top: box.top - 12, left, transform: "translateY(-100%)" };
+    else if (box.top > 250 && box.top < box.h) style = { top: box.top - 12, left, transform: "translateY(-100%)" };
   }
   return <div className="tour-pop" role="dialog" aria-label={"Tour step " + (step + 1)} style={style}>
     <div className="tour-part">{S.part} · {step + 1} of {TOUR_STEPS.length}</div>
